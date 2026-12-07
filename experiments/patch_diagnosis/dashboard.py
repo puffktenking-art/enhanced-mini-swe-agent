@@ -38,9 +38,10 @@ def render(development: Path, replay: Path, grading: Path, output: Path, recover
         evidence = ""
         if key in ("P1", "restored_P1"):
             evidence = "<p>诊断证据</p><pre>" + escape("\n".join(demo["diagnosis"]["evidence"])) + "</pre>"
+        patch_html = escape(diff or "基线内容").replace(" \n", "&#32;\n")
         snapshots.append(f"<details><summary><strong>{label}</strong><code>{rev[:9]}</code><span>{passed}/3 通过</span></summary>"
                          + table(["可见测试", "状态"], rows) + evidence + "<p>相对基线的补丁</p><pre>"
-                         + escape(diff or "基线内容") + "</pre></details>")
+                         + patch_html + "</pre></details>")
     totals = table(["配置", "可应用", "可见全过", "可见及留出全过", "重提初稿", "输入 / 输出 Token"],
                    [[label, f"{stats[k]['applied']}/8", f"{stats[k]['next_round_effective']}/8",
                      f"{stats[k]['resolved_dev']}/8", audit[k]["replayed_p1"],

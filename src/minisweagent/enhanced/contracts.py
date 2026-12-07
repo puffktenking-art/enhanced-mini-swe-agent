@@ -134,4 +134,3 @@ class Diagnosis:
     @classmethod
     def from_dict(cls, data: dict):
         return cls(**(data | {"locations": [Location(**loc) for loc in data["locations"]]}))
-

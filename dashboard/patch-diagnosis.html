@@ -34,8 +34,8 @@ test_behavior.py::test_missing: PASSED -&gt; FAILED</pre><p>相对基线的补�
  def normalize(x):
 -    return x if x else None
 +    return x if x else []
- 
- 
+&#32;
+&#32;
  def identity(value):
 </pre></details><details><summary><strong>P2</strong><code>a54e8bf7f</code><span>3/3 通过</span></summary><div class='scroll'><table><thead><tr><th scope='col'>可见测试</th><th scope='col'>状态</th></tr></thead><tbody><tr><td>test_empty</td><td>通过</td></tr><tr><td>test_missing</td><td>通过</td></tr><tr><td>test_values</td><td>通过</td></tr></tbody></table></div><p>相对基线的补丁</p><pre>diff --git a/subject.py b/subject.py
 index 677be17..57cca28 100644
@@ -45,8 +45,8 @@ index 677be17..57cca28 100644
  def normalize(x):
 -    return x if x else None
 +    return x
- 
- 
+&#32;
+&#32;
  def identity(value):
 </pre></details><details><summary><strong>恢复 P1</strong><code>731afc078</code><span>2/3 通过</span></summary><div class='scroll'><table><thead><tr><th scope='col'>可见测试</th><th scope='col'>状态</th></tr></thead><tbody><tr><td>test_empty</td><td>通过</td></tr><tr><td>test_missing</td><td>失败</td></tr><tr><td>test_values</td><td>通过</td></tr></tbody></table></div><p>诊断证据</p><pre>L2: FAILED test_behavior.py::test_missing - AssertionError: expected None, got []
 returncode=1
@@ -56,8 +56,8 @@ test_behavior.py::test_missing: PASSED -&gt; FAILED</pre><p>相对基线的补�
  def normalize(x):
 -    return x if x else None
 +    return x if x else []
- 
- 
+&#32;
+&#32;
  def identity(value):
 </pre></details><details><summary><strong>恢复 P2</strong><code>a54e8bf7f</code><span>3/3 通过</span></summary><div class='scroll'><table><thead><tr><th scope='col'>可见测试</th><th scope='col'>状态</th></tr></thead><tbody><tr><td>test_empty</td><td>通过</td></tr><tr><td>test_missing</td><td>通过</td></tr><tr><td>test_values</td><td>通过</td></tr></tbody></table></div><p>相对基线的补丁</p><pre>diff --git a/subject.py b/subject.py
 index 677be17..57cca28 100644
@@ -67,8 +67,8 @@ index 677be17..57cca28 100644
  def normalize(x):
 -    return x if x else None
 +    return x
- 
- 
+&#32;
+&#32;
  def identity(value):
 </pre></details></section>
 <section id="paired"><h2>8 个构造任务的配对消融</h2>
