@@ -137,7 +137,7 @@ def main() -> None:
     parser.add_argument("--embedding-results", type=Path, nargs="*", default=[])
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
-    os.environ["TIKTOKEN_CACHE_DIR"] = str(args.output_dir / "tiktoken")
+    os.environ.setdefault("TIKTOKEN_CACHE_DIR", str(args.output_dir / "tiktoken"))
     args.output_dir.mkdir(parents=True, exist_ok=True)
     rows, summary = evaluate(args.tasks_root, args.labels, args.embedding_results)
     (args.output_dir / "function-results.json").write_text(
