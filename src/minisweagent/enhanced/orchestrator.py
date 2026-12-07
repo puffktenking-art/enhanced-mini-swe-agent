@@ -1,0 +1,31 @@
+"""C's bindings for B's controller and A's visible-test executor."""
+
+from dataclasses import dataclass
+
+from .adapters import Budget
+from .contracts import Diagnosis, IssueContext, PatchCandidate, RepoContext, RestoreResult, SnapshotRef, TestResult
+from .patch.generator import PatchService
+
+
+@dataclass
+class PatchStages:
+    service: PatchService
+    budget: Budget
+
+    def patch(self, issue: IssueContext, context: RepoContext, feedback: Diagnosis | TestResult | None,
+              history: list[PatchCandidate]) -> tuple[PatchCandidate, SnapshotRef]:
+        candidate = self.service.propose(issue, context, feedback, history, self.budget)
+        return candidate, self.service.versions.apply(candidate)
+
+    def diagnose(self, result: TestResult, context: RepoContext, diff: str, history: list[PatchCandidate]):
+        return self.service.observe(result, context, diff, history, self.budget)
+
+    def rollback(self, target_snapshot: str) -> RestoreResult:
+        return self.service.versions.restore(target_snapshot)
+
+    def finalize(self, target_snapshot: str) -> str:
+        manager = self.service.versions
+        diff = manager.export(manager.base_revision, target_snapshot)
+        self.service.events.record("export", base_revision=manager.base_revision, snapshot_id=target_snapshot,
+                                   diff_ref=self.service.events.retain(diff, ".patch"))
+        return diff

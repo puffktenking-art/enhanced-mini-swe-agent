@@ -1,0 +1,10 @@
+{
+  "empty-list":[["null",null,null],["many",[0,1],[0,1]],["empty",[],[]]],
+  "trim-prefix":[["repeated","id:id:x","id:x"],["trailing","xid:","xid:"],["empty","",""]],
+  "clamp-upper":[["far",-100,-100],["limit",10,10],["past",100,10]],
+  "last-suffix":[["hidden_multi",".local.json","json"],["empty_suffix","name.",""],["normal","a.b","b"]],
+  "signed-mean":[["fraction",[-3,0],-1.5],["same",[6,6],6],["mixed",[-5,2],-1.5]],
+  "stable-unique":[["mix",["c","a","c","b","a"],["c","a","b"]],["single",["x"],["x"]],["twice",["z","z"],["z"]]],
+  "blank-label":[["tab","\t","untitled"],["inner","a b","a b"],["leading","  word","  word"]],
+  "tail-count":[["empty",[],[]],["long",[1,7,4,2],[4,2]],["single",["x"],["x"]]]
+}

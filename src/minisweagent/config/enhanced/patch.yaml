@@ -1,0 +1,6 @@
+# Parameters for minisweagent.enhanced.patch.planner.PatchConfig
+patch_plan: true
+structured_diagnosis: true
+model_hypothesis: false
+max_candidates: 3
+feedback_chars: 6000

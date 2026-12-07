@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分工 C · 补丁与诊断实验</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; color: #192d33; background: #f5f5f0; font: 16px/1.65 "Inter","Microsoft YaHei",sans-serif }
+main { width: min(100% - 40px, 960px); margin: 42px auto 64px }
+nav { display: flex; flex-wrap: wrap; gap: 24px; border-block: 1px solid #bdcbc6; padding: 11px 0 }
+nav a { color: #205a4c; text-underline-offset: 4px }
+h1 { font-size: clamp(29px,5vw,46px); margin: 0 0 14px; line-height: 1.2 }
+h2 { font-size: 24px; margin: 0 0 6px }
+section { margin: 36px 0 } p { margin: 6px 0 15px }
+details { border-bottom: 1px solid #d4ddd8; background: #fff; padding: 0 16px }
+summary { cursor: pointer; padding: 12px 0 }
+summary:focus-visible, a:focus-visible { outline: 3px solid #00826f; outline-offset: 2px }
+summary code,summary span { margin-left: 16px; font-size: 14px; color: #4c635f }
+details[open] { padding-bottom: 14px }
+pre { margin: 5px 0 12px; padding: 12px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: #eff3f0; font: 13px/1.55 "IBM Plex Mono",Consolas,monospace }
+.scroll { overflow-x: auto } table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; margin: 6px 0 14px }
+th,td { text-align: left; vertical-align: top; padding: 9px 11px; border-bottom: 1px solid #d4ddd8 }
+th { color: #284d42; background: #e4ede7; font-weight: 650 } td:first-child,th { white-space: nowrap }
+</style>
+<main>
+<h1>补丁与诊断实验</h1>
+<nav aria-label="查看实验"><a href="#rollback">回滚演示</a><a href="#paired">配对消融</a><a href="#official">独立评分</a></nav>
+<section id="rollback"><h2>空列表修复与 None 回归</h2>
+<p>展开版本可查看逐项测试、Git 提交和补丁。模型回复固定，Git 操作和 Python 测试实际执行。</p>
+{{snapshots}}</section>
+<section id="paired"><h2>8 个构造任务的配对消融</h2>
+<p>每个任务从相同初稿出发，每种配置使用一次本机 llama3:8b 调用，输出上限为 384 Token。每题有 3 个可见样例及 3 个留出样例。</p>
+{{totals}}{{cases}}</section>
+<section id="official"><h2>SQLFluff 真实开发题的官方评分</h2>
+<p>SWE-bench Lite dev 的 sqlfluff__sqlfluff-1625。三份预测冻结后，在独立容器中分别评分。</p>
+{{official}}</section>
+</main></html>
