@@ -1,4 +1,5 @@
 import json
+from dataclasses import asdict
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -6,8 +7,9 @@ import pytest
 import yaml
 
 from minisweagent.enhanced.adapters import Budget
-from minisweagent.enhanced.contracts import IssueContext, RepoContext, Snippet, TestResult
+from minisweagent.enhanced.contracts import IssueContext, PatchCandidate, RepoContext, Snippet, TestResult
 from minisweagent.enhanced.events import EventLog
+from minisweagent.enhanced.orchestrator import PatchStages
 from minisweagent.enhanced.patch.generator import PatchService
 from minisweagent.enhanced.patch.planner import PatchConfig, retrieval_feedback
 from minisweagent.enhanced.patch.validator import PatchError, git
@@ -113,3 +115,33 @@ def test_model_hypotheses_need_a_citation_and_count_against_budget(module, path,
     budget = Budget(1)
     diag = service.observe(obs, context, "", [], budget)
     assert ("model hypothesis" in diag.hypothesis) == accepted and budget.calls == 1
+
+
+def test_recover_rejected_edit_uses_current_lines_and_shared_budget(module):
+    model = ScriptedModel(edit("return 99", "stale old text"),
+                          {"replacement": "def calc(x):\n    return x", "reason": "preserve x"})
+    hooks = PatchStages(PatchService(module, model), Budget(2))
+    context = ctx(module)
+    issue = IssueContext("Preserve the input")
+    feedback = TestResult(context.revision, stdout="assert 0 == 9", returncode=1)
+    with pytest.raises(PatchError, match="match one occurrence") as exc:
+        hooks.patch(issue, context, feedback, [])
+    candidate, snap = hooks.retry_rejected(issue, context, context.snippets[0], feedback, str(exc.value))
+    assert PatchCandidate.from_dict(json.loads(json.dumps(asdict(candidate)))) == candidate
+    assert module.read(snap.revision, "calc.py") == "def calc(x):\n    return x\n" and hooks.budget.calls == 2
+    assert json.loads(model.requests[-1][1]["content"])["current_definition"].endswith("return 0\n")
+    with pytest.raises(PatchError, match="stale"):
+        hooks.retry_rejected(issue, context, context.snippets[0], feedback, str(exc.value))
+
+@pytest.mark.parametrize(("replacement", "error"), [
+    ("def calc(other):\n    return other", "signature"),
+    ("def calc(x):\n    return x\n\ndef second(): pass", "one Python definition"),
+])
+def test_recovery_enforces_selected_scope(module, replacement, error):
+    context = ctx(module)
+    feedback = TestResult(context.revision, stdout="assert False", returncode=1)
+    model = ScriptedModel({"replacement": replacement, "reason": "fixture"})
+    hooks = PatchStages(PatchService(module, model), Budget(1))
+    with pytest.raises(PatchError, match=error):
+        hooks.retry_rejected(IssueContext("preserve x"), context, context.snippets[0], feedback, "invalid patch")
+    assert module.current().revision == module.base_revision and hooks.budget.calls == 1

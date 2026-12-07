@@ -3,8 +3,9 @@
 from dataclasses import dataclass
 
 from .adapters import Budget
-from .contracts import Diagnosis, IssueContext, PatchCandidate, RepoContext, RestoreResult, SnapshotRef, TestResult
+from .contracts import Diagnosis, IssueContext, PatchCandidate, RepoContext, RestoreResult, SnapshotRef, Snippet, TestResult
 from .patch.generator import PatchService
+from .patch.recovery import repair_rejected
 
 
 @dataclass
@@ -19,6 +20,11 @@ class PatchStages:
 
     def diagnose(self, result: TestResult, context: RepoContext, diff: str, history: list[PatchCandidate]):
         return self.service.observe(result, context, diff, history, self.budget)
+
+    def retry_rejected(self, issue: IssueContext, context: RepoContext, target: Snippet,
+                       feedback: Diagnosis | TestResult, rejection: str) -> tuple[PatchCandidate, SnapshotRef]:
+        candidate = repair_rejected(self.service, issue, context, target, feedback, rejection, self.budget)
+        return candidate, self.service.versions.apply(candidate)
 
     def rollback(self, target_snapshot: str) -> RestoreResult:
         return self.service.versions.restore(target_snapshot)
