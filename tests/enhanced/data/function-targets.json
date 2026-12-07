@@ -1,0 +1,12 @@
+{
+  "marshmallow-code__marshmallow-1343": {"targets": [{"path": "src/marshmallow/schema.py", "symbol": "BaseSchema._invoke_field_validators"}], "source": "https://github.com/marshmallow-code/marshmallow/pull/1343"},
+  "marshmallow-code__marshmallow-1359": {"targets": [{"path": "src/marshmallow/fields.py", "symbol": "DateTime._bind_to_schema"}], "source": "https://github.com/marshmallow-code/marshmallow/pull/1359"},
+  "pydicom__pydicom-1139": {"targets": [{"path": "pydicom/valuerep.py", "symbol": "PersonName"}], "source": "https://github.com/pydicom/pydicom/pull/1139", "note": "The PR adds new methods; the existing class is the available base-commit target."},
+  "pydicom__pydicom-1256": {"targets": [{"path": "pydicom/jsonrep.py", "symbol": "JsonDataElementConverter.get_sequence_item"}], "source": "https://github.com/pydicom/pydicom/pull/1256"},
+  "pydicom__pydicom-1413": {"targets": [{"path": "pydicom/dataelem.py", "symbol": "DataElement.value", "line": 434}], "source": "https://github.com/pydicom/pydicom/pull/1413"},
+  "pydicom__pydicom-1694": {"targets": [{"path": "pydicom/dataset.py", "symbol": "Dataset.to_json_dict"}], "source": "https://github.com/pydicom/pydicom/pull/1694"},
+  "pydicom__pydicom-901": {"targets": [{"path": "pydicom/config.py", "symbol": "<module>"}, {"path": "pydicom/config.py", "symbol": "debug"}], "source": "https://github.com/pydicom/pydicom/pull/901", "note": "The PR changes module-level logger setup and debug()."},
+  "pylint-dev__astroid-1196": {"targets": [{"path": "astroid/nodes/node_classes.py", "symbol": "Dict.getitem"}], "source": "https://github.com/pylint-dev/astroid/pull/1196"},
+  "pylint-dev__astroid-1333": {"targets": [{"path": "astroid/modutils.py", "symbol": "modpath_from_file_with_callback"}], "source": "https://github.com/pylint-dev/astroid/pull/1333", "note": "The other hunk in _get_relative_base_path adds only commented-out lines."},
+  "pylint-dev__astroid-1978": {"targets": [{"path": "astroid/raw_building.py", "symbol": "InspectBuilder.imported_member"}], "source": "https://github.com/pylint-dev/astroid/pull/1978"}
+}
