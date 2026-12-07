@@ -23,13 +23,14 @@ th { color: #284d42; background: #e4ede7; font-weight: 650 } td:first-child,th {
 </style>
 <main>
 <h1>补丁与诊断实验</h1>
-<nav aria-label="查看实验"><a href="#rollback">回滚演示</a><a href="#paired">配对消融</a><a href="#official">独立评分</a></nav>
+<nav aria-label="查看实验"><a href="#rollback">回滚演示</a><a href="#paired">配对消融</a>{{retry_link}}<a href="#official">独立评分</a></nav>
 <section id="rollback"><h2>空列表修复与 None 回归</h2>
 <p>展开版本可查看逐项测试、Git 提交和补丁。模型回复固定，Git 操作和 Python 测试实际执行。</p>
 {{snapshots}}</section>
 <section id="paired"><h2>8 个构造任务的配对消融</h2>
 <p>每个任务从相同初稿出发，每种配置使用一次本机 llama3:8b 调用，输出上限为 384 Token。每题有 3 个可见样例及 3 个留出样例。</p>
 {{totals}}{{cases}}</section>
+{{extra}}
 <section id="official"><h2>SQLFluff 真实开发题的官方评分</h2>
 <p>SWE-bench Lite dev 的 sqlfluff__sqlfluff-1625。三份预测冻结后，在独立容器中分别评分。</p>
 {{official}}</section>

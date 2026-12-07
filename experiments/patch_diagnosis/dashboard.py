@@ -18,7 +18,7 @@ def table(headers, rows):
     return f"<div class='scroll'><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
 
 
-def render(development: Path, replay: Path, grading: Path, output: Path):
+def render(development: Path, replay: Path, grading: Path, output: Path, recovery: Path | None = None):
     manifest, stats, demo = read(development / "manifest.json"), read(development / "summary.json"), read(replay / "demo.json")
     audit = read(development / "proposal-audit.json")["summary"]
     official = read(grading / "summary.json")
@@ -56,15 +56,27 @@ def render(development: Path, replay: Path, grading: Path, output: Path):
     grading_table = table(["配置", "官方 resolved", "补丁应用"], [
         [label, "是" if official[k]["resolved"] else "否", "成功" if official[k].get("patch_successfully_applied") else "失败"]
         for k, label in ARMS.items()])
+    extra = ""
+    if recovery:
+        data = read(recovery)
+        extra = (f"<section id='retry'><h2>候选被拒后再修改一次</h2><p>完整 C 的 {data['eligible']} 个候选符合触发条件。"
+                 f"每题额外调用模型一次，改写已核对的函数。{data['applied']} 个候选可应用，"
+                 f"{data['resolved_dev']} 个通过所有可见及留出测试。</p>")
+        extra += table(["任务", "候选", "可见通过", "留出通过"], [
+            [r["task"], "已应用" if r["applied"] else "被拒", f"{list(r['visible'].values()).count('PASSED')}/3",
+             f"{list(r['holdout'].values()).count('PASSED')}/3"] for r in data["rows"] if r["eligible"]]) + "</section>"
     template = Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8")
     output.parent.mkdir(parents=True, exist_ok=True)
     page = template.replace("{{snapshots}}", "".join(snapshots)).replace("{{totals}}", totals)
-    output.write_text(page.replace("{{cases}}", "".join(cases)).replace("{{official}}", grading_table), encoding="utf-8")
+    page = page.replace("{{retry_link}}", '<a href="#retry">额外补救</a>' if recovery else "")
+    output.write_text(page.replace("{{cases}}", "".join(cases)).replace("{{official}}", grading_table).replace("{{extra}}", extra),
+                      encoding="utf-8")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("development", "replay", "grading", "output"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--recovery", type=Path)
     args = parser.parse_args()
-    render(args.development, args.replay, args.grading, args.output)
+    render(args.development, args.replay, args.grading, args.output, args.recovery)

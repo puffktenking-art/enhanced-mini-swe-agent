@@ -133,6 +133,7 @@ def test_recover_rejected_edit_uses_current_lines_and_shared_budget(module):
     with pytest.raises(PatchError, match="stale"):
         hooks.retry_rejected(issue, context, context.snippets[0], feedback, str(exc.value))
 
+
 @pytest.mark.parametrize(("replacement", "error"), [
     ("def calc(other):\n    return other", "signature"),
     ("def calc(x):\n    return x\n\ndef second(): pass", "one Python definition"),
@@ -145,3 +146,15 @@ def test_recovery_enforces_selected_scope(module, replacement, error):
     with pytest.raises(PatchError, match=error):
         hooks.retry_rejected(IssueContext("preserve x"), context, context.snippets[0], feedback, "invalid patch")
     assert module.current().revision == module.base_revision and hooks.budget.calls == 1
+
+
+def test_recovery_respects_plan_and_diagnosis_switches(module):
+    context = ctx(module)
+    raw = TestResult(context.revision, stdout="FAILED t.py::t - AssertionError: expected input", returncode=1)
+    model = ScriptedModel({"replacement": "def calc(x):\n    return x", "reason": "preserve x"})
+    structured = PatchService(module, model).observe(raw, context, "", [])
+    hooks = PatchStages(PatchService(module, model, PatchConfig(patch_plan=False, structured_diagnosis=False)), Budget(1))
+    with pytest.raises(PatchError, match="Raw-log mode"):
+        hooks.retry_rejected(IssueContext("preserve input"), context, context.snippets[0], structured, "rejected")
+    candidate, _ = hooks.retry_rejected(IssueContext("preserve input"), context, context.snippets[0], raw, "rejected")
+    assert candidate.plan is None and candidate.risk == "unknown" and hooks.budget.calls == 1

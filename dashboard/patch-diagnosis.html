@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分工 C · 补丁与诊断实验</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; color: #192d33; background: #f5f5f0; font: 16px/1.65 "Inter","Microsoft YaHei",sans-serif }
+main { width: min(100% - 40px, 960px); margin: 42px auto 64px }
+nav { display: flex; flex-wrap: wrap; gap: 24px; border-block: 1px solid #bdcbc6; padding: 11px 0 }
+nav a { color: #205a4c; text-underline-offset: 4px }
+h1 { font-size: clamp(29px,5vw,46px); margin: 0 0 14px; line-height: 1.2 }
+h2 { font-size: 24px; margin: 0 0 6px }
+section { margin: 36px 0 } p { margin: 6px 0 15px }
+details { border-bottom: 1px solid #d4ddd8; background: #fff; padding: 0 16px }
+summary { cursor: pointer; padding: 12px 0 }
+summary:focus-visible, a:focus-visible { outline: 3px solid #00826f; outline-offset: 2px }
+summary code,summary span { margin-left: 16px; font-size: 14px; color: #4c635f }
+details[open] { padding-bottom: 14px }
+pre { margin: 5px 0 12px; padding: 12px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: #eff3f0; font: 13px/1.55 "IBM Plex Mono",Consolas,monospace }
+.scroll { overflow-x: auto } table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; margin: 6px 0 14px }
+th,td { text-align: left; vertical-align: top; padding: 9px 11px; border-bottom: 1px solid #d4ddd8 }
+th { color: #284d42; background: #e4ede7; font-weight: 650 } td:first-child,th { white-space: nowrap }
+</style>
+<main>
+<h1>补丁与诊断实验</h1>
+<nav aria-label="查看实验"><a href="#rollback">回滚演示</a><a href="#paired">配对消融</a><a href="#retry">额外补救</a><a href="#official">独立评分</a></nav>
+<section id="rollback"><h2>空列表修复与 None 回归</h2>
+<p>展开版本可查看逐项测试、Git 提交和补丁。模型回复固定，Git 操作和 Python 测试实际执行。</p>
+<details><summary><strong>基线</strong><code>2bcfe5687</code><span>2/3 通过</span></summary><div class='scroll'><table><thead><tr><th scope='col'>可见测试</th><th scope='col'>状态</th></tr></thead><tbody><tr><td>test_empty</td><td>失败</td></tr><tr><td>test_missing</td><td>通过</td></tr><tr><td>test_values</td><td>通过</td></tr></tbody></table></div><p>相对基线的补丁</p><pre>基线内容</pre></details><details><summary><strong>P1</strong><code>731afc078</code><span>2/3 通过</span></summary><div class='scroll'><table><thead><tr><th scope='col'>可见测试</th><th scope='col'>状态</th></tr></thead><tbody><tr><td>test_empty</td><td>通过</td></tr><tr><td>test_missing</td><td>失败</td></tr><tr><td>test_values</td><td>通过</td></tr></tbody></table></div><p>诊断证据</p><pre>L2: FAILED test_behavior.py::test_missing - AssertionError: expected None, got []
+returncode=1
+test_behavior.py::test_missing: PASSED -&gt; FAILED</pre><p>相对基线的补丁</p><pre>--- a/subject.py
++++ b/subject.py
+@@ -1,5 +1,5 @@
+ def normalize(x):
+-    return x if x else None
++    return x if x else []
+ 
+ 
+ def identity(value):
+</pre></details><details><summary><strong>P2</strong><code>a54e8bf7f</code><span>3/3 通过</span></summary><div class='scroll'><table><thead><tr><th scope='col'>可见测试</th><th scope='col'>状态</th></tr></thead><tbody><tr><td>test_empty</td><td>通过</td></tr><tr><td>test_missing</td><td>通过</td></tr><tr><td>test_values</td><td>通过</td></tr></tbody></table></div><p>相对基线的补丁</p><pre>diff --git a/subject.py b/subject.py
+index 677be17..57cca28 100644
+--- a/subject.py
++++ b/subject.py
+@@ -1,5 +1,5 @@
+ def normalize(x):
+-    return x if x else None
++    return x
+ 
+ 
+ def identity(value):
+</pre></details><details><summary><strong>恢复 P1</strong><code>731afc078</code><span>2/3 通过</span></summary><div class='scroll'><table><thead><tr><th scope='col'>可见测试</th><th scope='col'>状态</th></tr></thead><tbody><tr><td>test_empty</td><td>通过</td></tr><tr><td>test_missing</td><td>失败</td></tr><tr><td>test_values</td><td>通过</td></tr></tbody></table></div><p>诊断证据</p><pre>L2: FAILED test_behavior.py::test_missing - AssertionError: expected None, got []
+returncode=1
+test_behavior.py::test_missing: PASSED -&gt; FAILED</pre><p>相对基线的补丁</p><pre>--- a/subject.py
++++ b/subject.py
+@@ -1,5 +1,5 @@
+ def normalize(x):
+-    return x if x else None
++    return x if x else []
+ 
+ 
+ def identity(value):
+</pre></details><details><summary><strong>恢复 P2</strong><code>a54e8bf7f</code><span>3/3 通过</span></summary><div class='scroll'><table><thead><tr><th scope='col'>可见测试</th><th scope='col'>状态</th></tr></thead><tbody><tr><td>test_empty</td><td>通过</td></tr><tr><td>test_missing</td><td>通过</td></tr><tr><td>test_values</td><td>通过</td></tr></tbody></table></div><p>相对基线的补丁</p><pre>diff --git a/subject.py b/subject.py
+index 677be17..57cca28 100644
+--- a/subject.py
++++ b/subject.py
+@@ -1,5 +1,5 @@
+ def normalize(x):
+-    return x if x else None
++    return x
+ 
+ 
+ def identity(value):
+</pre></details></section>
+<section id="paired"><h2>8 个构造任务的配对消融</h2>
+<p>每个任务从相同初稿出发，每种配置使用一次本机 llama3:8b 调用，输出上限为 384 Token。每题有 3 个可见样例及 3 个留出样例。</p>
+<div class='scroll'><table><thead><tr><th scope='col'>配置</th><th scope='col'>可应用</th><th scope='col'>可见全过</th><th scope='col'>可见及留出全过</th><th scope='col'>重提初稿</th><th scope='col'>输入 / 输出 Token</th></tr></thead><tbody><tr><td>完整 C</td><td>0/8</td><td>0/8</td><td>0/8</td><td>6</td><td>6340 / 803</td></tr><tr><td>关闭补丁规划</td><td>1/8</td><td>0/8</td><td>0/8</td><td>7</td><td>6028 / 495</td></tr><tr><td>使用原始日志</td><td>1/8</td><td>0/8</td><td>0/8</td><td>7</td><td>4831 / 990</td></tr></tbody></table></div><details><summary><strong>empty-list</strong></summary><div class='scroll'><table><thead><tr><th scope='col'>配置</th><th scope='col'>结果</th><th scope='col'>候选记录</th></tr></thead><tbody><tr><td>完整 C</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr><tr><td>关闭补丁规划</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr><tr><td>使用原始日志</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr></tbody></table></div></details><details><summary><strong>trim-prefix</strong></summary><div class='scroll'><table><thead><tr><th scope='col'>配置</th><th scope='col'>结果</th><th scope='col'>候选记录</th></tr></thead><tbody><tr><td>完整 C</td><td>未解决</td><td>Expected a repair plan</td></tr><tr><td>关闭补丁规划</td><td>未解决</td><td>已应用</td></tr><tr><td>使用原始日志</td><td>未解决</td><td>已应用</td></tr></tbody></table></div></details><details><summary><strong>clamp-upper</strong></summary><div class='scroll'><table><thead><tr><th scope='col'>配置</th><th scope='col'>结果</th><th scope='col'>候选记录</th></tr></thead><tbody><tr><td>完整 C</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr><tr><td>关闭补丁规划</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr><tr><td>使用原始日志</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr></tbody></table></div></details><details><summary><strong>last-suffix</strong></summary><div class='scroll'><table><thead><tr><th scope='col'>配置</th><th scope='col'>结果</th><th scope='col'>候选记录</th></tr></thead><tbody><tr><td>完整 C</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr><tr><td>关闭补丁规划</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr><tr><td>使用原始日志</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr></tbody></table></div></details><details><summary><strong>signed-mean</strong></summary><div class='scroll'><table><thead><tr><th scope='col'>配置</th><th scope='col'>结果</th><th scope='col'>候选记录</th></tr></thead><tbody><tr><td>完整 C</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr><tr><td>关闭补丁规划</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr><tr><td>使用原始日志</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr></tbody></table></div></details><details><summary><strong>stable-unique</strong></summary><div class='scroll'><table><thead><tr><th scope='col'>配置</th><th scope='col'>结果</th><th scope='col'>候选记录</th></tr></thead><tbody><tr><td>完整 C</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr><tr><td>关闭补丁规划</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr><tr><td>使用原始日志</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr></tbody></table></div></details><details><summary><strong>blank-label</strong></summary><div class='scroll'><table><thead><tr><th scope='col'>配置</th><th scope='col'>结果</th><th scope='col'>候选记录</th></tr></thead><tbody><tr><td>完整 C</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr><tr><td>关闭补丁规划</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr><tr><td>使用原始日志</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr></tbody></table></div></details><details><summary><strong>tail-count</strong></summary><div class='scroll'><table><thead><tr><th scope='col'>配置</th><th scope='col'>结果</th><th scope='col'>候选记录</th></tr></thead><tbody><tr><td>完整 C</td><td>未解决</td><td>Expected a repair plan</td></tr><tr><td>关闭补丁规划</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr><tr><td>使用原始日志</td><td>未解决</td><td>Edit must match one occurrence in subject.py</td></tr></tbody></table></div></details></section>
+<section id='retry'><h2>候选被拒后再修改一次</h2><p>完整 C 的 8 个候选符合触发条件。每题额外调用模型一次，改写已核对的函数。8 个候选可应用，4 个通过所有可见及留出测试。</p><div class='scroll'><table><thead><tr><th scope='col'>任务</th><th scope='col'>候选</th><th scope='col'>可见通过</th><th scope='col'>留出通过</th></tr></thead><tbody><tr><td>empty-list</td><td>已应用</td><td>3/3</td><td>3/3</td></tr><tr><td>trim-prefix</td><td>已应用</td><td>2/3</td><td>2/3</td></tr><tr><td>clamp-upper</td><td>已应用</td><td>3/3</td><td>3/3</td></tr><tr><td>last-suffix</td><td>已应用</td><td>1/3</td><td>3/3</td></tr><tr><td>signed-mean</td><td>已应用</td><td>0/3</td><td>0/3</td></tr><tr><td>stable-unique</td><td>已应用</td><td>3/3</td><td>3/3</td></tr><tr><td>blank-label</td><td>已应用</td><td>2/3</td><td>2/3</td></tr><tr><td>tail-count</td><td>已应用</td><td>3/3</td><td>3/3</td></tr></tbody></table></div></section>
+<section id="official"><h2>SQLFluff 真实开发题的官方评分</h2>
+<p>SWE-bench Lite dev 的 sqlfluff__sqlfluff-1625。三份预测冻结后，在独立容器中分别评分。</p>
+<div class='scroll'><table><thead><tr><th scope='col'>配置</th><th scope='col'>官方 resolved</th><th scope='col'>补丁应用</th></tr></thead><tbody><tr><td>完整 C</td><td>否</td><td>成功</td></tr><tr><td>关闭补丁规划</td><td>否</td><td>成功</td></tr><tr><td>使用原始日志</td><td>否</td><td>成功</td></tr></tbody></table></div></section>
+</main></html>

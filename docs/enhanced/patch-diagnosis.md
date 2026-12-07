@@ -90,10 +90,15 @@ python experiments/patch_diagnosis/score_sqlfluff.py ../a7-runs/c-sqlfluff-new
 
 第一条命令需要本机 `llama3:8b` 和已载入的 SQLFluff 评测镜像。第二条读取工作区已有的公开 Issue 轨迹和模型初稿，也可从交付包的脱敏输入复现。第三条使用安装 SWE-bench 4.1.0 的 Linux 环境及缓存的 `princeton-nlp/SWE-bench_Lite` dev split。评分输出在单独的 `official/` 目录；生成器只读取公开复现、检索片段和候选历史。
 
-下列命令从保存的结果生成初稿重放统计、海报插图和离线看板。绘图脚本使用 Matplotlib。
+审计脚本复核初稿重放。补救实验对符合条件的开发任务追加一次本地推理。其余两条命令从已保存的结果生成海报插图和离线看板，绘图使用 Matplotlib。
 
 ```bash
 python experiments/patch_diagnosis/audit.py ../a7-runs/c-dev-new
-python experiments/patch_diagnosis/figure.py ../a7-runs/c-dev-new ../a7-runs/c-demo-new/demo.json docs/enhanced/patch-outcomes.png
-python experiments/patch_diagnosis/dashboard.py ../a7-runs/c-dev-new ../a7-runs/c-demo-new ../a7-runs/c-sqlfluff-new/official dashboard/patch-diagnosis.html
+python experiments/patch_diagnosis/recover.py ../a7-runs/c-dev-new ../a7-runs/c-recovery-new
+python experiments/patch_diagnosis/figure.py ../a7-runs/c-dev-new ../a7-runs/c-demo-new/demo.json docs/enhanced/patch-outcomes.png --recovery ../a7-runs/c-recovery-new/summary.json
+python experiments/patch_diagnosis/dashboard.py ../a7-runs/c-dev-new ../a7-runs/c-demo-new ../a7-runs/c-sqlfluff-new/official dashboard/patch-diagnosis.html --recovery ../a7-runs/c-recovery-new/summary.json
 ```
+
+补救策略由 B 显式触发。原候选被拒后调用 `hooks.retry_rejected(issue, context, target_snippet, feedback, rejection)`。目标片段从 Python 声明或装饰器开始，包含完整函数或类。服务在当前 revision 核对行区间和原文，只允许改写该定义并保留其名称及函数参数。它与首次生成使用同一 `Budget`。补救实验为每个符合条件的任务预留了一次额外调用，结果独立于一次调用的三组消融。
+
+严格复现已归档实验时使用报告中注明的冻结提交、模型摘要和镜像摘要。当前版本可以在新的输出目录运行。已有清单和当前源码不一致时，续跑会停止，以免混入不同版本的结果。

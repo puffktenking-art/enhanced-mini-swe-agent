@@ -1,0 +1,587 @@
+{
+  "model": "ollama_chat/llama3:8b",
+  "model_digest": "365c0bd3c000a25d28ddbf732fe1c6add414de7275464c4e4d1c3b5fcb5d8ad1",
+  "image_digest": "sha256:905d639f87b7614a9e70dae5ec7202b27a6d180500dba11d80401944272a93e8",
+  "seed": 7,
+  "primary_commit": "e0f13765b583965208154d15e9ebe5476723015b",
+  "recovery_commit": "2835355c8866262512e2183ad31b7ad1aa49b26b",
+  "primary": {
+    "full": {
+      "applied": 0,
+      "next_round_effective": 0,
+      "resolved_dev": 0,
+      "repeated_patch": 0,
+      "localization_hit_at_1": 8,
+      "fail_to_pass": 8,
+      "baseline_fail": 8,
+      "pass_to_pass": 8,
+      "baseline_pass": 16,
+      "version_service_calls": 80,
+      "test_seconds": 14.284999999945285,
+      "wall_seconds": 360.59500000003027,
+      "tasks": 8,
+      "calls": 8,
+      "regressed_tests": 8,
+      "probe_runs": 32,
+      "mean_model_seconds": 38.60550000000512,
+      "regression_rate": 0.5,
+      "input_tokens": 6340,
+      "input_tokens_p50": 795.5,
+      "input_tokens_p90": 812.6,
+      "output_tokens": 803,
+      "output_tokens_p50": 100.0,
+      "output_tokens_p90": 139.3,
+      "cost": 0.0,
+      "cost_p50": 0.0,
+      "cost_p90": 0.0,
+      "cost_per_resolved": null
+    },
+    "no_patch_plan": {
+      "applied": 1,
+      "next_round_effective": 0,
+      "resolved_dev": 0,
+      "repeated_patch": 0,
+      "localization_hit_at_1": 8,
+      "fail_to_pass": 7,
+      "baseline_fail": 8,
+      "pass_to_pass": 9,
+      "baseline_pass": 16,
+      "version_service_calls": 82,
+      "test_seconds": 14.89100000000326,
+      "wall_seconds": 307.23299999997835,
+      "tasks": 8,
+      "calls": 8,
+      "regressed_tests": 7,
+      "probe_runs": 32,
+      "mean_model_seconds": 31.39050000000134,
+      "regression_rate": 0.4375,
+      "input_tokens": 6028,
+      "input_tokens_p50": 756.5,
+      "input_tokens_p90": 773.5999999999999,
+      "output_tokens": 495,
+      "output_tokens_p50": 60.0,
+      "output_tokens_p90": 72.89999999999999,
+      "cost": 0.0,
+      "cost_p50": 0.0,
+      "cost_p90": 0.0,
+      "cost_per_resolved": null
+    },
+    "raw_log": {
+      "applied": 1,
+      "next_round_effective": 0,
+      "resolved_dev": 0,
+      "repeated_patch": 0,
+      "localization_hit_at_1": 1,
+      "fail_to_pass": 7,
+      "baseline_fail": 8,
+      "pass_to_pass": 9,
+      "baseline_pass": 16,
+      "version_service_calls": 82,
+      "test_seconds": 15.437000000005355,
+      "wall_seconds": 346.7969999999332,
+      "tasks": 8,
+      "calls": 8,
+      "regressed_tests": 7,
+      "probe_runs": 32,
+      "mean_model_seconds": 36.410125000002154,
+      "regression_rate": 0.4375,
+      "input_tokens": 4831,
+      "input_tokens_p50": 605.0,
+      "input_tokens_p90": 620.9,
+      "output_tokens": 990,
+      "output_tokens_p50": 126.0,
+      "output_tokens_p90": 135.7,
+      "cost": 0.0,
+      "cost_p50": 0.0,
+      "cost_p90": 0.0,
+      "cost_per_resolved": null
+    }
+  },
+  "proposal_audit": {
+    "summary": {
+      "full": {
+        "replayed_p1": 6,
+        "repeated_or_unchanged": 6,
+        "rejected_replays": 6,
+        "errors": {
+          "Edit must match one occurrence in subject.py": 6,
+          "Expected a repair plan": 2
+        }
+      },
+      "no_patch_plan": {
+        "replayed_p1": 7,
+        "repeated_or_unchanged": 7,
+        "rejected_replays": 7,
+        "errors": {
+          "Edit must match one occurrence in subject.py": 7
+        }
+      },
+      "raw_log": {
+        "replayed_p1": 7,
+        "repeated_or_unchanged": 7,
+        "rejected_replays": 7,
+        "errors": {
+          "Edit must match one occurrence in subject.py": 7
+        }
+      }
+    },
+    "rows": [
+      {
+        "task": "empty-list",
+        "mode": "full",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "empty-list",
+        "mode": "no_patch_plan",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "empty-list",
+        "mode": "raw_log",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": false,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "trim-prefix",
+        "mode": "full",
+        "replayed_p1": false,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Expected a repair plan"
+      },
+      {
+        "task": "trim-prefix",
+        "mode": "no_patch_plan",
+        "replayed_p1": false,
+        "unchanged_proposal": false,
+        "applied": true,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": ""
+      },
+      {
+        "task": "trim-prefix",
+        "mode": "raw_log",
+        "replayed_p1": false,
+        "unchanged_proposal": false,
+        "applied": true,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": false,
+        "error": ""
+      },
+      {
+        "task": "clamp-upper",
+        "mode": "full",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "clamp-upper",
+        "mode": "no_patch_plan",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "clamp-upper",
+        "mode": "raw_log",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": false,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "last-suffix",
+        "mode": "full",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "last-suffix",
+        "mode": "no_patch_plan",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "last-suffix",
+        "mode": "raw_log",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": false,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "signed-mean",
+        "mode": "full",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "signed-mean",
+        "mode": "no_patch_plan",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "signed-mean",
+        "mode": "raw_log",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": false,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "stable-unique",
+        "mode": "full",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "stable-unique",
+        "mode": "no_patch_plan",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "stable-unique",
+        "mode": "raw_log",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": false,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "blank-label",
+        "mode": "full",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "blank-label",
+        "mode": "no_patch_plan",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "blank-label",
+        "mode": "raw_log",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": false,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "tail-count",
+        "mode": "full",
+        "replayed_p1": false,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Expected a repair plan"
+      },
+      {
+        "task": "tail-count",
+        "mode": "no_patch_plan",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Edit must match one occurrence in subject.py"
+      },
+      {
+        "task": "tail-count",
+        "mode": "raw_log",
+        "replayed_p1": true,
+        "unchanged_proposal": false,
+        "applied": false,
+        "visible_pass": false,
+        "resolved": false,
+        "root_top1": true,
+        "error": "Edit must match one occurrence in subject.py"
+      }
+    ]
+  },
+  "recovery": {
+    "tasks": 8,
+    "eligible": 8,
+    "additional_calls": 8,
+    "applied": 8,
+    "resolved_dev": 4,
+    "input_tokens": 2798,
+    "output_tokens": 766
+  },
+  "recovery_per_task": [
+    {
+      "task": "empty-list",
+      "eligible": true,
+      "applied": true,
+      "resolved_dev": true,
+      "visible": {
+        "test_behavior.py::test_empty": "PASSED",
+        "test_behavior.py::test_missing": "PASSED",
+        "test_behavior.py::test_values": "PASSED"
+      },
+      "holdout": {
+        "test_behavior.py::test_null": "PASSED",
+        "test_behavior.py::test_many": "PASSED",
+        "test_behavior.py::test_empty": "PASSED"
+      }
+    },
+    {
+      "task": "trim-prefix",
+      "eligible": true,
+      "applied": true,
+      "resolved_dev": false,
+      "visible": {
+        "test_behavior.py::test_leading": "FAILED",
+        "test_behavior.py::test_embedded": "PASSED",
+        "test_behavior.py::test_plain": "PASSED"
+      },
+      "holdout": {
+        "test_behavior.py::test_repeated": "FAILED",
+        "test_behavior.py::test_trailing": "PASSED",
+        "test_behavior.py::test_empty": "PASSED"
+      }
+    },
+    {
+      "task": "clamp-upper",
+      "eligible": true,
+      "applied": true,
+      "resolved_dev": true,
+      "visible": {
+        "test_behavior.py::test_upper": "PASSED",
+        "test_behavior.py::test_negative": "PASSED",
+        "test_behavior.py::test_ordinary": "PASSED"
+      },
+      "holdout": {
+        "test_behavior.py::test_far": "PASSED",
+        "test_behavior.py::test_limit": "PASSED",
+        "test_behavior.py::test_past": "PASSED"
+      }
+    },
+    {
+      "task": "last-suffix",
+      "eligible": true,
+      "applied": true,
+      "resolved_dev": false,
+      "visible": {
+        "test_behavior.py::test_compound": "PASSED",
+        "test_behavior.py::test_dotfile": "FAILED",
+        "test_behavior.py::test_plain": "FAILED"
+      },
+      "holdout": {
+        "test_behavior.py::test_hidden_multi": "PASSED",
+        "test_behavior.py::test_empty_suffix": "PASSED",
+        "test_behavior.py::test_normal": "PASSED"
+      }
+    },
+    {
+      "task": "signed-mean",
+      "eligible": true,
+      "applied": true,
+      "resolved_dev": false,
+      "visible": {
+        "test_behavior.py::test_fraction": "FAILED",
+        "test_behavior.py::test_negative": "FAILED",
+        "test_behavior.py::test_zero": "FAILED"
+      },
+      "holdout": {
+        "test_behavior.py::test_fraction": "FAILED",
+        "test_behavior.py::test_same": "FAILED",
+        "test_behavior.py::test_mixed": "FAILED"
+      }
+    },
+    {
+      "task": "stable-unique",
+      "eligible": true,
+      "applied": true,
+      "resolved_dev": true,
+      "visible": {
+        "test_behavior.py::test_duplicate": "PASSED",
+        "test_behavior.py::test_order": "PASSED",
+        "test_behavior.py::test_empty": "PASSED"
+      },
+      "holdout": {
+        "test_behavior.py::test_mix": "PASSED",
+        "test_behavior.py::test_single": "PASSED",
+        "test_behavior.py::test_twice": "PASSED"
+      }
+    },
+    {
+      "task": "blank-label",
+      "eligible": true,
+      "applied": true,
+      "resolved_dev": false,
+      "visible": {
+        "test_behavior.py::test_whitespace": "PASSED",
+        "test_behavior.py::test_spacing": "FAILED",
+        "test_behavior.py::test_word": "PASSED"
+      },
+      "holdout": {
+        "test_behavior.py::test_tab": "PASSED",
+        "test_behavior.py::test_inner": "PASSED",
+        "test_behavior.py::test_leading": "FAILED"
+      }
+    },
+    {
+      "task": "tail-count",
+      "eligible": true,
+      "applied": true,
+      "resolved_dev": true,
+      "visible": {
+        "test_behavior.py::test_long": "PASSED",
+        "test_behavior.py::test_short": "PASSED",
+        "test_behavior.py::test_pair": "PASSED"
+      },
+      "holdout": {
+        "test_behavior.py::test_empty": "PASSED",
+        "test_behavior.py::test_long": "PASSED",
+        "test_behavior.py::test_single": "PASSED"
+      }
+    }
+  ],
+  "sqlfluff_official": {
+    "full": {
+      "applied": true,
+      "resolved": false,
+      "validation_error": "JSONDecodeError: Unterminated string starting at: line 1 column 1423 (char 1422)",
+      "visible": {
+        "test_issue.py::test_no_alias": "PASSED",
+        "test_issue.py::test_alias": "FAILED"
+      },
+      "FAIL_TO_PASS": {
+        "success": 0,
+        "failure": 1
+      },
+      "PASS_TO_PASS": {
+        "success": 63,
+        "failure": 1
+      }
+    },
+    "no_patch_plan": {
+      "applied": true,
+      "resolved": false,
+      "validation_error": "PatchError: Edit must match one occurrence in src/sqlfluff/rules/L031.py",
+      "visible": {
+        "test_issue.py::test_no_alias": "PASSED",
+        "test_issue.py::test_alias": "FAILED"
+      },
+      "FAIL_TO_PASS": {
+        "success": 0,
+        "failure": 1
+      },
+      "PASS_TO_PASS": {
+        "success": 63,
+        "failure": 1
+      }
+    },
+    "raw_log": {
+      "applied": true,
+      "resolved": false,
+      "validation_error": "JSONDecodeError: Unterminated string starting at: line 1 column 1310 (char 1309)",
+      "visible": {
+        "test_issue.py::test_no_alias": "PASSED",
+        "test_issue.py::test_alias": "FAILED"
+      },
+      "FAIL_TO_PASS": {
+        "success": 0,
+        "failure": 1
+      },
+      "PASS_TO_PASS": {
+        "success": 63,
+        "failure": 1
+      }
+    }
+  }
+}

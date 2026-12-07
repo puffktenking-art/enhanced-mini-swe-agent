@@ -6,6 +6,7 @@ from .adapters import Budget
 from .contracts import Diagnosis, IssueContext, PatchCandidate, RepoContext, RestoreResult, SnapshotRef, Snippet, TestResult
 from .patch.generator import PatchService
 from .patch.recovery import repair_rejected
+from .patch.validator import PatchError
 
 
 @dataclass
@@ -23,7 +24,14 @@ class PatchStages:
 
     def retry_rejected(self, issue: IssueContext, context: RepoContext, target: Snippet,
                        feedback: Diagnosis | TestResult, rejection: str) -> tuple[PatchCandidate, SnapshotRef]:
+        if not self.service.config.structured_diagnosis and isinstance(feedback, Diagnosis):
+            raise PatchError("Raw-log mode expects the original TestResult")
+        first_line = target.text.partition("\n")[0]
+        if not first_line.strip():
+            raise PatchError("The selected span must start at the definition or its decorator")
         candidate = repair_rejected(self.service, issue, context, target, feedback, rejection, self.budget)
+        if not self.service.config.patch_plan:
+            candidate.plan, candidate.risk = None, "unknown"
         return candidate, self.service.versions.apply(candidate)
 
     def rollback(self, target_snapshot: str) -> RestoreResult:
