@@ -22,13 +22,10 @@ class PatchStages:
     def diagnose(self, result: TestResult, context: RepoContext, diff: str, history: list[PatchCandidate]):
         return self.service.observe(result, context, diff, history, self.budget)
 
-    def retry_rejected(self, issue: IssueContext, context: RepoContext, target: Snippet,
+    def retry_rejected(self, issue: IssueContext, context: RepoContext, target: Snippet | None,
                        feedback: Diagnosis | TestResult, rejection: str) -> tuple[PatchCandidate, SnapshotRef]:
         if not self.service.config.structured_diagnosis and isinstance(feedback, Diagnosis):
             raise PatchError("Raw-log mode expects the original TestResult")
-        first_line = target.text.partition("\n")[0]
-        if not first_line.strip():
-            raise PatchError("The selected span must start at the definition or its decorator")
         candidate = repair_rejected(self.service, issue, context, target, feedback, rejection, self.budget)
         if not self.service.config.patch_plan:
             candidate.plan, candidate.risk = None, "unknown"

@@ -40,8 +40,9 @@ def messages(issue: IssueContext, context: RepoContext, observation: Diagnosis |
         'Use only the issue, retrieved code, visible test evidence and previous attempts. Preserve other behavior.'
     )
     if config.patch_plan:
-        instruction += (' Plan the change before editing. Also include "plan" with "target_symbols" (list), '
-                        '"steps" (list), "expected_effect" (string), and "risk" (string).')
+        instruction += (' Include "plan" with "target_symbols" (array of strings), "steps" (nonempty array of '
+                        'instruction strings, for example ["Update the returned value"]), "expected_effect" '
+                        '(string), and "risk" (string).')
     feedback = None
     if isinstance(observation, Diagnosis):
         feedback = {"revision": observation.revision, "category": observation.category,

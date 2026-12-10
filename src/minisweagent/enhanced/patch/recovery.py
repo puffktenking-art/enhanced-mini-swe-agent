@@ -23,18 +23,46 @@ def definition(text: str):
     return type(node).__name__, node.name, ast.dump(node.args) if hasattr(node, "args") else ""
 
 
-def repair_rejected(service: PatchService, issue: IssueContext, context: RepoContext, target: Snippet,
-                    feedback: Diagnosis | TestResult, rejection: str, budget: Budget) -> PatchCandidate:
-    if target not in context.snippets or not target.path.endswith(".py") or not rejection:
-        raise PatchError("Select a retrieved Python definition and supply the previous validation error")
-    source = service.versions.read(context.revision, target.path)
+def verified_span(source: str, target: Snippet) -> str:
     lines = source.splitlines(keepends=True)
     if not 1 <= target.start_line <= target.end_line <= len(lines):
         raise PatchError("Invalid source line span")
-    start = target.start_line - 1
-    selected = "".join(lines[start:target.end_line])
-    if target.text.rstrip("\r\n") != selected.rstrip("\r\n"):
+    selected = "".join(lines[target.start_line - 1:target.end_line])
+    if target.text.splitlines() != selected.splitlines():
         raise PatchError("The retrieved snippet differs from the pinned file")
+    # The retriever can truncate a class or function at 160 lines while leaving a parsable prefix.
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            first = node.decorator_list[0].lineno if node.decorator_list else node.lineno
+            if (node.name == target.symbol.rsplit(".", 1)[-1] and target.start_line in (first, node.lineno)
+                    and target.end_line == node.end_lineno):
+                return selected
+    raise PatchError("The retrieved span must cover one complete Python definition")
+
+
+def recovery_span(service: PatchService, context: RepoContext, target: Snippet | None) -> tuple[Snippet, str, str]:
+    if context.revision != service.versions.current().revision:
+        raise PatchError("The recovery context is stale")
+    if target is not None and target not in context.snippets:
+        raise PatchError("Select a retrieved Python definition")
+    for hit in ([target] if target is not None else context.snippets):
+        if not hit.path.endswith(".py") or hit.symbol == "<module>":
+            continue
+        try:
+            source = service.versions.read(context.revision, hit.path)
+            return hit, source, verified_span(source, hit)
+        except PatchError:
+            if target is not None:
+                raise
+    raise PatchError("No complete editable Python definition in the retrieved snippets")
+
+
+def repair_rejected(service: PatchService, issue: IssueContext, context: RepoContext, target: Snippet | None,
+                    feedback: Diagnosis | TestResult, rejection: str, budget: Budget) -> PatchCandidate:
+    if not rejection:
+        raise PatchError("Supply the previous validation error")
+    target, source, selected = recovery_span(service, context, target)
+    start, lines = target.start_line - 1, source.splitlines(keepends=True)
     identity = definition(selected)
     if isinstance(feedback, Diagnosis):
         evidence = {"observations": feedback.evidence, "hypothesis": feedback.hypothesis, "check": feedback.suggestion}

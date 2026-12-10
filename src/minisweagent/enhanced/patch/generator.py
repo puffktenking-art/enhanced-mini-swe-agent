@@ -21,12 +21,17 @@ def unified(path: str, old: str, new: str) -> str:
 def parse_plan(obj: dict) -> PatchPlan:
     if not isinstance(obj, dict):
         raise PatchError("Expected a repair plan")
-    for key in ("target_symbols", "steps"):
-        if not isinstance(obj.get(key), list) or not all(isinstance(x, str) for x in obj[key]):
-            raise PatchError(f"Invalid plan field: {key}")
-    if not obj["steps"] or any(not isinstance(obj.get(k), str) or not obj[k].strip() for k in ("expected_effect", "risk")):
+    symbols, steps = obj.get("target_symbols"), obj.get("steps")
+    if not isinstance(symbols, list) or not all(isinstance(symbol, str) for symbol in symbols):
+        raise PatchError("Invalid plan field: target_symbols")
+    if not isinstance(steps, list) or not steps:
+        raise PatchError("Invalid plan field: steps")
+    steps = [item.get("step") if isinstance(item, dict) else item for item in steps]
+    if not all(isinstance(step, str) and step.strip() for step in steps):
+        raise PatchError("Invalid plan field: steps")
+    if any(not isinstance(obj.get(k), str) or not obj[k].strip() for k in ("expected_effect", "risk")):
         raise PatchError("A plan requires steps, expected effect and risk")
-    return PatchPlan(obj["target_symbols"], obj["steps"], obj["expected_effect"], obj["risk"])
+    return PatchPlan(symbols, steps, obj["expected_effect"], obj["risk"])
 
 
 class PatchService:

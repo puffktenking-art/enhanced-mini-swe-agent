@@ -10,8 +10,9 @@ from minisweagent.enhanced.adapters import Budget
 from minisweagent.enhanced.contracts import IssueContext, PatchCandidate, RepoContext, Snippet, TestResult
 from minisweagent.enhanced.events import EventLog
 from minisweagent.enhanced.orchestrator import PatchStages
-from minisweagent.enhanced.patch.generator import PatchService
+from minisweagent.enhanced.patch.generator import PatchService, parse_plan
 from minisweagent.enhanced.patch.planner import PatchConfig, retrieval_feedback
+from minisweagent.enhanced.patch.recovery import verified_span
 from minisweagent.enhanced.patch.validator import PatchError, git
 from minisweagent.enhanced.versioning.manager import VersionManager
 from minisweagent.exceptions import FormatError, LimitsExceeded
@@ -40,6 +41,24 @@ def edit(new, old="return 0"):
     return {"edits": [{"path": "calc.py", "old": old, "new": new}], "reason": "preserve valid inputs",
             "plan": {"target_symbols": ["calc"], "steps": ["update the return expression"],
                      "expected_effect": "retain the input", "risk": "check None"}}
+
+
+def test_plan_steps_normalize_recorded_formats_without_guessing_missing_instructions():
+    plan = edit("return x")["plan"]
+    steps = ["check edge cases", {"step": "edit the return value", "expected_effect": "retain input"}]
+    assert parse_plan({**plan, "steps": steps}).steps == ["check edge cases", "edit the return value"]
+    for invalid in ([], "edit", [{"description": "edit"}], [{"step": None}], ["   "], [3]):
+        with pytest.raises(PatchError, match="steps"):
+            parse_plan({**plan, "steps": invalid})
+
+
+def test_recovery_requires_the_whole_definition_even_if_the_prefix_parses():
+    source = "class Calc:\r\n    def first(self): return 1\r\n    def last(self): return 2\r\n"
+    clipped = Snippet("calc.py", "Calc", 1, 2, "class Calc:\n    def first(self): return 1")
+    with pytest.raises(PatchError, match="complete Python definition"):
+        verified_span(source, clipped)
+    method = Snippet("calc.py", "Calc.last", 3, 3, "    def last(self): return 2")
+    assert verified_span(source, method) == "    def last(self): return 2\r\n"
 
 
 @pytest.fixture
