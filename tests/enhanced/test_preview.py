@@ -6,7 +6,7 @@ import pytest
 
 from experiments.patch_diagnosis.mini_c_only import configuration, session
 from minisweagent.enhanced.patch.mini_agent import FeedbackOptions
-from minisweagent.enhanced.patch.preview import NATIVE_COMMAND, PREVIEW_LIMIT, Preview, preview_template, submit_request
+from minisweagent.enhanced.patch.preview import NATIVE_COMMAND, PREVIEW_LIMIT, Preview, empty_inspection, preview_template, submit_request
 from minisweagent.enhanced.patch.validator import PatchError
 from minisweagent.exceptions import Submitted
 from minisweagent.models.test_models import DeterministicModel, DeterministicToolcallModel, make_output
@@ -114,3 +114,48 @@ def test_combined_check_returns_failures_and_requires_review_before_an_explicit_
     assert [e["code"] for e in events if e["event"] == "submission_check"] == [1, 0]
     assert [e["code"] for e in events if e["event"] == "submission_inspection"] == [0]
     assert sum(e["event"] == "export" for e in events) == 1
+
+
+def test_only_empty_diff_or_status_inspections_count_towards_a_stall():
+    empty = {"returncode": 0, "output": ""}
+    inspection = "cd /testbed && git diff HEAD -- lib/api.py && git status --short"
+    assert empty_inspection(inspection, empty)
+    assert not empty_inspection(inspection, empty | {"output": " M lib/api.py"})
+    assert not empty_inspection(inspection, empty | {"returncode": 1})
+    for other in ("git diff && pytest", "grep -E 'preview|C_SUBMIT|diff' file", "git diff > patch.txt"):
+        assert not empty_inspection(other, empty)
+        assert submit_request([{"command": other}]) is None
+    preview = Preview()
+    for i in range(1, 8):
+        assert "no preview 0" in preview.missing(i)
+        preview.missing(i)
+        assert not preview.stalled(i)
+    preview.missing(9)
+    assert preview.idle_steps == 1
+    for i in range(10, 17):
+        preview.missing(i)
+    assert preview.stalled(16) and not preview.stalled(17)
+
+
+@pytest.mark.skipif(os.getenv("MSWEA_HYBRID_DOCKER_TESTS") != "1", reason="uses a cached development image")
+def test_pre_edit_loop_stops_without_submitting_or_querying_a_ninth_time(tmp_path: Path):
+    commands = ["C_SUBMIT 0", "git diff && C_SUBMIT 0", "git status --short", "git diff HEAD"] * 2
+    model = DeterministicModel(outputs=[make_output("", [{"command": c}], cost=0.001) for c in commands])
+    with session(TASK, tmp_path, configuration(feedback=FeedbackOptions(preview=True)), model) as agent:
+        result = agent.run("Update production behavior.")
+        assert result == {"exit_status": "StalledBeforeEdit", "submission": ""}
+        assert agent.n_calls == 8 and agent.index == 0
+        assert any("no preview 0" in message["content"] for message in agent.messages)
+    events = [json.loads(line) for line in (tmp_path / "trace/events.jsonl").read_text().splitlines()]
+    assert not any(e["event"] in {"export", "proposal", "preview_submission"} for e in events)
+
+
+@pytest.mark.skipif(os.getenv("MSWEA_HYBRID_DOCKER_TESTS") != "1", reason="uses a cached development image")
+def test_reading_source_breaks_the_streak_and_an_edit_can_still_be_submitted(tmp_path: Path):
+    commands = ["git diff"] * 7 + ["head -n 1 src/marshmallow/__init__.py"] + ["git diff"] * 3
+    commands += [EDIT, "git status --short", "C_SUBMIT 1"]
+    model = DeterministicModel(outputs=[make_output("", [{"command": c}], cost=0.001) for c in commands])
+    with session(TASK, tmp_path, configuration(feedback=FeedbackOptions(preview=True)), model) as agent:
+        result = agent.run("Add a development flag.")
+        assert result["exit_status"] == "Submitted" and "+FEATURE = 1" in result["submission"]
+        assert agent.n_calls == len(commands)

@@ -20,7 +20,7 @@ from .adaptive import TEST_NAMES, related_tests, stalled_after_rollback
 from .generator import PatchService, parse_plan
 from .planner import clipped
 from .preview import NATIVE_COMMAND as SUBMIT_COMMAND
-from .preview import Preview, preview_template, submit_request
+from .preview import Preview, empty_inspection, preview_template, submit_request
 from .review import change_review
 from .validator import PatchError, PatchPolicy
 from .visible_check import CHECK, PYTHON_RUN, TESTBED, check_id, probe_kind, probe_line, replayable_check, separate_checks
@@ -110,7 +110,14 @@ class MemberCAgent(DefaultAgent):
         self.progress_call = 0
         self.format_errors: list[int] = []
 
+    def _awaiting_first_edit(self) -> bool:
+        return self.preview is not None and not self.history and self.last_diff == ""
+
     def step(self) -> list[dict]:
+        if self._awaiting_first_edit() and self.preview.stalled(self.n_calls):
+            self.events.record("stalled_before_edit", call=self.n_calls, idle_steps=self.preview.idle_steps)
+            return self.add_messages({"role": "exit", "content": "StalledBeforeEdit",
+                                      "extra": {"exit_status": "StalledBeforeEdit", "submission": ""}})
         if (self.index == 0 and self.last_diff == "" and self.history
                 and stalled_after_rollback(self.n_calls, self.progress_call, self.format_errors)):
             self.events.record("stalled_after_rollback", call=self.n_calls, progress=self.progress_call)
@@ -171,7 +178,9 @@ class MemberCAgent(DefaultAgent):
             self.format_errors.append(self.n_calls)
             hint = "Run git diff HEAD to inspect the workspace and continue the repair."
             paths = shlex.join(dict.fromkeys(path for path, _, _ in changed_regions(self.last_diff or "")))
-            if self.preview and self.preview.permits(self.index, self.index, self.n_calls):
+            if self._awaiting_first_edit():
+                hint = self.preview.missing(self.n_calls)
+            elif self.preview and self.preview.permits(self.index, self.index, self.n_calls):
                 hint = f"Continue checking or call C_SUBMIT {self.index} alone if the preview is ready."
             elif paths:
                 hint = (f"Snapshot {self.index} is available. If ready, regenerate the source patch with "
@@ -519,6 +528,8 @@ class MemberCAgent(DefaultAgent):
     def _submit_preview(self, number: int, prefix: str) -> dict:
         self.tools += 1
         try:
+            if self._awaiting_first_edit():
+                raise PatchError(self.preview.missing(self.n_calls))
             if not self.preview or not self.preview.permits(number, self.index, self.n_calls):
                 raise PatchError("Use the current preview number in a later call.")
             if self._diff() != self.saved[number][0]:
@@ -549,9 +560,16 @@ class MemberCAgent(DefaultAgent):
         except PatchError as exc:
             self.events.record("submission_format", call=self.n_calls, snapshot=self.index)
             hint = f" Use exactly C_SUBMIT {self.index} when ready." if self.index else ""
+            if self._awaiting_first_edit():
+                hint = " " + self.preview.missing(self.n_calls)
             outputs = [{"returncode": 1, "output": str(exc) + hint, "exception_info": ""} for _ in actions]
         else:
             outputs = [self._submit_preview(*request)] if request else [self._action(a) for a in actions]
+            if (actions and self._awaiting_first_edit() and not request
+                    and all(empty_inspection(a["command"], out) for a, out in zip(actions, outputs, strict=True))):
+                hint = self.preview.missing(self.n_calls)
+                if self.preview.idle_steps > 1:
+                    outputs[-1]["output"] += "\n" + hint
         messages = self.model.format_observation_messages(message, outputs, self.get_template_vars())
         if self.preview and messages and isinstance(messages[-1]["content"], str):
             current = self.index if self.last_diff and self.last_diff == self.saved[self.index][0] else 0

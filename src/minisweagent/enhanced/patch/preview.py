@@ -19,6 +19,10 @@ Submission is terminal. If the patch is too long to preview, follow the fallback
 </instructions>
 """
 PREVIEW_LIMIT = 4000
+EMPTY_LIMIT = 8
+NO_PATCH = ("No tracked source edit exists. There is no preview 0. Reading git diff or describing a fix "
+            "cannot change a file. Use bash to edit the production source, verify the behavior, then "
+            "submit the numbered preview.")
 NATIVE_COMMAND = "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt"
 
 
@@ -38,7 +42,7 @@ def submit_request(actions: list[dict]) -> tuple[int, str] | None:
     """Only a literal git diff may be chained to a terminal request. Return probes for review."""
     for action in actions:
         command = TESTBED.sub("", action["command"].strip(), count=1)
-        if not re.search(r"(?:^|[;&|\n])\s*C_SUBMIT\b", command):
+        if not re.search(r"(?:^|[;&|\n])\s*C_SUBMIT(?=$|[ \t;&\n])", command):
             continue
         if len(actions) == 1:
             if match := REQUEST.fullmatch(command):
@@ -56,11 +60,31 @@ def submit_request(actions: list[dict]) -> tuple[int, str] | None:
     return None
 
 
+def empty_inspection(command: str, result: dict) -> bool:
+    if result["returncode"] != 0 or result["output"].strip():
+        return False
+    parts = TESTBED.sub("", command.strip(), count=1).split("&&")
+    return all(GIT_DIFF.fullmatch(s.strip()) or s.strip() in {"git status --short", "git status --porcelain"}
+               for s in parts)
+
+
 @dataclass
 class Preview:
     number: int = 0
     call: int = 0
     complete: bool = False
+    idle_call: int = 0
+    idle_steps: int = 0
+
+    def missing(self, call: int) -> str:
+        """Any other tool call breaks the streak, including reading source or running a check."""
+        if call != self.idle_call:
+            self.idle_steps = self.idle_steps + 1 if call == self.idle_call + 1 else 1
+            self.idle_call = call
+        return NO_PATCH
+
+    def stalled(self, call: int) -> bool:
+        return self.idle_call == call and self.idle_steps >= EMPTY_LIMIT
 
     def show(self, number: int, call: int, diff: str) -> str:
         if number == self.number:
