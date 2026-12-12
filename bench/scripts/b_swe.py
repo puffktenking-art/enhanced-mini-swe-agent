@@ -78,6 +78,8 @@ class BashSession:
             "PYTHONDONTWRITEBYTECODE": "1",
             "PAGER": "cat",
         }
+        if "HTTPBIN_URL" in self.env.config.env:
+            variables["HTTPBIN_URL"] = self.env.config.env["HTTPBIN_URL"]
         for k, v in variables.items():
             cmd.extend(["-e", f"{k}={v}"])
         self.shell = subprocess.Popen(

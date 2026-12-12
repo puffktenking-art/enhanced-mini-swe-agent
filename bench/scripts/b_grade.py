@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import logging
+import re
 from pathlib import Path
 
 import pyarrow.parquet as pq
@@ -10,6 +11,14 @@ from b42_sources import read, write
 from b_runtime import image_for, pipe, workspace
 from swebench.harness.grading import get_eval_report
 from swebench.types import TestSpec
+
+
+def evaluation_script(row: dict) -> str:
+    script = row["eval_script"].replace("\r\n", "\n")
+    if row["log_parser"] == "parse_log_sphinx":
+        # A verbose tox run may still return only dots from pytest. The upstream parser needs case IDs.
+        script = re.sub(r"^(tox --current-env -epy\d+ -v -- )(?=\S)", r"\1-vv -rA --color=no ", script, flags=re.M)
+    return script
 
 
 def spec_for(row: dict) -> TestSpec:
@@ -20,7 +29,7 @@ def spec_for(row: dict) -> TestSpec:
         version=row["version"],
         log_parser=row["log_parser"],
         eval_type=row["eval_type"],
-        eval_script_list=row["eval_script"].splitlines(),
+        eval_script_list=evaluation_script(row).splitlines(),
         FAIL_TO_PASS=row["FAIL_TO_PASS"],
         PASS_TO_PASS=row["PASS_TO_PASS"],
     )
@@ -35,12 +44,14 @@ def grade(row: dict, pin: dict, diff: str, folder: Path, *, base: bool = False) 
         "base": row["base_commit"],
         "image": pin["digest"],
         "patch_sha256": fingerprint,
-        "script_sha256": hashlib.sha256(row["eval_script"].encode()).hexdigest(),
+        "script_sha256": hashlib.sha256(evaluation_script(row).encode()).hexdigest(),
     }
+    if pin.get("httpbin"):
+        identity["httpbin"] = pin["httpbin"]
     dest = folder / "grade.json"
     if dest.exists():
         result = read(dest)
-        if any(result.get(k) != v for k, v in identity.items()):
+        if any(result.get(k) != v for k, v in identity.items()) or result.get("httpbin") != pin.get("httpbin"):
             raise ValueError("Frozen grade inputs changed")
         return result
     folder.mkdir(exist_ok=True, parents=True)
@@ -54,7 +65,7 @@ def grade(row: dict, pin: dict, diff: str, folder: Path, *, base: bool = False) 
                     write(dest, result)
                     return result
             command = ["bash", "-c", "exec 2>&1; export PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1; bash -s"]
-            run = pipe(env, command, row["eval_script"].replace("\r\n", "\n").encode(), timeout=360)
+            run = pipe(env, command, evaluation_script(row).encode(), timeout=360)
         log = folder / "evaluation.log"
         log.write_bytes(run["output"].encode())
         prediction = {"instance_id": key, "model_name_or_path": "paired", "model_patch": diff}

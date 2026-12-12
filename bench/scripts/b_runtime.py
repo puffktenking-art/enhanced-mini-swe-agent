@@ -1,9 +1,12 @@
 """Shared, network-isolated SWE-bench workspaces for generation and visible checks."""
 
+import os
 import re
 import subprocess
 from contextlib import contextmanager
 from pathlib import Path
+
+from b_httpbin import fingerprint, local_httpbin
 
 from minisweagent.environments.docker import DockerEnvironment
 
@@ -61,7 +64,10 @@ def image_for(task: dict, *, fixed: bool = True) -> dict:
     image_id = subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Id}}", name], text=True).strip()
     if not re.fullmatch("sha256:[a-f0-9]{64}", image_id):
         raise ValueError("Docker image is missing an immutable identity")
-    return {"name": name, "digest": image_id}
+    pin = {"name": name, "digest": image_id}
+    if not fixed and task.get("repo") == "psf/requests" and (wheels := os.getenv("MSWEA_HTTPBIN_WHEELS")):
+        pin["httpbin"] = fingerprint(Path(wheels))
+    return pin
 
 
 @contextmanager
@@ -72,8 +78,8 @@ def workspace(task: dict, pin: dict):
     env = DockerEnvironment(
         image=pin["digest"],
         cwd="/testbed",
-        env=ENV,
-        run_args=RUN_ARGS,
+        env=ENV.copy(),
+        run_args=RUN_ARGS + (["--add-host=httpbin.org:127.0.0.1"] if pin.get("httpbin") else []),
         interpreter=["bash", "-c"],
         timeout=75,
         container_timeout="40m",
@@ -82,6 +88,11 @@ def workspace(task: dict, pin: dict):
         result = env.execute({"command": "base=" + rev + "\n" + CHECKOUT}, timeout=120)
         if result["returncode"] != 0:
             raise RuntimeError("Could not isolate the public checkout: " + result["output"][-800:])
+        if pin.get("httpbin"):
+            wheels = Path(os.environ["MSWEA_HTTPBIN_WHEELS"])
+            if fingerprint(wheels) != pin["httpbin"]:
+                raise ValueError("Changed loopback fixture")
+            local_httpbin(env, wheels)
         yield env
     finally:
         cid, env.container_id = env.container_id, None
@@ -99,6 +110,7 @@ def pipe(env: DockerEnvironment, args: list[str], data: bytes, *, timeout: int =
         "BASH_ENV=/root/.bashrc",
         "-e",
         "PYTHONDONTWRITEBYTECODE=1",
+        *(["-e", "HTTPBIN_URL=" + env.config.env["HTTPBIN_URL"]] if "HTTPBIN_URL" in env.config.env else []),
         env.container_id,
         "timeout",
         str(timeout),
