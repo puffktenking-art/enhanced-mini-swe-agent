@@ -222,11 +222,22 @@ def select(issue: dict, graph: Any, patch: str | dict, history: dict, budget: di
         raise ValueError("invalid test budget")
     paths, symbols = set(issue.get("paths", [])), set(issue.get("symbols", []))
     if isinstance(patch, str):
-        paths.update(re.findall(r"^(?:\+\+\+ b/|--- a/)(.+)$", patch, flags=re.MULTILINE))
+        changed_paths = set(re.findall(r"^(?:\+\+\+ b/|--- a/)(.+)$", patch, flags=re.MULTILINE))
         symbols.update(re.findall(r"^@@.*?@@.*?\b(?:def|class)\s+(\w+)", patch, flags=re.MULTILINE))
     else:
-        paths.update(patch.get("paths", []))
+        changed_paths = set(patch.get("paths", []))
         symbols.update(patch.get("symbols", []))
+    paths.update(changed_paths)
+    modules = {
+        Path(path).stem for path in changed_paths
+        if Path(path).suffix == ".py" and Path(path).stem != "__init__"
+        and not {"test", "tests"}.intersection(Path(path).parts)
+    }
+    raw = issue.get("raw_issue", "")
+    behavior = "\n".join(str(issue.get(key, "")) for key in ("actual", "expected"))
+    diagnostics = _tokens(" ".join(re.findall(r"\b[A-Z][0-9]{3,5}\s*:[^\n]*?\(([\w-]+)\)\s*$", behavior, re.M)))
+    diagnostics.update(code.lower() for code in re.findall(r"\b[A-Z][0-9]{3,5}\b", behavior))
+    options = {option.lower() for option in re.findall(r"(?<![\w-])--([a-z][a-z0-9-]+)", raw)}
     distance, nodes = _distances(graph, paths, symbols)
     tokens = _tokens(" ".join([issue.get("raw_issue", ""), *issue.get("keywords", []), *symbols]))
     ranked, seen = [], set()
@@ -259,6 +270,10 @@ def select(issue: dict, graph: Any, patch: str | dict, history: dict, budget: di
         proximity = 1.0 if direct else 1 / (1 + min(matches)) if matches else 0.0
         words = _tokens(test_id + " " + item.get("symbol", ""))
         relevance = len(tokens & words) / max(1, len(tokens))
+        test_module = re.sub(r"^(?:unit)?test_|_tests?$", "", Path(item.get("path", "")).stem)
+        component = test_module in modules
+        targeted = bool(diagnostics & words) or bool(_tokens(" ".join(options)) & words)
+        bonus = 0.20 * targeted + 0.15 * component
         failed = float(bool(prior.get("failed", prior.get("status") in {"failed", "error"})))
         normalized_cost = min(cost / max_seconds, 1.0)
         ranked.append(
@@ -266,9 +281,10 @@ def select(issue: dict, graph: Any, patch: str | dict, history: dict, budget: di
             | {
                 "runner": item.get("runner", "pytest"),
                 "estimated_seconds": cost,
-                "tier": "direct" if direct else "related" if proximity or relevance else "regression",
-                "score": 0.45 * proximity + 0.25 * relevance + 0.2 * failed - 0.1 * normalized_cost,
-                "components": {"D": proximity, "R": relevance, "H": failed, "cost": normalized_cost},
+                "tier": "direct" if direct else "related" if proximity or relevance or bonus else "regression",
+                "score": 0.45 * proximity + 0.25 * relevance + 0.2 * failed - 0.1 * normalized_cost + bonus,
+                "components": {"D": proximity, "R": relevance, "H": failed, "cost": normalized_cost}
+                | ({"diagnostic_or_option": targeted, "changed_module": component} if bonus else {}),
             }
         )
     if budget.get("ranked", True):
@@ -276,16 +292,31 @@ def select(issue: dict, graph: Any, patch: str | dict, history: dict, budget: di
     quotas = budget.get("tier_quotas", {"direct": 1, "related": 1, "regression": 1})
     chosen, estimated = [], 0.0
 
-    def add(item: dict) -> None:
+    families: set[str] = set()
+
+    def add(item: dict, *, distinct: bool = False) -> bool:
         nonlocal estimated
-        if item not in chosen and len(chosen) < max_tests and estimated + item["estimated_seconds"] <= max_seconds:
-            chosen.append(item)
-            estimated += item["estimated_seconds"]
+        family = item["id"].split("[", 1)[0]
+        if (
+            item in chosen or (distinct and family in families)
+            or len(chosen) >= max_tests or estimated + item["estimated_seconds"] > max_seconds
+        ):
+            return False
+        chosen.append(item)
+        families.add(family)
+        estimated += item["estimated_seconds"]
+        return True
 
     if budget.get("ranked", True):
         for tier in ("direct", "related", "regression"):
-            for item in [row for row in ranked if row["tier"] == tier][: max(0, int(quotas.get(tier, 0)))]:
-                add(item)
+            quota = max(0, int(quotas.get(tier, 0)))
+            for item in ranked:
+                if not quota or len(chosen) >= max_tests:
+                    break
+                if item["tier"] == tier and add(item, distinct=True):
+                    quota -= 1
+        for item in ranked:
+            add(item, distinct=True)
     for item in ranked:
         add(item)
     return {

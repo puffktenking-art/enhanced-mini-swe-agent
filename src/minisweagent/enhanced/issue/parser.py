@@ -19,6 +19,9 @@ _EXPECTED = re.compile(
     r"|期望(?:行为|结果)?|预期(?:行为|结果)?)(?=$|\s|[:：;])\s*[:：;]?\s*(.*)$",
     re.I,
 )
+_COMMAND_HEADING = re.compile(r"^(?:command(?: used| line)?|invocation)\s*[:：]?$", re.I)
+_VERSION_HEADING = re.compile(r"^(?:(?:[\w.+-]+|and)\s+)*versions?\s*[:：]?$", re.I)
+_TOOL_OUTPUT_HEADING = re.compile(r"^(?:([\w.+-]+)\s+)?output\s*[:：]?$", re.I)
 _CONSTRAINT = re.compile(
     r"\b(?:must|mustn't|must not|do not|don't|preserve|without changing)\b|不能|不得|不应|不要|保持", re.I
 )
@@ -210,13 +213,13 @@ def parse(raw_issue: str) -> IssueContext:
                 kind = example_kind or section
                 if kind and code:
                     output = "\n".join(code)
-                    if section == "expected":
+                    if section == kind:
                         section_has_content = True
                     if kind == "expected":
                         expected.append(output)
                     elif kind == "actual":
                         issue.actual = output if issue.actual == "unknown" else issue.actual + "\n" + output
-                    else:
+                    elif kind in {"expected_proposal", "expected_uncertain"}:
                         issue.unknowns.append(f"Example for an unconfirmed behavior: {output}")
                     issue.evidence.append(
                         IssueEvidence(
@@ -236,7 +239,9 @@ def parse(raw_issue: str) -> IssueContext:
         text = re.sub(r"^\s*(?:#{1,6}\s*|[-*+]\s+)", "", line).strip()
         text = re.sub(r"\*\*(.*?)\*\*", r"\1", text)
         if not text:
-            if (section == "actual" and issue.actual != "unknown") or (section == "expected" and section_has_content):
+            if (section == "actual" and issue.actual != "unknown") or (
+                section in {"expected", "command", "version"} and section_has_content
+            ):
                 section = ""
             continue
         if _PLACEHOLDER.fullmatch(text):
@@ -253,7 +258,21 @@ def parse(raw_issue: str) -> IssueContext:
         repro_heading = bool(_REPRODUCTION.fullmatch(text))
         if heading or repro_heading:
             in_reproduction = repro_heading
-        if match := _ACTUAL.match(text):
+        if heading and (_COMMAND_HEADING.fullmatch(text) or _VERSION_HEADING.fullmatch(text)):
+            section = "command" if _COMMAND_HEADING.fullmatch(text) else "version"
+            section_has_content = False
+        elif heading and (output_heading := _TOOL_OUTPUT_HEADING.fullmatch(text)) and (
+            output_heading[1] is None
+            or any(
+                item.kind == "command"
+                and re.match(r"^\s*[$>]?\s*" + re.escape(output_heading[1]) + r"\s+", item.text, re.I)
+                for item in issue.evidence
+            )
+        ):
+            section = "actual"
+            explicit_actual = True
+            issue.actual = "unknown"
+        elif match := _ACTUAL.match(text):
             section = "actual" if not match[1] else ""
             explicit_actual = True
             issue.actual = match[1] or "unknown"
@@ -279,9 +298,11 @@ def parse(raw_issue: str) -> IssueContext:
             elif text and section == "expected":
                 section_has_content = True
                 record_expected(text, line, number, explicit=True)
-            elif text and section == "actual":
-                issue.actual = text if issue.actual == "unknown" else issue.actual + "\n" + text
-                issue.evidence.append(IssueEvidence(kind="actual", text=line, start_line=number, end_line=number))
+            elif section in {"actual", "command", "version"}:
+                section_has_content = True
+                if section == "actual":
+                    issue.actual = text if issue.actual == "unknown" else issue.actual + "\n" + text
+                issue.evidence.append(IssueEvidence(kind=section, text=line, start_line=number, end_line=number))
             else:
                 if not in_reproduction:
                     if not follows_expected_example_lead and not re.match(r"^(?: {4}|\t|\s*\d+[.)]\s)", line):
@@ -326,14 +347,14 @@ def parse(raw_issue: str) -> IssueContext:
         for number, line in enumerate(lines, 1)
         if re.search(r'Traceback|File "[^"]+", line \d+|\b\w+(?:Error|Exception):', line)
     ]
-    expected_lines = {
+    non_actual_lines = {
         number
         for item in issue.evidence
-        if item.kind in {"expected", "expected_proposal", "expected_uncertain"}
+        if item.kind in {"expected", "expected_proposal", "expected_uncertain", "command", "version"}
         for number in range(item.start_line, item.end_line + 1)
     }
     errors = [
-        (number, line) for number, line in enumerate(lines, 1) if number not in expected_lines and _ERROR.match(line)
+        (number, line) for number, line in enumerate(lines, 1) if number not in non_actual_lines and _ERROR.match(line)
     ]
     if errors and (not explicit_actual or issue.actual == "unknown"):
         number, line = errors[-1]

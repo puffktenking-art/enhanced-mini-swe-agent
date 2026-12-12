@@ -2,6 +2,8 @@
 
 成员 A 提供题面解析、可见测试及反馈、冻结预测的官方评分适配。改进通过 mini-SWE-agent 的 `agent_class` 接入，组内可以将 A 的接口分别接到仓库检索和修复控制器。
 
+当前开发集实验、V5 结果、V6 未触发纠正的原因和下一轮要求见 [A7 成员 A 实验状态](member-a-a7-status.md)。
+
 | 工作 | 入口 | 输出 |
 |---|---|---|
 | 4.1 任务理解 | [`analyze` 和 `plan_reproduction`](../src/minisweagent/enhanced/issue/) | 实际与预期行为、证据行号、约束、未知项和待审阅的复现计划。模型推断记录在 `inferences`。 |
@@ -48,7 +50,15 @@ python experiments/evaluate.py --predictions path/to/predictions.jsonl \
   --output-dir runs/official-score --runtime path/to/scoring-runtime
 ```
 
-逐题审阅使用 Parquet 中的 `repo`、`instance_id`、`problem_statement` 三列。人工复核表的字段填 `1`、`0` 或留空。可见测试的运行端需要 Docker，`--python` 指向容器内的 Python。只有显式指定 `--python-repro-block`，脚本才在隔离容器中执行选中的题面示例。官方评分环境使用 SWE-bench 5.0.2，并在 `--runtime` 目录下提供 `.venv/bin/swebench` 与 `.venv/bin/python`。
+逐题审阅使用 Parquet 中的 `repo`、`instance_id`、`problem_statement` 三列。人工复核表的字段填 `1`、`0` 或留空。可见测试的运行端需要 Docker，`--python` 指向容器内的 Python。显式指定 `--python-repro-block` 可在隔离容器中执行选中的题面示例。官方评分环境使用 SWE-bench 5.0.2，并在 `--runtime` 目录下提供 `.venv/bin/swebench` 与 `.venv/bin/python`。
+
+### 提交前的题面诊断检查
+
+`visible_pair.py --issue-probe` 可根据题面中明确的命令、输入和输出行执行诊断检查。当前支持 Pylint 的 `--notes` / `W0511`，并使用固定的容器命令和纯注释输入。证据不足或命令无法运行时，结果标为未验证。检查会在原始提交上核对题面描述的实际输出，再逐行比较候选的诊断。候选检查器崩溃时会保留文件和异常信息。开始复现后，在总测试数里保留一个名额给这项检查。
+
+可见测试排序优先考虑题面中的诊断名、命令选项和补丁修改的同名源码模块，优先覆盖不同测试函数。旧 Pylint 候选的三项导入名测试全通过。新的题面检查复现了原提交仅有第 1 行警告，并发现旧候选在 `pylint/checkers/misc.py:122` 抛出 `NameError`。该补丁仅用于回放。
+
+实际跑分入口 `run_member_a_bench_corrected.py run` 用 `--member-a` 启用结构化题面与提交前的测试反馈，用 `--no-member-a` 使用原题面和跳过测试反馈。两个版本共享仓库定位、模型和预算。模型请求按单题剩余时间设定超时，每次仅发起一次请求。反馈提供候选补丁 SHA-256。首次提交后若反馈导致补丁变化，最终评分和已测试候选分别记录各自的 SHA-256。每个版本连续三题未达到官方修复标准时停止。
 
 ## 已验证的结果
 

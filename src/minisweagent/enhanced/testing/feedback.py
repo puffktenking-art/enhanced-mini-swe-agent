@@ -36,6 +36,17 @@ def summarize_feedback(
             key: issue_reproduction.get(key)
             for key in ("before", "after", "baseline_reproduced", "after_no_crash", "after_assertions_passed")
         }
+        if "status" in issue_reproduction:
+            reproduction.update(
+                {
+                    key: issue_reproduction[key]
+                    for key in (
+                        "kind", "status", "reason", "expected_diagnostics", "before_diagnostics",
+                        "after_diagnostics", "missing_diagnostics", "unexpected_diagnostics", "evidence_lines",
+                    )
+                    if key in issue_reproduction
+                }
+            )
         if reported_error:
             reproduction["reported_error"] = _excerpt(reported_error, 160)
 

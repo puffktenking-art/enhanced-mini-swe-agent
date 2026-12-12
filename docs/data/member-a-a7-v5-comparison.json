@@ -1,0 +1,319 @@
+{
+  "paired_ids": [
+    "sqlfluff__sqlfluff-1625",
+    "sqlfluff__sqlfluff-2419",
+    "sqlfluff__sqlfluff-1733",
+    "sqlfluff__sqlfluff-1517",
+    "sqlfluff__sqlfluff-1763",
+    "marshmallow-code__marshmallow-1359",
+    "marshmallow-code__marshmallow-1343",
+    "pvlib__pvlib-python-1707",
+    "pvlib__pvlib-python-1072",
+    "pvlib__pvlib-python-1606",
+    "pvlib__pvlib-python-1854",
+    "pvlib__pvlib-python-1154",
+    "pylint-dev__astroid-1978",
+    "pylint-dev__astroid-1333",
+    "pylint-dev__astroid-1196",
+    "pylint-dev__astroid-1866",
+    "pylint-dev__astroid-1268",
+    "pyvista__pyvista-4315",
+    "pydicom__pydicom-1694",
+    "pydicom__pydicom-1413",
+    "pydicom__pydicom-901",
+    "pydicom__pydicom-1139"
+  ],
+  "paired": {
+    "V0": {
+      "n": 22,
+      "solved": 4,
+      "rate": 18.181818181818183,
+      "submitted": 22,
+      "tested": 16,
+      "calls": 199,
+      "mean_calls": 9.045454545454545,
+      "seconds": 22.176954545454546,
+      "scoring_mean": 28.120227272727274,
+      "usd": 0.4528881,
+      "trajectory_usd": 0.4528881,
+      "format_cases": 4,
+      "old_format_cases": 0,
+      "test_changes": 0,
+      "paired_checks": 0,
+      "reproduced": 0,
+      "visible_passed": 0,
+      "missed_targets": 0,
+      "target_failed": 12,
+      "check_seconds": 0,
+      "verified": 0,
+      "feedback_sent": 0,
+      "feedback_followed": 0,
+      "correction_calls": 0,
+      "budget": 0,
+      "env": 6,
+      "image_records": 14,
+      "stages": {
+        "target_and_regression": 5,
+        "solved": 4,
+        "target_failed": 7,
+        "environment_numpy": 5,
+        "environment_libgl": 1
+      },
+      "probes": {
+        "None": 22
+      }
+    },
+    "V4": {
+      "n": 22,
+      "solved": 2,
+      "rate": 9.090909090909092,
+      "submitted": 18,
+      "tested": 14,
+      "calls": 302,
+      "mean_calls": 13.727272727272727,
+      "seconds": 67.32354545454545,
+      "scoring_mean": 29.581333333333333,
+      "usd": 0.8207244,
+      "trajectory_usd": 0.8468172,
+      "format_cases": 11,
+      "old_format_cases": 11,
+      "test_changes": 3,
+      "paired_checks": 14,
+      "reproduced": 2,
+      "visible_passed": 13,
+      "missed_targets": 11,
+      "target_failed": 12,
+      "check_seconds": 0,
+      "verified": 0,
+      "feedback_sent": 0,
+      "feedback_followed": 0,
+      "correction_calls": 0,
+      "budget": 4,
+      "env": 4,
+      "image_records": 14,
+      "stages": {
+        "target_failed": 10,
+        "budget_exceeded": 4,
+        "solved": 2,
+        "environment_numpy": 4,
+        "target_and_regression": 2
+      },
+      "probes": {
+        "not_run": 14,
+        "None": 4,
+        "error_cleared": 2,
+        "inconclusive": 2
+      }
+    },
+    "V5": {
+      "n": 22,
+      "solved": 3,
+      "rate": 13.636363636363637,
+      "submitted": 22,
+      "tested": 16,
+      "calls": 185,
+      "mean_calls": 8.409090909090908,
+      "seconds": 42.84531818181818,
+      "scoring_mean": 29.985181818181818,
+      "usd": 0.4193016,
+      "trajectory_usd": 0.4193016,
+      "format_cases": 3,
+      "old_format_cases": 0,
+      "test_changes": 0,
+      "paired_checks": 16,
+      "reproduced": 4,
+      "visible_passed": 14,
+      "missed_targets": 11,
+      "target_failed": 13,
+      "check_seconds": 11.934727272727272,
+      "verified": 1,
+      "feedback_sent": 1,
+      "feedback_followed": 1,
+      "correction_calls": 5,
+      "budget": 0,
+      "env": 6,
+      "image_records": 22,
+      "stages": {
+        "target_and_regression": 4,
+        "solved": 3,
+        "target_failed": 9,
+        "environment_numpy": 5,
+        "environment_libgl": 1
+      },
+      "probes": {
+        "not_run": 15,
+        "error_cleared": 3,
+        "inconclusive": 3,
+        "verified": 1
+      }
+    }
+  },
+  "full": {
+    "V0": {
+      "n": 22,
+      "solved": 4,
+      "rate": 18.181818181818183,
+      "submitted": 22,
+      "tested": 16,
+      "calls": 199,
+      "mean_calls": 9.045454545454545,
+      "seconds": 22.176954545454546,
+      "scoring_mean": 28.120227272727274,
+      "usd": 0.4528881,
+      "trajectory_usd": 0.4528881,
+      "format_cases": 4,
+      "old_format_cases": 0,
+      "test_changes": 0,
+      "paired_checks": 0,
+      "reproduced": 0,
+      "visible_passed": 0,
+      "missed_targets": 0,
+      "target_failed": 12,
+      "check_seconds": 0,
+      "verified": 0,
+      "feedback_sent": 0,
+      "feedback_followed": 0,
+      "correction_calls": 0,
+      "budget": 0,
+      "env": 6,
+      "image_records": 14,
+      "stages": {
+        "target_and_regression": 5,
+        "solved": 4,
+        "target_failed": 7,
+        "environment_numpy": 5,
+        "environment_libgl": 1
+      },
+      "probes": {
+        "None": 22
+      }
+    },
+    "V4": {
+      "n": 23,
+      "solved": 2,
+      "rate": 8.695652173913043,
+      "submitted": 18,
+      "tested": 14,
+      "calls": 332,
+      "mean_calls": 14.434782608695652,
+      "seconds": 68.9655652173913,
+      "scoring_mean": 29.581333333333333,
+      "usd": 0.9341211,
+      "trajectory_usd": 0.97121985,
+      "format_cases": 12,
+      "old_format_cases": 12,
+      "test_changes": 3,
+      "paired_checks": 14,
+      "reproduced": 2,
+      "visible_passed": 13,
+      "missed_targets": 11,
+      "target_failed": 12,
+      "check_seconds": 0,
+      "verified": 0,
+      "feedback_sent": 0,
+      "feedback_followed": 0,
+      "correction_calls": 0,
+      "budget": 5,
+      "env": 4,
+      "image_records": 14,
+      "stages": {
+        "target_failed": 10,
+        "budget_exceeded": 5,
+        "solved": 2,
+        "environment_numpy": 4,
+        "target_and_regression": 2
+      },
+      "probes": {
+        "not_run": 14,
+        "None": 5,
+        "error_cleared": 2,
+        "inconclusive": 2
+      }
+    },
+    "V5": {
+      "n": 23,
+      "solved": 4,
+      "rate": 17.391304347826086,
+      "submitted": 23,
+      "tested": 17,
+      "calls": 195,
+      "mean_calls": 8.478260869565217,
+      "seconds": 42.36304347826086,
+      "scoring_mean": 29.723,
+      "usd": 0.43921005,
+      "trajectory_usd": 0.43921005,
+      "format_cases": 3,
+      "old_format_cases": 0,
+      "test_changes": 0,
+      "paired_checks": 16,
+      "reproduced": 4,
+      "visible_passed": 14,
+      "missed_targets": 11,
+      "target_failed": 13,
+      "check_seconds": 11.548826086956522,
+      "verified": 1,
+      "feedback_sent": 1,
+      "feedback_followed": 1,
+      "correction_calls": 5,
+      "budget": 0,
+      "env": 6,
+      "image_records": 23,
+      "stages": {
+        "target_and_regression": 4,
+        "solved": 4,
+        "target_failed": 9,
+        "environment_numpy": 5,
+        "environment_libgl": 1
+      },
+      "probes": {
+        "not_run": 16,
+        "error_cleared": 3,
+        "inconclusive": 3,
+        "verified": 1
+      }
+    }
+  },
+  "excluded": {
+    "V0": [
+      {
+        "version": "V0",
+        "instance_id": "pydicom__pydicom-1256",
+        "stage": "provider_blocked",
+        "api_calls": 3,
+        "cost_usd": 0.0043419
+      }
+    ],
+    "V4": [],
+    "V5": []
+  },
+  "endpoint_differences": {
+    "V0": {
+      "gained": [],
+      "lost": [
+        "pylint-dev__astroid-1866"
+      ],
+      "points": -4.545454545454547
+    },
+    "V4": {
+      "gained": [
+        "sqlfluff__sqlfluff-2419"
+      ],
+      "lost": [],
+      "points": 4.545454545454545
+    }
+  },
+  "all_attempts": {
+    "V0": {
+      "calls": 202,
+      "trajectory_usd": 0.45723
+    },
+    "V4": {
+      "calls": 332,
+      "trajectory_usd": 0.97121985
+    },
+    "V5": {
+      "calls": 195,
+      "trajectory_usd": 0.43921005
+    }
+  }
+}

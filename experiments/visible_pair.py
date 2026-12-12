@@ -14,6 +14,7 @@ import typer
 
 from minisweagent.enhanced.issue import analyze, plan_reproduction
 from minisweagent.enhanced.testing import compare, discover, execute, select, summarize_feedback
+from minisweagent.enhanced.testing.issue_probe import compare_notes, execute_notes_probe, plan_notes_probe
 from minisweagent.environments.docker import DockerEnvironment
 
 
@@ -87,6 +88,7 @@ def main(
     platform: str = "linux/amd64",
     max_tests: int = typer.Option(5, min=0),
     seconds: int = typer.Option(90, min=1),
+    issue_probe: bool = typer.Option(False, "--issue-probe", help="Check supported public issue diagnostics."),
     graph: Path | None = None,
     history: Path | None = None,
     ranked: bool = True,
@@ -106,6 +108,9 @@ def main(
     patch_text = patch_bytes.decode("utf-8")
     digest = hashlib.sha256(patch_bytes).hexdigest()
     issue = analyze(issue_file.read_text(encoding="utf-8"))
+    if issue_probe and python_repro_block is not None:
+        raise typer.BadParameter("Select either --issue-probe or --python-repro-block")
+    notes_probe = plan_notes_probe(issue) if issue_probe and max_tests else None
     reproduction = plan_reproduction(issue)
     snippets = [s for s in reproduction.scripts if s.language.lower() in {"py", "python", "python3"}]
     if python_repro_block is not None and python_repro_block >= len(snippets):
@@ -124,6 +129,7 @@ def main(
     save(out, "reproduction-plan.json", reproduction.model_dump(mode="json"))
     results = []
     repro_results = {}
+    notes_results = {}
     after_assertions_passed = None
     first_feedback = None
     manifest = {
@@ -137,6 +143,8 @@ def main(
         "platform": platform,
         "issue_sha256": hashlib.sha256(issue_file.read_bytes()).hexdigest(),
         "python_repro_block": python_repro_block,
+        "issue_probe": issue_probe,
+        "issue_probe_eligible": notes_probe is not None,
         "repro_error": repro_error,
         "repro_assertions_sha256": hashlib.sha256(assertion_text.encode()).hexdigest() if assertion_text else None,
     }
@@ -181,8 +189,17 @@ def main(
             if stage == "after":
                 apply_patch(env, patch_bytes)
             started = time.monotonic()
+            if notes_probe:
+                notes_results[stage] = execute_notes_probe(notes_probe, env, python, min(15, seconds))
+                save(out, stage + "-issue-probe.json", {"revision": revision, **notes_results[stage]})
             if stage == "before":
-                discovery = discover(env, python=python)
+                available = max_tests - int(notes_probe is not None)
+                remaining = max(0.0, seconds - probe_seconds - (time.monotonic() - started))
+                discovery = (
+                    discover(env, python=python, timeout=remaining)
+                    if available and remaining > 0
+                    else {"status": "ok", "candidates": []}
+                )
                 save(out, "discovery.json", discovery)
                 plan = select(
                     issue.model_dump(),
@@ -190,8 +207,8 @@ def main(
                     patch_text,
                     json.loads(history.read_text()) if history else {},
                     {
-                        "candidates": discovery,
-                        "max_tests": max_tests,
+                        "candidates": discovery if discovery["status"] in {"ok", "fallback"} else [],
+                        "max_tests": available,
                         "max_seconds": seconds,
                         "python": python,
                         "ranked": ranked,
@@ -201,7 +218,7 @@ def main(
                 )
                 save(out, "test-plan.json", plan)
             elapsed = probe_seconds + time.monotonic() - started
-            observed = execute(plan | {"max_seconds": max(0.0, seconds - probe_seconds)}, env, revision)
+            observed = execute(plan | {"max_seconds": max(0.0, seconds - elapsed)}, env, revision)
             save(out, stage + ".json", observed)
             results.append(observed)
             if stage == "before" and first_feedback is None and repro_error:
@@ -220,6 +237,15 @@ def main(
             "after_no_crash": repro_results["after"] == "completed",
             "after_assertions_passed": after_assertions_passed,
         }
+    if notes_probe:
+        report["issue_reproduction"] = compare_notes(notes_probe, notes_results["before"], notes_results["after"])
+    elif issue_probe:
+        report["issue_reproduction"] = {
+            "status": "not_run",
+            "reason": (
+                "No test budget" if not max_tests else "The public issue lacks enough evidence for a supported probe"
+            ),
+        }
     save(out, "comparison.json", report)
     save(
         out,
@@ -228,7 +254,7 @@ def main(
             *results,
             issue_reproduction=report.get("issue_reproduction"),
             reported_error=repro_error,
-        ),
+        ) | {"candidate_patch_sha256": digest},
     )
     typer.echo(json.dumps(report["counts"]))
 

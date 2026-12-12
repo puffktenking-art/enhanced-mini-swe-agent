@@ -182,7 +182,12 @@ def test_selection_graph_formula_budget_layers_and_unsorted_ablation(tmp_path):
     plan = select({"keywords": ["sum"]}, graph, {"paths": ["core.py"]}, history, budget)
     assert [row["tier"] for row in plan["tests"]] == ["direct", "related", "regression"]
     related = next(row for row in plan["tests"] if row["tier"] == "related")
-    assert related["components"] == {"D": 0.5, "R": 1, "H": 1, "cost": 1 / 3}
+    assert {key: related["components"][key] for key in ("D", "R", "H", "cost")} == {
+        "D": 0.5,
+        "R": 1,
+        "H": 1,
+        "cost": 1 / 3,
+    }
     assert related["score"] == pytest.approx(0.45 * 0.5 + 0.25 + 0.2 - 0.1 / 3)
     assert plan["estimated_seconds"] == 6 and "tests/test_slow.py::test_slow" in plan["omitted"]
     assert (
