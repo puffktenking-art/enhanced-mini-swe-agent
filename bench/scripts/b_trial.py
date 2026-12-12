@@ -27,7 +27,10 @@ from minisweagent.enhanced.review_agent import ReviewedAgent
 from minisweagent.models.test_models import DeterministicModel, make_output
 from minisweagent.run.benchmarks.swebench import DEFAULT_CONFIG_FILE
 
+ABLATIONS = {"E0": None, "E1": "V1", "E2": LIGHT, "E3": ADAPTIVE, "E4": DYNAMIC}
+TEAM = {**ABLATIONS, "C": None, "BC-Light": LIGHT, "BC-Loop": LINKED, "BC-Trace": TRACE}
 MODES = {
+    **TEAM,
     "mini": None,
     "SWE-agent": None,
     "B-Full": "V1",
@@ -47,6 +50,10 @@ MODES = {
 STEP_LIMIT = 40
 TIME_LIMIT = 600
 ARM_LIMIT = 300_000_000
+
+
+def limits_for(arm: str) -> tuple[int, int]:
+    return (250, 600_000_000) if arm in ABLATIONS else (STEP_LIMIT, ARM_LIMIT)
 
 
 class ProgressAgent(ProgressMixin, GuidedAgent):
@@ -81,10 +88,11 @@ def smoke_model():
 
 
 def agent_for(stack, env, model, task, config, data, dest, arm, pin):
+    steps, budget = limits_for(arm)
     options = config["agent"] | {
-        "step_limit": STEP_LIMIT,
+        "step_limit": steps,
         "wall_time_limit_seconds": TIME_LIMIT,
-        "cost_limit": ARM_LIMIT / USD,
+        "cost_limit": budget / USD,
         "output_path": dest / "trajectory.json",
     }
     variant = MODES[arm]
@@ -94,10 +102,15 @@ def agent_for(stack, env, model, task, config, data, dest, arm, pin):
         return Upstream(
             stack, env, model, task, dest, data.parents[1] / "wheels" / "swe-tools", STEP_LIMIT, TIME_LIMIT, ARM_LIMIT
         )
-    if variant is None:
+    if variant is None and arm not in TEAM:
         return DefaultAgent(model, env, **options)
-    hints = hints_for(data, task, variant, dest)
-    (dest / "hints.txt").write_bytes(hints.text.encode())
+    hints = hints_for(data, task, variant, dest) if variant else None
+    if hints:
+        (dest / "hints.txt").write_bytes(hints.text.encode())
+    if arm in TEAM:
+        from b_bc import build_c
+
+        return build_c(stack, env, model, task, pin, dest, arm, hints, options)
     if arm == "B-Trace":
         options["system_template"] += "\n" + CHECK_GUIDE
     if arm in {"B-Loop", "B-Trace"}:
@@ -130,6 +143,12 @@ def agent_for(stack, env, model, task, config, data, dest, arm, pin):
 def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, split: str = "dev"):
     if not re.fullmatch("[A-Za-z0-9_-]+", group) or arm not in MODES:
         raise ValueError("Bad group or arm")
+    steps, budget = limits_for(arm)
+    version_file = Path(__file__).resolve().parents[2] / "team.json"
+    if arm in TEAM and (not version_file.is_file() or not read(version_file).get("c")):
+        raise ValueError("Build a pinned C stage with stage_team.py first")
+    if arm in ABLATIONS and split != "dev":
+        raise ValueError("The ablations use the original development protocol only")
     data = home / "bench" / split
     task = public_task(data, key)
     if not re.fullmatch(r"[\w.-]+__[\w.-]+-\d+", key):
@@ -148,7 +167,7 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
         print(ident, "already complete", flush=True)
         return result
     ledger = Ledger(home / "accounting") if key_file else None
-    client = PaidClient(ledger, key_file, ident, ARM_LIMIT, call_limit=STEP_LIMIT) if key_file else None
+    client = PaidClient(ledger, key_file, ident, budget, call_limit=steps) if key_file else None
     if client:
         client.ensure_ready()
     dest.mkdir(exist_ok=False, parents=True)
@@ -158,7 +177,6 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
         if original.get("image_id") != pin["digest"]:
             raise ValueError("Changed frozen image")
     config = get_config_from_spec(DEFAULT_CONFIG_FILE)
-    version_file = Path(__file__).resolve().parents[2] / "team.json"
     versions = (
         read(version_file)
         if version_file.exists()
@@ -178,9 +196,9 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
         "versions": versions,
         "issue_sha256": hashlib.sha256(task["problem_statement"].encode()).hexdigest(),
         "model": MODEL if key_file else "deterministic",
-        "step_limit": STEP_LIMIT,
+        "step_limit": steps,
         "wall_seconds": TIME_LIMIT,
-        "arm_usd": ARM_LIMIT / USD,
+        "arm_usd": budget / USD,
         "seed": 7,
         "temperature": 0,
         "driver_sha256": sha(Path(__file__)),
@@ -219,6 +237,10 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
         }
         if arm == "SWE-agent":
             report["swe"] = agent.serialize()["info"]
+        if arm in TEAM:
+            from b_bc import summary
+
+            report["c"] = summary(agent, diff)
         if isinstance(getattr(agent, "judge", None), FrozenVerifier):
             plan = agent.judge.plan
             report["b46"] = agent.serialize()["info"]["b46_v7"] | {

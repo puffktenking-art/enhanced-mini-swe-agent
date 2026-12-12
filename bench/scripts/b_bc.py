@@ -1,0 +1,114 @@
+"""Pair B navigation with member C's pinned patch and version service in a staged tree."""
+
+import subprocess
+from contextlib import ExitStack
+from dataclasses import asdict
+from pathlib import Path
+
+from b_runtime import workspace
+from minisweagent.enhanced.contracts import RepoContext
+from minisweagent.enhanced.events import EventLog
+from minisweagent.enhanced.patch.mini_agent import MemberCAgent
+from minisweagent.enhanced.patch.visible_check import check_id
+from minisweagent.enhanced.versioning.manager import VersionManager
+
+from minisweagent.enhanced.guidance import Guidance, HintMixin
+from minisweagent.enhanced.mini_bc import BCStages
+from minisweagent.enhanced.repair.progress import ProgressMixin
+from minisweagent.enhanced.repair.review import digest
+from minisweagent.exceptions import Submitted
+
+
+class GuidedC(HintMixin, MemberCAgent):
+    """B supplies base-revision context. C retains its native edit checks and final export."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        initial = RepoContext.from_dict(asdict(self.hints.ranked))
+        if initial.revision != self.versions.base_revision:
+            raise ValueError("B context does not match the C checkout")
+        self.stages = BCStages(self.stages.service, self.stages.budget, initial)
+        self.events.record(
+            "b42_prepared",
+            variant=self.hints.variant,
+            revision=initial.revision,
+            shown=self.hints.shown,
+            tokens=self.hints.tokens,
+        )
+
+
+class ProgressC(ProgressMixin, GuidedC):
+    """Apply the measured B4.6 stall guard between complete C action turns."""
+
+
+def check_original(task: dict, pin: dict, command: str) -> dict:
+    invalid = {"returncode": -1, "output": "", "exception_info": "Original check unavailable"}
+    try:
+        with workspace(task, pin) as original:
+            result = original.execute({"command": command}, timeout=30)
+            if original.execute({"command": f"git diff --quiet {task['base_commit']} --"})["returncode"]:
+                return invalid | {"exception_info": "Check changed tracked files"}
+            return result
+    except (OSError, subprocess.SubprocessError, RuntimeError, Submitted) as exc:
+        return invalid | {"exception_info": f"Original check unavailable: {type(exc).__name__}"}
+
+
+def build_c(
+    stack: ExitStack, env, model, task: dict, pin: dict, dest: Path, arm: str, hints: Guidance | None, options: dict
+):
+    vault = stack.enter_context(workspace(task, pin))
+    # The snapshot worker uses the base Python even for a legacy task runtime.
+    vault.config.env = {"PATH": "/opt/miniconda3/bin:/usr/local/bin:/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1"}
+    versions = VersionManager("/testbed", events=EventLog(dest / "trace"), env=vault)
+    if versions.base_revision != task["base_commit"]:
+        raise ValueError("Wrong vault revision")
+    params = options | {"versions": versions, "baseline_check": lambda command: check_original(task, pin, command)}
+    if arm in {"E0", "C"}:
+        if hints:
+            raise ValueError("C only must not receive hints")
+        return MemberCAgent(model, env, **params)
+    if hints is None:
+        raise ValueError("Missing B guidance")
+    agent_class = ProgressC if arm in {"BC-Loop", "BC-Trace"} else GuidedC
+    return agent_class(model, env, hints=hints, **params)
+
+
+def active_checks(index: int, checks: dict, outcomes: dict) -> dict:
+    result = {}
+    for role, (command, origin) in checks.items():
+        key = check_id(command)
+        result[role] = {
+            "id": key,
+            "origin": origin,
+            "original": outcomes.get((0, key)),
+            "current": outcomes.get((index, key)),
+        }
+    return result
+
+
+def summary(agent: MemberCAgent, diff: str) -> dict:
+    """Verify the actual exported bytes before reporting any current check as comparable."""
+    snapshot = agent.saved[agent.index][1]
+    same = False
+    if diff:
+        if agent.versions.current().snapshot_id != snapshot.snapshot_id:
+            raise ValueError("C submission is not the active snapshot")
+        if agent.versions.export(agent.versions.base_revision, snapshot.snapshot_id) != diff:
+            raise ValueError("Submitted bytes do not match the selected C snapshot")
+        same = True
+    checks = active_checks(agent.index, agent.checks, agent.outcomes) if same else {}
+    return {
+        "snapshots": len(agent.saved) - 1,
+        "diagnoses": agent.diagnoses,
+        "rejected": agent.rejected,
+        "tools": agent.tools,
+        "selected": agent.index if diff else None,
+        "revision": snapshot.revision if diff else None,
+        "aligned": same,
+        "submitted_sha256": digest(diff),
+        "checks": checks,
+        "improved": sum(c["original"] == "FAILED" and c["current"] == "PASSED" for c in checks.values()),
+        "preserved": sum(c["original"] == c["current"] == "PASSED" for c in checks.values()),
+        "regressed": sum(c["original"] == "PASSED" and c["current"] == "FAILED" for c in checks.values()),
+        "untested": sum(c["current"] not in ("PASSED", "FAILED") for c in checks.values()),
+    }
