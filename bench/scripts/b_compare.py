@@ -1,0 +1,267 @@
+"""Post-hoc paired comparison. Only run after freezing predictions and independent official grades."""
+
+import argparse
+import math
+import re
+import tempfile
+from pathlib import Path
+from statistics import mean, median
+
+import pyarrow.parquet as pq
+from b42_scoring import csv_table, targets
+from b42_sources import extract, read, sha, write
+
+
+def turns(folder: Path, arm: str):
+    if arm == "SWE-agent":
+        trajectory = read(next(folder.glob("*.traj")))
+        for i, item in enumerate(trajectory["trajectory"], 1):
+            yield i, item.get("action") or "", item.get("observation") or ""
+        return
+    messages = read(folder / "trajectory.json")["messages"]
+    step = 0
+    commands = []
+    for msg in messages:
+        if msg["role"] == "assistant":
+            step += 1
+            commands = [a.get("command", "") for a in msg.get("extra", {}).get("actions", [])]
+        elif msg["role"] in {"tool", "user"} and commands and not msg.get("extra", {}).get("source"):
+            yield step, commands.pop(0), msg.get("content") or ""
+
+
+def first_evidence(events, files, functions) -> dict:
+    """Report observable proxies only. Never count a prompt as the agent opening a file."""
+    matchers = {f: re.compile(r"(?<![\w.-])" + re.escape(f) + r"(?![\w.-])") for f in files}
+    names = [
+        (path, re.compile(r"\bdef\s+" + re.escape(symbol.split(".")[-1]) + r"\s*\(")) for path, symbol, _ in functions
+    ]
+    file_turn, body_turn = None, None
+    for step, command, observed in events:
+        mentioned = {f for f, matcher in matchers.items() if matcher.search(command + "\n" + observed)}
+        if file_turn is None and mentioned:
+            file_turn = step
+        if any(f in mentioned and pattern.search(observed) for f, pattern in names):
+            body_turn = step
+            break
+    return {"file_turn": file_turn, "function_turn": body_turn, "function_eligible": bool(functions)}
+
+
+def frozen(home: Path, groups: list[str], key: str, arm: str, scores: Path) -> tuple[Path, dict, dict]:
+    grade = read(scores / key / arm / "grade.json")
+    found = []
+    for group in groups:
+        folder = home / "runs" / "paid" / group / key / arm
+        if (folder / "result.json").is_file():
+            result = read(folder / "result.json")
+            if not result["usage"].get("requests", {}).get("charged"):
+                continue
+            if result["group"] != group or result["instance_id"] != key or result["arm"] != arm:
+                raise ValueError(f"Run metadata mismatch {folder}")
+            if not (
+                grade["patch_sha256"] == result["patch_sha256"] == sha(folder / "prediction.patch")
+                and grade["base"] == result["revision"]
+                and grade["image"] == result["pin"]["digest"]
+                and grade.get("httpbin") == result["pin"].get("httpbin")
+                and grade["instance_id"] == key
+            ):
+                raise ValueError(f"Grade binding mismatch {folder}")
+            if grade["status"] not in {"resolved", "unresolved", "invalid", "empty"}:
+                raise ValueError(f"Unevaluable run {folder}")
+            found.append((folder, result, grade))
+    if len(found) != 1:
+        raise ValueError(f"Expected one metered result for {key} {arm}, found {len(found)}")
+    return found[0]
+
+
+def measure(result: dict, grade: dict) -> dict:
+    b42, b46 = result.get("b42") or {}, result.get("b46") or {}
+    sources = [result["usage"], b46.get("probe_usage") or {}]
+    counts = {
+        k: sum(s.get(k, 0) for s in sources)
+        for k in ("input_tokens", "cached_tokens", "output_tokens", "charged_usd", "held_usd")
+    }
+    calls = sum(s.get("requests", {}).get("charged", 0) for s in sources)
+    return {
+        "id": result["instance_id"],
+        "arm": result["arm"],
+        "run": result["group"],
+        "outcome": grade["status"],
+        "resolved": int(grade["status"] == "resolved"),
+        "exit": result["exit"],
+        "calls": calls,
+        "steps": result.get("steps", result["calls"]),
+        "seconds": result["elapsed"],
+        **counts,
+        "uncached_usd": (counts["input_tokens"] * 0.75 + counts["output_tokens"] * 4.5) / 1e6,
+        "hint_tokens": b42.get("initial_tokens", 0),
+        "updates": len(b42.get("updates", [])),
+        "stalls": len(result.get("progress", [])),
+        "checks": len(b46.get("reviews", [])),
+        "visible_pass": int(b46.get("verification_status") == "pass"),
+        "patch_sha256": result["patch_sha256"],
+        "base": result["revision"],
+        "image": result["pin"]["digest"],
+        "b": result["versions"]["b"],
+        "c": result["versions"].get("c"),
+        "a": result["versions"].get("a"),
+        "swe": result.get("swe", {}).get("swe_commit"),
+    }
+
+
+def summarize(rows: list[dict], arms: list[str]) -> dict:
+    summary = {}
+    for arm in arms:
+        selected = [r for r in rows if r["arm"] == arm]
+        n = len(selected)
+        spend = sum(r["charged_usd"] for r in selected)
+        won = sum(r["resolved"] for r in selected)
+        fields = {
+            "n": n,
+            "resolved": won,
+            "rate": won / n,
+            "usd": round(spend, 9),
+            "usd_per_task": round(spend / n, 7),
+            "usd_per_solution": round(spend / won, 6) if won else None,
+            "empty": sum(r["outcome"] == "empty" for r in selected),
+            "invalid": sum(r["outcome"] == "invalid" for r in selected),
+            "visible_pass": sum(r["visible_pass"] for r in selected),
+            "visible_false_positive": sum(r["visible_pass"] and not r["resolved"] for r in selected),
+        }
+        fields.update(
+            {
+                "mean_" + k: round(mean(r[k] for r in selected), 7 if "usd" in k else 2)
+                for k in (
+                    "calls",
+                    "steps",
+                    "input_tokens",
+                    "cached_tokens",
+                    "output_tokens",
+                    "uncached_usd",
+                    "hint_tokens",
+                    "updates",
+                    "stalls",
+                    "seconds",
+                )
+            }
+        )
+        for k in ("file_turn", "function_turn"):
+            times = [r[k] for r in selected if r.get(k) is not None]
+            fields[k] = {
+                "eligible": n if k == "file_turn" else sum(r.get("function_eligible", False) for r in selected),
+                "observed": len(times),
+                "median_if_observed": median(times) if times else None,
+            }
+        against = {}
+        for reference in arms:
+            if reference == arm:
+                continue
+            other = {r["id"]: r for r in rows if r["arm"] == reference}
+            wins = sum(r["resolved"] > other[r["id"]]["resolved"] for r in selected)
+            losses = sum(r["resolved"] < other[r["id"]]["resolved"] for r in selected)
+            changed = wins + losses
+            tail = sum(math.comb(changed, i) for i in range(min(wins, losses) + 1)) / (2**changed)
+            against[reference] = {
+                "wins": wins,
+                "losses": losses,
+                "ties": n - changed,
+                "exact_two_sided_p": min(1, 2 * tail),
+                "relative_cost": round(spend / sum(r["charged_usd"] for r in other.values()), 4),
+            }
+        summary[arm] = fields | {"against": against}
+    return summary
+
+
+def compare(
+    home: Path,
+    groups: list[str],
+    scores: Path,
+    out: Path,
+    arms: list[str],
+    keys: list[str],
+    data: Path | None,
+    labels: Path | None,
+):
+    if not arms or len(set(arms)) != len(arms) or not keys or len(set(keys)) != len(keys):
+        raise ValueError("Expected unique arms and instances")
+    cohort = {(key, arm): frozen(home, groups, key, arm, scores) for key in keys for arm in arms}
+    out.mkdir(exist_ok=True, parents=True)
+    refs = tasks = {}
+    if labels:
+        refs = {
+            r["instance_id"]: r
+            for r in pq.read_table(
+                labels, filters=[("instance_id", "in", keys)], columns=["instance_id", "patch", "base_commit"]
+            ).to_pylist()
+        }
+        tasks = {t["instance_id"]: t for t in read(data / "tasks.json")}
+    rows = []
+    for key in keys:
+        bindings = set()
+        if labels:
+            task, ref = tasks[key], refs[key]
+            if task["base_commit"] != ref["base_commit"]:
+                raise ValueError("Wrong reference revision")
+            source = data / "archives" / (task["base_commit"] + ".tar.gz")
+            if sha(source) != task["sha256"]:
+                raise ValueError("Wrong source archive")
+            with tempfile.TemporaryDirectory(dir=out) as tmp:
+                extract(source, task["base_commit"], Path(tmp))
+                files, functions, _ = targets(Path(tmp), ref["patch"])
+        for arm in arms:
+            folder, result, grade = cohort[key, arm]
+            bindings.add(
+                tuple(
+                    result[k]
+                    for k in (
+                        "issue_sha256",
+                        "model",
+                        "seed",
+                        "temperature",
+                        "revision",
+                        "step_limit",
+                        "wall_seconds",
+                        "arm_usd",
+                        "split",
+                    )
+                )
+                + (result["pin"]["digest"], result["pin"].get("httpbin"), grade["script_sha256"])
+            )
+            row = measure(result, grade)
+            if labels:
+                if result["revision"] != ref["base_commit"]:
+                    raise ValueError("Wrong run revision")
+                row.update(first_evidence(turns(folder, arm), files, functions))
+            rows.append(row)
+        if len(bindings) != 1:
+            raise ValueError(f"Unmatched settings for {key}")
+    report = summarize(rows, arms)
+    csv_table(out / "paired.csv", rows)
+    write(out / "summary.json", report)
+    for name, r in report.items():
+        print(
+            name,
+            r["resolved"],
+            "/",
+            r["n"],
+            r["usd"],
+            r["mean_calls"],
+            "calls",
+            r["empty"],
+            "empty",
+            r["against"].get("mini", {}),
+            flush=True,
+        )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("home", "scores", "out"):
+        parser.add_argument(name, type=Path)
+    for name in ("groups", "arms", "keys"):
+        parser.add_argument("--" + name, nargs="+", required=True)
+    parser.add_argument("--data", type=Path)
+    parser.add_argument("--labels", type=Path)
+    args = parser.parse_args()
+    if bool(args.labels) != bool(args.data):
+        parser.error("Pair --labels with --data for post-hoc evidence timing")
+    compare(**vars(args))

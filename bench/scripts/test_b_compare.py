@@ -1,0 +1,51 @@
+from b_compare import first_evidence, measure, summarize
+
+
+def test_tool_observation_is_distinct_from_the_issued_search():
+    events = [
+        (1, "grep 'def compute(' library/math.py", ""),
+        (2, "cat other.py", "def compute(): pass"),
+        (3, "sed -n '10,20p' /testbed/library/math.py", "10 def compute(x):\n    return x"),
+    ]
+    scores = first_evidence(events, ["library/math.py"], [("library/math.py", "Math.compute", 10)])
+    assert scores == {"file_turn": 1, "function_turn": 3, "function_eligible": True}
+    assert first_evidence([(1, "cat library/math.pyc", "def compute()")], ["library/math.py"], [])["file_turn"] is None
+
+
+def test_usage_is_inclusive_and_real_outcomes_are_paired():
+    rows = []
+    for key, statuses in [
+        ("i1", ("resolved", "empty")),
+        ("i2", ("unresolved", "resolved")),
+        ("i3", ("empty", "resolved")),
+    ]:
+        for arm, status in zip(["mini", "B"], statuses, strict=True):
+            result = dict(
+                instance_id=key,
+                arm=arm,
+                group="d",
+                calls=2,
+                elapsed=2,
+                exit="sample",
+                patch_sha256="diff",
+                pin={"digest": "digest"},
+                revision="base",
+                versions={"b": "hash"},
+                usage={"requests": {"charged": 2}, "input_tokens": 4, "charged_usd": 0.03},
+            )
+            if arm == "B":
+                result["b46"] = {
+                    "probe_usage": {"requests": {"charged": 1}, "charged_usd": 0.003},
+                    "verification_status": "pass",
+                }
+            rows.append(measure(result, {"status": status}))
+    report = summarize(rows, ["mini", "B"])
+    assert report["B"]["usd"] == 0.099 and report["B"]["mean_calls"] == 3
+    assert report["B"]["visible_false_positive"] == 1 and report["B"]["resolved"] == 2
+    assert report["B"]["against"]["mini"] == {
+        "wins": 2,
+        "losses": 1,
+        "ties": 0,
+        "exact_two_sided_p": 1,
+        "relative_cost": 1.1,
+    }
