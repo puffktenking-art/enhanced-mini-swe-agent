@@ -12,19 +12,30 @@ READ_PATCH = re.compile(
     r"""|sed -n (?:'\d+,\d+p'|"\d+,\d+p"|\d+,\d+p) patch\.txt)"""
 )
 PYTEST = re.compile(r"""(?:python3? -m )?(?:pytest|py\.test) (?:[\w:./=\[\] -]|'[\w.:() -]+'|"[\w.:() -]+")+""")
+DIVIDER = re.compile(r"""printf '(?:\\n|[-= ]){1,40}'""")
+INLINE = re.compile(r"""python3?(?: -)? *<< *(['"])([A-Za-z_]\w{0,30})\1""")
 
 
 def split_test(command: str) -> tuple[str, str] | None:
-    """A nonmatching command is passed through verbatim, including pipelines and heredocs."""
-    if len(command) > 4096 or "\n" in command or "\r" in command:
+    """Split a patch preview from a final test. C must also validate the complete test."""
+    if len(command) > 4096 or "\r" in command:
         return None
-    parts = [p.strip() for p in command.split("&&")]
+    first, separator, body = command.rstrip("\n").partition("\n")
+    parts = [p.strip() for p in first.split("&&")]
     if parts[0] == "cd /testbed":
         parts = parts[1:]
-    if len(parts) < 2 or not all(READ_PATCH.fullmatch(p) for p in parts[:-1]):
+    if len(parts) < 2 or not READ_PATCH.fullmatch(parts[0]):
+        return None
+    if not all(READ_PATCH.fullmatch(p) or DIVIDER.fullmatch(p) for p in parts[1:-1]):
         return None
     test = parts[-1]
-    if not PYTEST.fullmatch(test) or not (".py" in test or "::" in test):
+    if separator:
+        doc = INLINE.fullmatch(test)
+        source, _, end = body.rpartition("\n")
+        if not doc or doc[2] != end or end in source.splitlines() or "assert " not in source:
+            return None
+        test += separator + body
+    elif not PYTEST.fullmatch(test) or not (".py" in test or "::" in test):
         return None
     return " && ".join(parts[:-1]), test
 

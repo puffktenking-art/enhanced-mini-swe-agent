@@ -31,6 +31,16 @@ REGRESSION = Pair("test", "PASSED", "FAILED", False)
         ("git diff && pytest test.py\nwhoami", None),
         ("git diff $(echo path) && pytest tests/test_one.py", None),
         ("git diff && pytest test.py && echo done", None),
+        (
+            "cd /testbed && sed -n '1,80p' patch.txt && printf '\\n---\\n' && python - <<'DOC'\nassert check('a && b')\nDOC\n",
+            ("sed -n '1,80p' patch.txt && printf '\\n---\\n'", "python - <<'DOC'\nassert check('a && b')\nDOC"),
+        ),
+        ("git diff && python <<PY\nassert check()\nPY", None),
+        ("git diff && python <<'PY'\nassert check()\nPY\necho later\nPY", None),
+        ("cat patch.txt && python <<'PY'\nassert check()\nPY\ntrue", None),
+        ("git diff && python <<'Q'\nprint(source)\nQ", None),
+        ("git diff && printf '$SECRET' && python <<'Q'\nassert check()\nQ", None),
+        ("cat patch.txt && python <<'END'\nassert check()\nEND ", None),
     ],
 )
 def test_split_only_independent_actions(command, expected):
