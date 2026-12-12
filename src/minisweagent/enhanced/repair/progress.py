@@ -6,6 +6,14 @@ from dataclasses import dataclass, field
 from .review import digest
 
 MARKER = "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
+CHECK_GUIDE = (
+    "Before editing, reproduce the failure and compare a nearby working case. "
+    "Trace where their paths first diverge. Check existing tests and callers for the exact contract, "
+    "including return types, boundary values, exceptions, and non-default settings. "
+    "Prefer a minimal fix at that divergence. Rerun the same assertions and focused public tests after editing. "
+    "Inspect failures and repair regressions before submitting. Keep shell output short. "
+    "Run the submission command alone."
+)
 SUBMIT = f"After checking your final source diff, run exactly this command alone: echo {MARKER} && cat patch.txt"
 
 

@@ -15,10 +15,11 @@ from .repository.v4.navigation import LIGHT, PREFIX, render_navigation
 from .repository.v4.policy import ADAPTIVE, DYNAMIC, deliver
 from .repository.v4.reretrieve import FollowUp
 from .repository.v4.signals import grounded_lines
+from .repository.v4.trace import TRACE, traced_delivery
 
 COMBINED = "V4"
 GUARDED = "V4-Guarded"
-VARIANTS = ("V1", LIGHT, ADAPTIVE, DYNAMIC, FOCUS, COMBINED, GUARDED, LINKED)
+VARIANTS = ("V1", LIGHT, ADAPTIVE, DYNAMIC, FOCUS, COMBINED, GUARDED, LINKED, TRACE)
 
 
 @dataclass
@@ -41,7 +42,7 @@ def guidance(index: RepositoryIndex, issue: str, variant: str) -> Guidance:
     if enc is None:
         raise ValueError("Prepare the o200k_base cache")
     sources = SourceMap(index)
-    if variant in (FOCUS, COMBINED, GUARDED, LINKED):
+    if variant in (FOCUS, COMBINED, GUARDED, LINKED, TRACE):
         ranked = focus(index, issue, ranked, sources)
     confidence = "disabled"
     links = ()
@@ -56,13 +57,15 @@ def guidance(index: RepositoryIndex, issue: str, variant: str) -> Guidance:
     elif variant in (LIGHT, FOCUS):
         text = PREFIX + render_navigation(ranked)
     else:
-        if variant == LINKED:
+        if variant == TRACE:
+            presentation, links = traced_delivery(index, issue, ranked, sources)
+        elif variant == LINKED:
             presentation, links = linked_delivery(index, issue, ranked, sources)
         else:
             presentation = deliver(issue, ranked, sources)
         text = PREFIX + presentation.text if presentation.text else ""
         shown, confidence = presentation.shown, presentation.confidence.level
-    follow = FollowUp(index, issue, ranked, shown) if variant in (DYNAMIC, COMBINED, GUARDED, LINKED) else None
+    follow = FollowUp(index, issue, ranked, shown) if variant in (DYNAMIC, COMBINED, GUARDED, LINKED, TRACE) else None
     if follow:
         follow.seen.update(links)
     return Guidance(variant, ranked, text, shown, len(enc.encode_ordinary(text)), confidence, follow, links)
@@ -114,7 +117,7 @@ class HintMixin:
                 and isinstance(m.get("content"), str)
                 and not m.get("extra", {}).get("source")
             ]
-            if self.hints.variant in (GUARDED, LINKED):
+            if self.hints.variant in (GUARDED, LINKED, TRACE):
                 visible = "\n".join(
                     grounded_lines(
                         command,

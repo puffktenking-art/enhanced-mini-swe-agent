@@ -18,8 +18,8 @@ from b_runtime import image_for, public_task, workspace
 
 from minisweagent.agents.default import DefaultAgent
 from minisweagent.config import get_config_from_spec
-from minisweagent.enhanced.guidance import COMBINED, GUARDED, LINKED, GuidedAgent, guidance
-from minisweagent.enhanced.repair.progress import ProgressMixin
+from minisweagent.enhanced.guidance import COMBINED, GUARDED, LINKED, TRACE, GuidedAgent, guidance
+from minisweagent.enhanced.repair.progress import CHECK_GUIDE, ProgressMixin
 from minisweagent.enhanced.repository.retrieval import RepositoryIndex
 from minisweagent.enhanced.repository.v4.navigation import LIGHT
 from minisweagent.enhanced.repository.v4.policy import ADAPTIVE, DYNAMIC
@@ -39,6 +39,7 @@ MODES = {
     "B-Links": LINKED,
     "B-V8": LINKED,
     "B-Loop": LINKED,
+    "B-Trace": TRACE,
     "B-V8R": LINKED,
     "B-V7": GUARDED,
     "B-Fixed": GUARDED,
@@ -97,7 +98,9 @@ def agent_for(stack, env, model, task, config, data, dest, arm, pin):
         return DefaultAgent(model, env, **options)
     hints = hints_for(data, task, variant, dest)
     (dest / "hints.txt").write_bytes(hints.text.encode())
-    if arm == "B-Loop":
+    if arm == "B-Trace":
+        options["system_template"] += "\n" + CHECK_GUIDE
+    if arm in {"B-Loop", "B-Trace"}:
         return ProgressAgent(model, env, hints=hints, **options)
     if arm in {"B-V7", "B-Fixed", "B-V8", "B-V8R"}:
         if arm in {"B-V8", "B-V8R"}:
