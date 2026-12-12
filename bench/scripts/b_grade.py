@@ -78,6 +78,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("parquet", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--test-images", action="store_true", help="Calibrate stock Lite test images")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--calibrate", nargs="+")
     group.add_argument("--predictions", type=Path, nargs="+")
@@ -90,7 +91,7 @@ def main():
         }
         for key in args.calibrate:
             row = rows[key]
-            pin = image_for(row)
+            pin = image_for(row, fixed=not args.test_images)
             original = grade(row, pin, "", args.out / key / "original", base=True)
             reference = grade(row, pin, row["patch"], args.out / key / "reference")
             print(key, original["status"], reference["status"], flush=True)
