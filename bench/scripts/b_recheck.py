@@ -9,6 +9,8 @@ from minisweagent.enhanced.repair.bundles import bundled_checks
 
 
 class RecheckMixin:
+    revisit_conflicts = False
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.replayed: list[str] = []
@@ -54,7 +56,9 @@ class RecheckMixin:
         command = ""
         if can_retry and not self.retried and self._room() and self._active():
             pairs = self._pairs(self.index)
-            if not any(p.original == "FAILED" and p.current == "PASSED" and p.behavioral for p in pairs):
+            if self.revisit_conflicts or not any(
+                p.original == "FAILED" and p.current == "PASSED" and p.behavioral for p in pairs
+            ):
                 failed = {p.key for p in pairs if p.original == p.current == "FAILED" and p.behavioral}
                 command = next(
                     (c for c, _ in self.checks.values() if check_id(c) in failed and probe_kind(c) == "example"), ""
