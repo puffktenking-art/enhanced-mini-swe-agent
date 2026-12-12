@@ -54,6 +54,9 @@ def test_reject_non_text_inputs_and_unpriced_tools():
     payload = body_for([{"role": "user", "content": "public", "extra": {"hidden": "never send"}}], [])
     assert payload["messages"] == [{"role": "user", "content": "public"}]
     assert not payload["store"] and payload["n"] == 1
+    assert "tool_choice" not in payload
+    action = body_for([{"role": "user", "content": "public"}], [{"type": "function"}])
+    assert action["tool_choice"] == "required" and action["parallel_tool_calls"] is False
     assert price(1_000_000, 0, 1_000_000) == 5_250_000_000
     with pytest.raises(ValueError):
         price(1, 2, 3)

@@ -148,7 +148,7 @@ def body_for(messages: list[dict], tools: list[dict], *, seed: int = 7) -> dict:
         "max_completion_tokens": MAX_OUTPUT,
         "store": False,
         "n": 1,
-        **({"tools": tools, "parallel_tool_calls": False} if tools else {}),
+        **({"tools": tools, "tool_choice": "required", "parallel_tool_calls": False} if tools else {}),
     }
 
 
