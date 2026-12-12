@@ -60,21 +60,30 @@ class RepairSession:
         decision = self.controller.decide(Event.SEARCH_READY if context.hits else Event.SEARCH_EMPTY)
         return SearchResult(context, context_page(context), decision)
 
-    def patch_ready(self, diff: str, *, model_calls: int = 1, tokens: int = 0, cost_usd: float = 0.0) -> RepairDecision:
+    def patch_ready(self, diff: str, *, model_calls: int = 1, tokens: int = 0, cost_usd: float = 0.0,
+                    deduplicate_candidate: bool = True) -> RepairDecision:
         if self.controller.action != Action.PATCH:
             raise ValueError("patch is only allowed after a PATCH decision")
         self.controller.record_usage(model_calls=model_calls, repair_attempts=1, tokens=tokens, cost_usd=cost_usd)
-        return self.controller.decide(Event.PATCH_READY, candidate_hash=hashlib.sha256(diff.encode()).hexdigest())
+        candidate = hashlib.sha256(diff.encode()).hexdigest() if deduplicate_candidate else None
+        return self.controller.decide(Event.PATCH_READY, candidate_hash=candidate)
 
-    def test_result(self, passed: bool, test_name: str, output: str) -> RepairDecision:
+    def test_result(self, passed: bool, test_name: str, output: str, *, failure_scope: str = "",
+                    count_failure: bool = True) -> RepairDecision:
         if self.controller.action != Action.TEST:
             raise ValueError("test result is only allowed after a TEST decision")
         self.controller.record_usage(test_runs=1)
         self.last_test_name, self.last_test_output = test_name, output
         if passed:
             return self.controller.decide(Event.TEST_PASSED)
-        fingerprint = hashlib.sha256(re.sub(r"\s+", " ", f"{test_name} {output[-2000:]}").encode()).hexdigest()
-        return self.controller.decide(Event.TEST_FAILED, failure_fingerprint=fingerprint)
+        failure_text = output[-2000:]
+        if failure_scope:
+            failure_text = re.sub(r"\b(?:in )?\d+(?:\.\d+)?s\b", "<duration>", failure_text)
+            failure_text = re.sub(r"0x[0-9a-fA-F]+", "<address>", failure_text)
+        fingerprint = hashlib.sha256(re.sub(r"\s+", " ", f"{test_name} {failure_text}").encode()).hexdigest()
+        if failure_scope:
+            fingerprint = hashlib.sha256(f"{failure_scope}:{fingerprint}".encode()).hexdigest()
+        return self.controller.decide(Event.TEST_FAILED, failure_fingerprint=fingerprint if count_failure else None)
 
     def diagnosis(
         self, *, new_location: bool, evidence: str = "", model_calls: int = 1, tokens: int = 0, cost_usd: float = 0.0

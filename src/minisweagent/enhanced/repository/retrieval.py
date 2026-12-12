@@ -53,7 +53,7 @@ class RepoContext:
     calls: list[tuple[str, str]]
 
 
-RetrievalVariant = Literal["bm25", "bm25_graph", "issue_graph", "issue_graph_embedding"]
+RetrievalVariant = Literal["bm25", "bm25_graph", "issue_graph", "issue_graph_embedding", "issue_graph_v2"]
 
 
 def python_files(root: Path) -> list[Path]:
@@ -269,6 +269,24 @@ def issue_location_scores(snippets: list[Snippet], issue: str) -> list[float]:
     ]
 
 
+def traceback_symbol_scores(snippets: list[Snippet], issue: str) -> list[float]:
+    """Match visible stack-frame symbols even when reported source lines have drifted."""
+    frames = re.findall(r'File ["\']([^"\']+\.py)["\'], line \d+, in ([\w.]+)', issue)
+    title_names = set(re.findall(r"\b[A-Za-z_]\w*\b", issue.splitlines()[0] if issue else ""))
+    scores = []
+    for snippet in snippets:
+        source_paths = {snippet.path, snippet.path.removeprefix("src/")}
+        matched = any(
+            any(path.replace("\\", "/").endswith("/" + source)
+                or path.replace("\\", "/") == source for source in source_paths)
+            and (snippet.symbol == symbol or snippet.symbol.endswith("." + symbol))
+            for path, symbol in frames
+        )
+        owner = snippet.symbol.split(".")[0]
+        scores.append((80.0 + (40.0 if owner in title_names else 0.0)) if matched else 0.0)
+    return scores
+
+
 def retrieve(
     root: Path,
     revision: str,
@@ -279,6 +297,7 @@ def retrieve(
     embed: Embedder | None = None,
     index: RepositoryIndex | None = None,
     issue_aware: bool = True,
+    evidence_ranked: bool = False,
 ) -> RepoContext:
     if top_k < 1:
         raise ValueError("top_k must be positive")
@@ -291,6 +310,9 @@ def retrieve(
     if issue_aware:
         scores = [base + bonus for base, bonus in zip(scores, issue_hint_scores(snippets, query))]
         scores = [base + bonus for base, bonus in zip(scores, issue_location_scores(snippets, query))]
+    symbol_scores = traceback_symbol_scores(snippets, query) if evidence_ranked else [0.0] * len(snippets)
+    if evidence_ranked:
+        scores = [score + bonus for score, bonus in zip(scores, symbol_scores)]
     if feedback:
         feedback_scores = bm25_scores(snippets, feedback.query)
         scores = [base + 0.5 * extra for base, extra in zip(scores, feedback_scores)]
@@ -312,7 +334,18 @@ def retrieve(
             for score, snippet in zip(scores, snippets)
         ]
     ranked = sorted(range(len(snippets)), key=lambda i: (-scores[i], snippets[i].path, snippets[i].start_line))
-    seed_limit = max(1, top_k - 2) if graph else top_k
+    supported: set[int] = set()
+    if evidence_ranked and graph:
+        # Graph connectivity is weak supporting evidence, never a reserved candidate slot.
+        seeds = [i for i in ranked if scores[i] > 0][:3]
+        support: dict[str, float] = {}
+        for i in seeds:
+            for neighbor in edges[snippets[i].path]:
+                support[neighbor] = max(support.get(neighbor, 0), 0.05 * scores[i])
+        supported = {i for i in ranked if i not in seeds and scores[i] > 0 and snippets[i].path in support}
+        scores = [score + support[snippets[i].path] if i in supported else score for i, score in enumerate(scores)]
+        ranked = sorted(ranked, key=lambda i: (-scores[i], snippets[i].path, snippets[i].start_line))
+    seed_limit = max(1, top_k - 2) if graph and not evidence_ranked else top_k
     selected = [i for i in ranked if scores[i] > 0][:seed_limit]
     reasons = {
         i: (
@@ -326,7 +359,13 @@ def retrieve(
         )
         for i in selected
     }
-    if graph:
+    if evidence_ranked:
+        for i in selected:
+            if symbol_scores[i]:
+                reasons[i] += " + traceback symbol"
+            if i in supported:
+                reasons[i] += " + import support"
+    if graph and not evidence_ranked:
         neighbors = {neighbor for i in selected for neighbor in edges[snippets[i].path]}
         neighbors -= {snippets[i].path for i in selected}
         for path in sorted(
@@ -376,7 +415,7 @@ def retrieve_variant(
     embed: Embedder | None = None,
     index: RepositoryIndex | None = None,
 ) -> RepoContext:
-    if variant not in {"bm25", "bm25_graph", "issue_graph", "issue_graph_embedding"}:
+    if variant not in {"bm25", "bm25_graph", "issue_graph", "issue_graph_embedding", "issue_graph_v2"}:
         raise ValueError(f"unknown retrieval variant: {variant}")
     if variant == "issue_graph_embedding" and embed is None:
         raise ValueError("issue_graph_embedding requires an embedder")
@@ -389,7 +428,8 @@ def retrieve_variant(
         feedback=feedback,
         embed=embed if variant == "issue_graph_embedding" else None,
         index=index,
-        issue_aware=variant in {"issue_graph", "issue_graph_embedding"},
+        issue_aware=variant in {"issue_graph", "issue_graph_embedding", "issue_graph_v2"},
+        evidence_ranked=variant == "issue_graph_v2",
     )
 
 

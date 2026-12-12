@@ -68,6 +68,7 @@ class RepairController:
     action: Action | None = None
     repeated_failures: int = 0
     max_repeated_failures: int = 2
+    stop_on_consecutive_failures: bool = True
     empty_searches: int = 0
     max_empty_searches: int = 2
     history: list[tuple[Event, RepairDecision]] = field(default_factory=list)
@@ -112,7 +113,7 @@ class RepairController:
             next_action, reason = Action.STOP, "model or repair budget exhausted"
         if next_action == Action.TEST and self.budget.test_runs_left == 0:
             next_action, reason = Action.STOP, "test budget exhausted"
-        if self.repeated_failures >= self.max_repeated_failures and next_action in {Action.PATCH, Action.SEARCH}:
+        if self.stop_on_consecutive_failures and self.repeated_failures >= self.max_repeated_failures and next_action in {Action.PATCH, Action.SEARCH}:
             next_action, reason = Action.STOP, "repeated failures reached the limit"
         if self.empty_searches >= self.max_empty_searches and next_action == Action.SEARCH:
             next_action, reason = Action.STOP, "search retries reached the limit"
