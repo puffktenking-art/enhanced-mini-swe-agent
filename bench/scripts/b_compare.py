@@ -75,6 +75,9 @@ def frozen(home: Path, groups: list[str], key: str, arm: str, scores: Path) -> t
 
 def measure(result: dict, grade: dict) -> dict:
     b42, b46 = result.get("b42") or {}, result.get("b46") or {}
+    c = result.get("c") or {}
+    if c and (c["submitted_sha256"] != result["patch_sha256"] or c["aligned"] != bool(result["patch_bytes"])):
+        raise ValueError("The active C snapshot is not bound to the scored patch")
     sources = [result["usage"], b46.get("probe_usage") or {}]
     counts = {
         k: sum(s.get(k, 0) for s in sources)
@@ -98,6 +101,13 @@ def measure(result: dict, grade: dict) -> dict:
         "stalls": len(result.get("progress", [])),
         "checks": len(b46.get("reviews", [])),
         "visible_pass": int(b46.get("verification_status") == "pass"),
+        "aligned": int(bool(c.get("aligned"))),
+        "snapshots": c.get("snapshots", 0),
+        "improved": int(bool(c.get("improved"))),
+        "preserved": int(bool(c.get("preserved"))),
+        "regressed": int(bool(c.get("regressed"))),
+        "untested": int(bool(c.get("untested"))),
+        "no_checks": int(bool(c) and not c.get("checks")),
         "patch_sha256": result["patch_sha256"],
         "base": result["revision"],
         "image": result["pin"]["digest"],
@@ -126,6 +136,13 @@ def summarize(rows: list[dict], arms: list[str]) -> dict:
             "invalid": sum(r["outcome"] == "invalid" for r in selected),
             "visible_pass": sum(r["visible_pass"] for r in selected),
             "visible_false_positive": sum(r["visible_pass"] and not r["resolved"] for r in selected),
+            "held_usd": round(sum(r["held_usd"] for r in selected), 9),
+            "uncached_usd": round(sum(r["uncached_usd"] for r in selected), 9),
+            "c_evidence": {
+                k: sum(r[k] for r in selected)
+                for k in ("aligned", "improved", "preserved", "regressed", "untested", "no_checks")
+            },
+            "improved_unsolved": sum(r["improved"] and not r["resolved"] for r in selected),
         }
         fields.update(
             {
@@ -140,6 +157,7 @@ def summarize(rows: list[dict], arms: list[str]) -> dict:
                     "hint_tokens",
                     "updates",
                     "stalls",
+                    "snapshots",
                     "seconds",
                 )
             }
@@ -171,6 +189,17 @@ def summarize(rows: list[dict], arms: list[str]) -> dict:
     return summary
 
 
+def calibrated(report: dict, keys: list[str], key: str, grade: dict) -> None:
+    waves = [report["primary"], report["extension"]]
+    if keys not in [*waves, waves[0] + waves[1]]:
+        raise ValueError("Expected a complete preselected wave")
+    control = report["controls"][key]
+    if not control["eligible"] or any(
+        grade.get(k) != control.get(k) for k in ("instance_id", "base", "image", "script_sha256", "httpbin")
+    ):
+        raise ValueError(f"Uncalibrated grade on {key}")
+
+
 def compare(
     home: Path,
     groups: list[str],
@@ -180,10 +209,12 @@ def compare(
     keys: list[str],
     data: Path | None,
     labels: Path | None,
+    controls: Path | None = None,
 ):
     if not arms or len(set(arms)) != len(arms) or not keys or len(set(keys)) != len(keys):
         raise ValueError("Expected unique arms and instances")
     cohort = {(key, arm): frozen(home, groups, key, arm, scores) for key in keys for arm in arms}
+    eligibility = read(controls) if controls else None
     out.mkdir(exist_ok=True, parents=True)
     refs = tasks = {}
     if labels:
@@ -209,6 +240,8 @@ def compare(
                 files, functions, _ = targets(Path(tmp), ref["patch"])
         for arm in arms:
             folder, result, grade = cohort[key, arm]
+            if eligibility is not None:
+                calibrated(eligibility, keys, key, grade)
             bindings.add(
                 tuple(
                     result[k]
@@ -261,6 +294,7 @@ if __name__ == "__main__":
         parser.add_argument("--" + name, nargs="+", required=True)
     parser.add_argument("--data", type=Path)
     parser.add_argument("--labels", type=Path)
+    parser.add_argument("--controls", type=Path, help="Frozen b_calibration report for complete evaluation waves")
     args = parser.parse_args()
     if bool(args.labels) != bool(args.data):
         parser.error("Pair --labels with --data for post-hoc evidence timing")

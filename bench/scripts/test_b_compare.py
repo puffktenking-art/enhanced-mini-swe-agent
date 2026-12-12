@@ -1,4 +1,5 @@
-from b_compare import first_evidence, measure, summarize
+import pytest
+from b_compare import calibrated, first_evidence, measure, summarize
 
 
 def test_tool_observation_is_distinct_from_the_issued_search():
@@ -49,3 +50,24 @@ def test_usage_is_inclusive_and_real_outcomes_are_paired():
         "exact_two_sided_p": 1,
         "relative_cost": 1.1,
     }
+
+
+def test_reject_a_cherry_picked_or_mismatched_grade():
+    controls = {
+        "primary": ["one", "two"],
+        "extension": ["three"],
+        "controls": {
+            "one": {"eligible": True, "instance_id": "one", "script_sha256": "eval", "image": "img", "base": "base"}
+        },
+    }
+    grade = {"instance_id": "one", "script_sha256": "eval", "image": "img", "base": "base"}
+    calibrated(controls, ["one", "two", "three"], "one", grade)
+    with pytest.raises(ValueError, match="complete"):
+        calibrated(controls, ["one"], "one", grade)
+    with pytest.raises(ValueError, match="Uncalibrated"):
+        calibrated(controls, ["one", "two"], "one", grade | {"script_sha256": "different"})
+
+
+def test_reject_other_c_snapshot():
+    with pytest.raises(ValueError, match="snapshot"):
+        measure({"c": {"submitted_sha256": "other"}, "patch_sha256": "actual"}, {})
