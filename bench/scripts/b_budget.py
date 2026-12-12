@@ -16,6 +16,7 @@ DEFAULT_LIMIT = 13_500_000_000
 MAX_RUN = 600_000_000
 MAX_OUTPUT = 1536
 URL = "https://api.openai.com/v1/chat/completions"
+LOOKUP_DELAYS = (0, 1, 2, 4, 8, 15, 25, 35)
 
 
 class LimitReached(Exception):
@@ -199,7 +200,9 @@ class PaidClient:
         """Only retry the nonbillable model lookup. Do not replay ambiguous POSTs."""
         if self._ready:
             return
-        for attempt in range(4):
+        for delay in LOOKUP_DELAYS:
+            if delay:
+                time.sleep(delay)
             try:
                 response = self._session.get(
                     "https://api.openai.com/v1/models/" + MODEL,
@@ -214,8 +217,6 @@ class PaidClient:
                     raise ProviderError(f"Model lookup HTTP {response.status_code}" + error_detail(response))
             except (requests.RequestException, ValueError):
                 pass
-            if attempt < 3:
-                time.sleep(2**attempt)
         raise ProviderError("Provider lookup failed. No completion sent.")
 
     def complete(self, messages: list[dict], tools: list[dict], *, seed: int = 7) -> dict:
