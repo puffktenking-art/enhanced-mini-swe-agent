@@ -40,13 +40,30 @@ def plans():
     previous = {t["instance_id"] for t in read(ROOT / "bench/scripts/lite-dev-10.json")}
     dev = list(dataset(DATA / "swe-bench-lite-dev.jsonl"))
     test = list(dataset(DATA / "agent-view-test.jsonl"))
+    return split_tasks(dev, test, previous)
+
+
+def split_tasks(dev: list[dict], test: list[dict], previous: set[str]) -> dict:
     if len(dev) != 23 or len(previous) != 10 or len(test) != 300:
         raise ValueError("Unexpected Lite split or previous manifest")
     dev = [t for t in dev if t["instance_id"] not in previous]
+    sample = first_cohort(test)
+    if {t["repo"] for t in test} & {t["repo"] for t in dev}:
+        raise ValueError("Expected twelve unseen repositories")
+    if len(dev) != 13 or len(sample) != 30 or len({t["instance_id"] for t in dev + sample}) != 43:
+        raise ValueError("Split mismatch or duplicate task")
+    fields = ("instance_id", "repo", "base_commit", "problem_statement")
+    return {
+        name: [{k: row[k] for k in fields} for row in tasks]
+        for name, tasks in [("dev13", dev), ("test30", sample)]
+    }
+
+
+def first_cohort(test: list[dict]) -> list[dict]:
     groups = defaultdict(list)
     for t in test:
         groups[t["repo"]].append(t)
-    if len(groups) != 12 or set(groups) & {t["repo"] for t in dev}:
+    if len(groups) != 12:
         raise ValueError("Expected twelve unseen repositories")
     # One per repository, then largest remainders on the unused population.
     remaining = 30 - len(groups)
@@ -66,17 +83,7 @@ def plans():
             ).digest(),
         )
         sample.extend(ranked[: quota[repo]])
-    if (
-        len(dev) != 13
-        or len(sample) != 30
-        or len({t["instance_id"] for t in dev + sample}) != 43
-    ):
-        raise ValueError("Split mismatch or duplicate task")
-    fields = ("instance_id", "repo", "base_commit", "problem_statement")
-    return {
-        name: [{k: row[k] for k in fields} for row in tasks]
-        for name, tasks in [("dev13", dev), ("test30", sample)]
-    }
+    return sample
 
 
 def check_archive(archive, rev):

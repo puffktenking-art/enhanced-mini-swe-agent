@@ -27,13 +27,13 @@ SMOKE = ("sphinx-doc__sphinx-7686", "psf__requests-1963")
 REFERENCES = DATA / "swe-bench-lite-test.jsonl"
 
 
-def sample(previous: list[dict]) -> list[dict]:
+def sample(previous: list[dict], public: list[dict] | None = None) -> list[dict]:
     excluded = {t["instance_id"] for t in previous}
     revisions = {t["base_commit"] for t in previous}
     quota = Counter(t["repo"] for t in previous)
     pool = [
         t
-        for t in dataset(DATA / "agent-view-test.jsonl")
+        for t in (dataset(DATA / "agent-view-test.jsonl") if public is None else public)
         if t["instance_id"] not in excluded and t["base_commit"] not in revisions
     ]
     pool.sort(key=lambda t: hashlib.sha256(f"{SEED}:{t['instance_id']}".encode()).digest())

@@ -108,7 +108,9 @@ def test_zero_tests_cannot_verify_a_patch(tmp_path):
                 "git diff > patch.txt", "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt"]
     agent, _ = make_agent(tmp_path, commands)
     assert agent.run("total should return two")["exit_status"] == "Submitted"
-    assert agent.records[0]["returncode"] == 0 and not agent.records[0]["passed"]
+    # unittest returns 5 on newer Python versions when discovery found no tests.
+    assert agent.records[0]["returncode"] in {0, 5} and not agent.records[0]["passed"]
+    assert "Ran 0 tests" in agent.records[0]["visible_output"]
     assert agent.records[0]["routing"]["kind"] == "test_setup"
     assert agent.records[1]["passed"]
 

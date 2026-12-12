@@ -1,15 +1,28 @@
 """Split, scoring, and integrity checks. These tests do not retrieve any Test cases."""
 
 import pytest
-
 from b42_offline import same_or_write
 from b42_scoring import changes, metrics, targets
-from b42_sources import plans, read
+from b42_sources import read, split_tasks
 
 
 def test_sampling_is_stable_and_blind():
-    selected = plans()
-    assert selected == plans()
+    def task(repo, number):
+        return {
+            "repo": repo,
+            "instance_id": f"{repo}-{number}",
+            "base_commit": f"{number:040x}",
+            "problem_statement": "public",
+            "patch": "private",
+            "test_patch": "private",
+        }
+
+    dev = [task("dev", i) for i in range(23)]
+    test = [task(f"repo{i % 12}", i) for i in range(300)]
+    previous = {t["instance_id"] for t in dev[:10]}
+    selected = split_tasks(dev, test, previous)
+    assert selected == split_tasks(dev, list(reversed(test)), previous)
+    assert not previous.intersection(t["instance_id"] for t in selected["dev13"])
     assert len(selected["dev13"]) == 13
     assert len(selected["test30"]) == 30
     assert len({t["repo"] for t in selected["test30"]}) == 12
@@ -21,9 +34,7 @@ def test_sampling_is_stable_and_blind():
 
 
 def test_exact_method_and_inner_insert(tmp_path):
-    (tmp_path / "a.py").write_text(
-        "class A:\n    def run(self):\n        return 1\n\ndef run():\n    return 2\n"
-    )
+    (tmp_path / "a.py").write_text("class A:\n    def run(self):\n        return 1\n\ndef run():\n    return 2\n")
     patch = """diff --git a/a.py b/a.py
 --- a/a.py
 +++ b/a.py
