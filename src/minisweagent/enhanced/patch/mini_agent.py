@@ -19,7 +19,8 @@ from ..versioning.manager import VersionManager
 from .adaptive import TEST_NAMES, related_tests, stalled_after_rollback
 from .generator import PatchService, parse_plan
 from .planner import clipped
-from .preview import NATIVE_COMMAND as SUBMIT_COMMAND, Preview, preview_template
+from .preview import NATIVE_COMMAND as SUBMIT_COMMAND
+from .preview import Preview, preview_template, submit_number
 from .review import change_review
 from .validator import PatchError, PatchPolicy
 from .visible_check import CHECK, PYTHON_RUN, TESTBED, check_id, probe_kind, probe_line, replayable_check
@@ -517,15 +518,14 @@ class MemberCAgent(DefaultAgent):
 
     def execute_actions(self, message: dict) -> list[dict]:
         actions = message.get("extra", {}).get("actions", [])
-        submit = [m for action in actions if self.preview and
-                  (m := re.fullmatch(r"C_SUBMIT\s+([0-9]{1,4})", action["command"].strip()))]
-        if submit and len(actions) > 1:
-            outputs = [{"returncode": 1, "output": "Send C_SUBMIT by itself. No commands ran.",
-                        "exception_info": ""} for _ in actions]
-        elif submit:
-            outputs = [self._submit_preview(int(submit[0][1]))]
+        try:
+            number = submit_number(actions) if self.preview else None
+        except PatchError as exc:
+            self.events.record("submission_format", call=self.n_calls, snapshot=self.index)
+            hint = f" Use exactly C_SUBMIT {self.index} when ready." if self.index else ""
+            outputs = [{"returncode": 1, "output": str(exc) + hint, "exception_info": ""} for _ in actions]
         else:
-            outputs = [self._action(action) for action in actions]
+            outputs = [self._submit_preview(number)] if number is not None else [self._action(a) for a in actions]
         messages = self.model.format_observation_messages(message, outputs, self.get_template_vars())
         if self.preview and messages and isinstance(messages[-1]["content"], str):
             current = self.index if self.last_diff and self.last_diff == self.saved[self.index][0] else 0

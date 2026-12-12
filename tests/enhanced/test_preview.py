@@ -6,7 +6,8 @@ import pytest
 
 from experiments.patch_diagnosis.mini_c_only import configuration, session
 from minisweagent.enhanced.patch.mini_agent import FeedbackOptions
-from minisweagent.enhanced.patch.preview import NATIVE_COMMAND, PREVIEW_LIMIT, Preview, preview_template
+from minisweagent.enhanced.patch.preview import NATIVE_COMMAND, PREVIEW_LIMIT, Preview, preview_template, submit_number
+from minisweagent.enhanced.patch.validator import PatchError
 from minisweagent.exceptions import Submitted
 from minisweagent.models.test_models import DeterministicModel, DeterministicToolcallModel, make_output
 
@@ -35,6 +36,17 @@ def test_preview_is_exact_and_requires_a_later_turn_with_the_current_snapshot():
     assert not state.permits(0, 0, 5)
 
 
+def test_agent_directive_is_not_passed_to_the_shell_in_a_batch():
+    for command in ("C_SUBMIT 17", "cd /testbed && C_SUBMIT 17", "cd '/testbed'\nC_SUBMIT 17"):
+        assert submit_number([{"command": command}]) == 17
+    for command in ("cd /testbed && git diff -- x.py && C_SUBMIT 17", "C_SUBMIT 17; echo after",
+                    "git diff HEAD\nC_SUBMIT 17", "C_SUBMIT"):
+        with pytest.raises(PatchError, match="No commands ran"):
+            submit_number([{"command": command}])
+    assert submit_number([{"command": "echo 'C_SUBMIT 17'"}]) is None
+    assert submit_number([{"command": "grep C_SUBMIT x.py"}]) is None
+
+
 TASK = {"instance_id": "marshmallow-code__marshmallow-1359",
         "base_commit": "b40a0f4e33823e6d0f341f7e8684e359a99060d1"}
 EDIT = "echo 'FEATURE = 1' >> src/marshmallow/__init__.py"
@@ -43,7 +55,7 @@ EDIT = "echo 'FEATURE = 1' >> src/marshmallow/__init__.py"
 @pytest.mark.skipif(os.getenv("MSWEA_HYBRID_DOCKER_TESTS") != "1", reason="uses a cached development image")
 def test_preview_survives_a_check_but_does_not_submit_without_a_separate_action(tmp_path: Path):
     commands = [[EDIT, "C_SUBMIT 1"], [EDIT], ["C_SUBMIT 2"],
-                ["python -c 'import marshmallow as m; assert m.FEATURE == 1'"], ["C_SUBMIT 1"]]
+                ["python -c 'import marshmallow as m; assert m.FEATURE == 1'"], ["cd /testbed && C_SUBMIT 1"]]
     outputs = [make_output("", [{"command": c, "tool_call_id": f"call_{i}_{j}"} for j, c in enumerate(batch)],
                            cost=0.001) for i, batch in enumerate(commands)]
     model = DeterministicToolcallModel(outputs=outputs)

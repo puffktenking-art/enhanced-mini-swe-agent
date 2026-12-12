@@ -1,7 +1,11 @@
 """Let the model explicitly submit a tracked patch it has already seen."""
+import re
 from dataclasses import dataclass
 
 from minisweagent.config import builtin_config_dir, get_config_from_spec
+
+from .validator import PatchError
+from .visible_check import TESTBED
 
 SUBMISSION = """
 ## Submission
@@ -25,6 +29,19 @@ def preview_template(template: str) -> str:
     if template == stock and marker and NATIVE_COMMAND in after:
         return before + SUBMISSION
     return template
+
+
+def submit_number(actions: list[dict]) -> int | None:
+    """A standalone tool directive. Never run a batch containing it as a shell program."""
+    for action in actions:
+        command = TESTBED.sub("", action["command"].strip(), count=1)
+        if not re.search(r"(?:^|[;&|\n])\s*C_SUBMIT\b", command):
+            continue
+        if len(actions) == 1 and (match := re.fullmatch(r"C_SUBMIT[ \t]+([0-9]{1,4})", command)):
+            return int(match[1])
+        raise PatchError("No commands ran. C handles submission before bash starts. "
+                         "Use one bash tool call with only C_SUBMIT and the current preview number.")
+    return None
 
 
 @dataclass
