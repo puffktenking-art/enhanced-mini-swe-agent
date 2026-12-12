@@ -29,11 +29,11 @@ export LITELLM_LOCAL_MODEL_COST_MAP=True
 mkdir -p "$TMPDIR" "$TIKTOKEN_CACHE_DIR" "$MSWEA_GLOBAL_CONFIG_DIR"
 conda create -y -p "$B_HOME/envs/nlp" python=3.11 pip
 conda activate "$B_HOME/envs/nlp"
-python -m pip install -e . pytest pytest-asyncio tiktoken
+python -m pip install -e . pytest pytest-asyncio tiktoken pyarrow
 python -c 'import tiktoken; print(tiktoken.get_encoding("o200k_base").name)'
 ~~~
 
-首次安装依赖和获取分词表需要联网，不调用付费模型。如果服务器不能下载分词表，可以把本机 `D:\projects\nlp\reports\function-audit\tiktoken` 内的 `fb374d419588a4632f3f557e76b4b70aebbca790` 文件复制到 `$TIKTOKEN_CACHE_DIR`。以后重新登录时重新执行 export 和 conda activate 即可。
+首次安装依赖和获取分词表需要联网，不调用付费模型。如果服务器不能下载分词表，可以从已有的 o200k_base 缓存复制 `fb374d419588a4632f3f557e76b4b70aebbca790` 到 `$TIKTOKEN_CACHE_DIR`。以后重新登录时重新执行 export 和 conda activate 即可。
 
 ~~~bash
 python -m pytest -q tests/enhanced/test_b_modules.py tests/enhanced/test_retrieval_v3.py tests/enhanced/test_c_context.py tests/enhanced/test_v1_light_standalone.py
@@ -48,28 +48,40 @@ python -m pytest -q tests/enhanced/test_failure_routing.py tests/enhanced/test_v
 |V3 对照|`src/minisweagent/enhanced/repository/v3/`|
 |原完整上下文|`src/minisweagent/enhanced/repository/c_context.py`|
 |V1-Light|`src/minisweagent/enhanced/repository/v4/navigation.py`|
+|动态二次检索与置信度|`repository/v4/policy.py`、`signals.py`、`reretrieve.py`|
+|调用关系、继承和公开测试导航|`repository/v4/links.py`、`trace.py`、`state.py`|
+|检索交付与动态更新|`src/minisweagent/enhanced/guidance.py`|
 |4.6 独立模块|`src/minisweagent/enhanced/repair/`、`repair_agent.py`|
 |B 给 C 的接入点|`src/minisweagent/enhanced/mini_bc.py`|
+|联合实验和快照复核|`bench/scripts/b_trial.py`、`b_bc.py`、`b_paired.py`、`b_flow.py`|
 
-Light 保留原 V1 排序。置信度、新证据提取、动态二次检索和交付策略仍是计划，尚未单独实现。当前 Light 联调不启用 4.6。
+Light 仍保留 V1 排序。置信度、新证据过滤、二次检索、调用链和公开测试导航均有对应的独立实验组。原四题的 E0 至 E4 都关闭 4.6。B-Trace 使用短导航、复现与对照提示以及重复动作检查。BC-Paired 进一步复核当前补丁的公开检查，BC-Flow 还会识别停滞、拒绝确认有回归的补丁。
+
+下面是扩展的纯 B 测试。只有环境相关的测试依赖 WSL、容器或额外的本地数据。纯 B 分支不导入 C 专属的测试。
+
+~~~bash
+export PYTHONPATH="$PWD/src:$PWD/bench/scripts"
+python -m pytest -q -ra tests/enhanced --ignore=tests/enhanced/test_mini_bc.py \
+    --ignore=tests/enhanced/test_wsl_docker.py bench/scripts \
+    --ignore=bench/scripts/test_b_paired.py
+~~~
 
 ## 可选的 B+C 联调测试
 
-只有做联调时才需要取 C 的代码。下面在独立临时目录组合当前已提交的 B 和 GitHub 上 C 的固定版本 `15ce5f5`，不会覆盖开发分支。先完成上面的环境设置。
+先完成上面的环境设置。下面在一个新目录组合 B 当前提交和 C 的固定提交 `043f2e0`。脚本会在遇到有冲突的同名文件时停止，并将完整的提交号写入 `team.json`。本地未提交的工作不会被导出。
 
 ~~~bash
 git fetch origin feature/patch-diagnosis
-C_REV=15ce5f5d6b605fad5a48ebc52f7de2a3efe0cf81
-git cat-file -e "$C_REV^{commit}" &&
-BC_DIR="$(mktemp -d "$TMPDIR/bc.XXXXXX")" &&
-git archive HEAD | tar -x -C "$BC_DIR" &&
-git archive "$C_REV" src/minisweagent/enhanced | tar -x -C "$BC_DIR" &&
-(cd "$BC_DIR" && PYTHONPATH="$BC_DIR/src" python -m pytest -q tests/enhanced/test_mini_bc.py)
+BC_DIR="$(mktemp -d "$TMPDIR/bc.XXXXXX")/stage"
+python bench/scripts/stage_team.py "$BC_DIR" &&
+(cd "$BC_DIR" && PYTHONPATH="$BC_DIR/src:$BC_DIR/bench/scripts" \
+    python -m pytest -q tests/enhanced/test_mini_bc.py bench/scripts/test_b_bc.py \
+    tests/enhanced/test_paired_checks.py tests/enhanced/test_stall.py)
 ~~~
 
 仅在这个临时目录中导入 C 的依赖。不要把临时目录提交回 B 分支。直接在纯 B 分支运行 `test_mini_bc.py` 会缺少 C 的 contracts、patch 和 versioning 等模块。
 
-`light.cmd`、`light.ps1`、`run-bc.ps1` 和 `experiments/patch_diagnosis/` 下的 Windows 实验入口按原样保留。它们依赖本机 D 盘的任务清单、分词缓存、C 分支的 mini_c_only.py、WSL 和 Docker。`bench/scripts/` 是 B 的离线评测源码，不含本机数据及历史结果。服务器上的正式 SWE-bench 评测仍需要另外配置数据、镜像和 Linux 运行入口。
+`light.cmd`、`light.ps1` 和 `run-bc.ps1` 是早期 Windows 入口，仍依赖当时的本机目录。新的运行和评测入口在 `bench/scripts/`，环境、数据和镜像单独准备。设置 `B_PAIRED_DATA` 指向含有公开任务清单和归档的 Dev 目录后，可以在组合目录执行 `python -m pytest -q bench/scripts/test_b_paired.py`，需要已缓存的 pydicom 开发镜像。此组使用固定动作，不调用模型服务。
 
 ## 保存服务器上的修改
 
