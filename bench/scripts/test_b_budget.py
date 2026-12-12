@@ -1,0 +1,59 @@
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+from b_budget import DEFAULT_LIMIT, MAX_RUN, Ledger, LimitReached, body_for, price
+
+
+def test_charge_and_reservation_survive_restart(tmp_path):
+    ledger = Ledger(tmp_path)
+    first = ledger.reserve("mini", 1000000, "first", MAX_RUN)
+    ledger.reserve("enhanced", 2000000, "lost", MAX_RUN)
+    assert (
+        ledger.finish(
+            first, {"prompt_tokens": 100, "completion_tokens": 10, "prompt_tokens_details": {"cached_tokens": 70}}
+        )
+        == 72750
+    )
+    restarted = Ledger(tmp_path)
+    stats = restarted.summary()
+    assert stats["charged_usd"] == 0.00007275
+    assert stats["held_usd"] == 0.002 and stats["requests"] == {"charged": 1, "reserved": 1}
+    assert restarted.summary("mini")["held_usd"] == 0
+    with pytest.raises(ValueError, match="settled"):
+        restarted.finish(first, None)
+
+
+def test_concurrency_and_both_limits(tmp_path):
+    ledger = Ledger(tmp_path, limit=110)
+
+    def try_call(i):
+        try:
+            return ledger.reserve(str(i), 30, "request", 80)
+        except LimitReached:
+            return None
+
+    with ThreadPoolExecutor(6) as pool:
+        tickets = [t for t in pool.map(try_call, range(9)) if t]
+    assert len(tickets) == 3
+    assert ledger.summary()["held_usd"] == 0.00000009
+    ledger.finish(tickets[0], None)
+    ledger.reserve("own", 22, "first", 40)
+    with pytest.raises(LimitReached):
+        ledger.reserve("own", 19, "next", 40)
+    with pytest.raises(ValueError):
+        Ledger(tmp_path, limit=DEFAULT_LIMIT + 1)
+    with pytest.raises(ValueError):
+        Ledger(tmp_path, limit=120)
+
+
+def test_reject_non_text_inputs_and_unpriced_tools():
+    with pytest.raises(ValueError):
+        body_for([{"role": "user", "content": [{"type": "image"}]}], [])
+    with pytest.raises(ValueError):
+        body_for([], [{"type": "web_search"}])
+    payload = body_for([{"role": "user", "content": "public", "extra": {"hidden": "never send"}}], [])
+    assert payload["messages"] == [{"role": "user", "content": "public"}]
+    assert not payload["store"] and payload["n"] == 1
+    assert price(1_000_000, 0, 1_000_000) == 5_250_000_000
+    with pytest.raises(ValueError):
+        price(1, 2, 3)

@@ -1,0 +1,178 @@
+"""Generate a frozen patch from public inputs. Scoring belongs to a separate process."""
+
+import argparse
+import hashlib
+import logging
+import re
+import subprocess
+import tempfile
+import time
+from contextlib import ExitStack
+from pathlib import Path
+
+from b42_sources import extract, read, sha, write
+from b_budget import MODEL, USD, Ledger, PaidClient, ProviderError
+from b_mini import MeteredMini
+from b_runtime import image_for, public_task, workspace
+
+from minisweagent.agents.default import DefaultAgent
+from minisweagent.config import get_config_from_spec
+from minisweagent.enhanced.guidance import COMBINED, GuidedAgent, guidance
+from minisweagent.enhanced.repository.retrieval import RepositoryIndex
+from minisweagent.enhanced.repository.v4.navigation import LIGHT
+from minisweagent.enhanced.repository.v4.policy import ADAPTIVE, DYNAMIC
+from minisweagent.models.test_models import DeterministicModel, make_output
+from minisweagent.run.benchmarks.swebench import DEFAULT_CONFIG_FILE
+
+MODES = {"mini": None, "B-Light": LIGHT, "B-Confidence": ADAPTIVE, "B-Dynamic": DYNAMIC, "B-V4": COMBINED}
+STEP_LIMIT = 40
+TIME_LIMIT = 600
+ARM_LIMIT = 300_000_000
+
+
+def hints_for(data: Path, task: dict, variant: str, workspace_root: Path):
+    revision = task["base_commit"]
+    manifest = next(t for t in read(data / "tasks.json") if t["instance_id"] == task["instance_id"])
+    if any(manifest[k] != v for k, v in task.items()):
+        raise ValueError("Changed public input")
+    archive = data / "archives" / f"{revision}.tar.gz"
+    if sha(archive) != manifest["sha256"]:
+        raise ValueError("Source snapshot changed")
+    with tempfile.TemporaryDirectory(dir=workspace_root) as tmp:
+        root = Path(tmp)
+        extract(archive, revision, root)
+        return guidance(RepositoryIndex.create(root, revision), task["problem_statement"], variant)
+
+
+def smoke_model():
+    commands = [
+        "pwd; git rev-parse HEAD; git status --porcelain",
+        "printf '%s\\n' '# isolated smoke' > b_smoke.py; git add b_smoke.py; git diff --binary HEAD > patch.txt",
+        "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt",
+    ]
+    return DeterministicModel(outputs=[make_output("", [{"command": c}], 0) for c in commands])
+
+
+def agent_for(stack, env, model, task, config, data, dest, arm, pin):
+    options = config["agent"] | {
+        "step_limit": STEP_LIMIT,
+        "wall_time_limit_seconds": TIME_LIMIT,
+        "cost_limit": ARM_LIMIT / USD,
+        "output_path": dest / "trajectory.json",
+    }
+    variant = MODES[arm]
+    if variant is None:
+        return DefaultAgent(model, env, **options)
+    hints = hints_for(data, task, variant, dest)
+    (dest / "hints.txt").write_bytes(hints.text.encode())
+    return GuidedAgent(model, env, hints=hints, **options)
+
+
+def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, split: str = "dev"):
+    if not re.fullmatch("[A-Za-z0-9_-]+", group) or arm not in MODES:
+        raise ValueError("Bad group or arm")
+    data = home / "bench" / split
+    task = public_task(data, key)
+    if not re.fullmatch(r"[\w.-]+__[\w.-]+-\d+", key):
+        raise ValueError("Invalid instance id")
+    mode = "paid" if key_file else "smoke"
+    ident = f"{group}/{key}/{arm}"
+    dest = home / "runs" / mode / ident
+    if (dest / "result.json").exists():
+        result = read(dest / "result.json")
+        if (
+            sha(dest / "prediction.patch") != result["patch_sha256"]
+            or result["revision"] != task["base_commit"]
+            or result["issue_sha256"] != hashlib.sha256(task["problem_statement"].encode()).hexdigest()
+        ):
+            raise ValueError("Frozen result changed")
+        print(ident, "already complete", flush=True)
+        return result
+    dest.mkdir(exist_ok=False, parents=True)
+    pin = image_for(task, fixed=split == "dev")
+    if split != "dev":
+        original = next(t for t in read(data / "tasks.json") if t["instance_id"] == key)
+        if original.get("image_id") != pin["digest"]:
+            raise ValueError("Changed frozen image")
+    config = get_config_from_spec(DEFAULT_CONFIG_FILE)
+    version_file = Path(__file__).resolve().parents[2] / "team.json"
+    versions = (
+        read(version_file)
+        if version_file.exists()
+        else {
+            "b": subprocess.check_output(
+                ["git", "-C", str(Path(__file__).resolve().parents[2]), "rev-parse", "HEAD"], text=True
+            ).strip()
+        }
+    )
+    meta = {
+        "instance_id": key,
+        "arm": arm,
+        "group": group,
+        "split": split,
+        "pin": pin,
+        "revision": task["base_commit"],
+        "versions": versions,
+        "issue_sha256": hashlib.sha256(task["problem_statement"].encode()).hexdigest(),
+        "model": MODEL if key_file else "deterministic",
+        "step_limit": STEP_LIMIT,
+        "wall_seconds": TIME_LIMIT,
+        "arm_usd": ARM_LIMIT / USD,
+        "seed": 7,
+        "temperature": 0,
+        "driver_sha256": sha(Path(__file__)),
+    }
+    write(dest / "manifest.json", meta)
+    if key_file:
+        ledger = Ledger(home / "accounting")
+        client = PaidClient(ledger, key_file, ident, ARM_LIMIT)
+        model = MeteredMini(client, config["model"])
+    else:
+        ledger = None
+        model = smoke_model()
+    started = time.monotonic()
+    print("start", ident, mode, flush=True)
+    with ExitStack() as stack:
+        env = stack.enter_context(workspace(task, pin))
+        agent = agent_for(stack, env, model, task, config, data, dest, arm, pin)
+        try:
+            final = agent.run(task["problem_statement"])
+        except ProviderError as error:
+            write(dest / "error.json", {"reason": str(error), "usage": ledger.summary(ident)})
+            print("Provider error", error, ledger.summary(ident), flush=True)
+            raise
+        diff = final.get("submission", "") or ""
+        if not key_file and (not diff or "b_smoke.py" not in diff):
+            raise ValueError("Smoke did not submit")
+        (dest / "prediction.patch").write_bytes(diff.encode())
+        usage = ledger.summary(ident) if ledger else {}
+        report = meta | {
+            "exit": final.get("exit_status"),
+            "elapsed": round(time.monotonic() - started, 2),
+            "calls": agent.n_calls,
+            "usage": usage,
+            "patch_sha256": sha(dest / "prediction.patch"),
+            "patch_bytes": len(diff.encode()),
+            "b42": agent.serialize()["info"].get("b42_delivery", {}),
+        }
+        write(dest / "result.json", report)
+    print(ident, report["exit"], report["calls"], report["patch_bytes"], usage, flush=True)
+    if ledger:
+        print("Combined spend", ledger.summary(), flush=True)
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("home", type=Path)
+    parser.add_argument("key", help="Public SWE-bench instance id")
+    parser.add_argument("arm", choices=tuple(MODES))
+    parser.add_argument("group")
+    parser.add_argument("--split", choices=("dev", "holdout01"), default="dev")
+    parser.add_argument("--paid", action="store_true")
+    parser.add_argument("--key-file", type=Path)
+    args = parser.parse_args()
+    if args.paid != bool(args.key_file):
+        parser.error("Supply both --paid and --key-file for billable inference, neither for smoke")
+    logging.disable(logging.INFO)
+    run(args.home, args.key, args.arm, args.group, args.key_file, split=args.split)
