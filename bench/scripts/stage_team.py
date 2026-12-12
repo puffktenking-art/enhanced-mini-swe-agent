@@ -34,9 +34,13 @@ def git(*args: str) -> bytes:
     return subprocess.check_output(["git", "-C", str(ROOT), *args])
 
 
-def stage(dest: Path, *, b: str = "HEAD", c: str = C_REV, a: str | None = None) -> dict:
-    refs = {"b": b, "c": c}
+def stage(dest: Path, *, b: str = "HEAD", c: str | None = C_REV, a: str | None = None) -> dict:
+    refs = {"b": b}
+    if c:
+        refs["c"] = c
     if a:
+        if not c:
+            raise ValueError("The ABC comparison requires C")
         refs["a"] = a
     if any(ref != "HEAD" and not re.fullmatch("[a-f0-9]{40}", ref) for ref in refs.values()):
         raise ValueError("Expected a full commit hash or local HEAD")
@@ -74,6 +78,7 @@ if __name__ == "__main__":
     parser.add_argument("destination", type=Path)
     parser.add_argument("--b", default="HEAD")
     parser.add_argument("--c", default=C_REV)
+    parser.add_argument("--b-only", action="store_true", help="Freeze the B standalone and mini baseline")
     parser.add_argument("--a", nargs="?", const=A_REV, help="Include A, optionally specifying a newer commit")
     args = parser.parse_args()
-    print(stage(args.destination, b=args.b, c=args.c, a=args.a))
+    print(stage(args.destination, b=args.b, c=None if args.b_only else args.c, a=args.a))

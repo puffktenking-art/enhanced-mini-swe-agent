@@ -17,14 +17,22 @@ from b_runtime import image_for, public_task, workspace
 
 from minisweagent.agents.default import DefaultAgent
 from minisweagent.config import get_config_from_spec
-from minisweagent.enhanced.guidance import COMBINED, GuidedAgent, guidance
+from minisweagent.enhanced.guidance import COMBINED, GUARDED, GuidedAgent, guidance
 from minisweagent.enhanced.repository.retrieval import RepositoryIndex
 from minisweagent.enhanced.repository.v4.navigation import LIGHT
 from minisweagent.enhanced.repository.v4.policy import ADAPTIVE, DYNAMIC
 from minisweagent.models.test_models import DeterministicModel, make_output
 from minisweagent.run.benchmarks.swebench import DEFAULT_CONFIG_FILE
 
-MODES = {"mini": None, "B-Light": LIGHT, "B-Confidence": ADAPTIVE, "B-Dynamic": DYNAMIC, "B-V4": COMBINED}
+MODES = {
+    "mini": None,
+    "B-Full": "V1",
+    "B-Light": LIGHT,
+    "B-Confidence": ADAPTIVE,
+    "B-Dynamic": DYNAMIC,
+    "B-V4": COMBINED,
+    "B-Guarded": GUARDED,
+}
 STEP_LIMIT = 40
 TIME_LIMIT = 600
 ARM_LIMIT = 300_000_000

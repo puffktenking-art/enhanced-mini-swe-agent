@@ -13,9 +13,11 @@ from .repository.v4.focus import FOCUS, focus
 from .repository.v4.navigation import LIGHT, PREFIX, render_navigation
 from .repository.v4.policy import ADAPTIVE, DYNAMIC, deliver
 from .repository.v4.reretrieve import FollowUp
+from .repository.v4.signals import grounded_lines
 
 COMBINED = "V4"
-VARIANTS = ("V1", LIGHT, ADAPTIVE, DYNAMIC, FOCUS, COMBINED)
+GUARDED = "V4-Guarded"
+VARIANTS = ("V1", LIGHT, ADAPTIVE, DYNAMIC, FOCUS, COMBINED, GUARDED)
 
 
 @dataclass
@@ -37,7 +39,7 @@ def guidance(index: RepositoryIndex, issue: str, variant: str) -> Guidance:
     if enc is None:
         raise ValueError("Prepare the o200k_base cache")
     sources = SourceMap(index)
-    if variant in (FOCUS, COMBINED):
+    if variant in (FOCUS, COMBINED, GUARDED):
         ranked = focus(index, issue, ranked, sources)
     confidence = "disabled"
     shown = len(ranked.hits)
@@ -54,7 +56,7 @@ def guidance(index: RepositoryIndex, issue: str, variant: str) -> Guidance:
         presentation = deliver(issue, ranked, sources)
         text = PREFIX + presentation.text if presentation.text else ""
         shown, confidence = presentation.shown, presentation.confidence.level
-    follow = FollowUp(index, issue, ranked, shown) if variant in (DYNAMIC, COMBINED) else None
+    follow = FollowUp(index, issue, ranked, shown) if variant in (DYNAMIC, COMBINED, GUARDED) else None
     return Guidance(variant, ranked, text, shown, len(enc.encode_ordinary(text)), confidence, follow)
 
 
@@ -97,13 +99,24 @@ class HintMixin:
             actions = message.get("extra", {}).get("actions", [])
             commands = [a.get("command", "") for a in actions]
             read = tuple(location for command in commands for location in follow.read_locations(command))
-            visible = "\n".join(
-                m["content"]
+            observations = [
+                m
                 for m in self.messages[start:]
                 if m["role"] in {"tool", "user"}
                 and isinstance(m.get("content"), str)
                 and not m.get("extra", {}).get("source")
-            )
+            ]
+            if self.hints.variant == GUARDED:
+                visible = "\n".join(
+                    grounded_lines(
+                        command,
+                        msg.get("extra", {}).get("raw_output", msg["content"]),
+                        confidence=self.hints.confidence,
+                    )
+                    for command, msg in zip(commands, observations)
+                )
+            else:
+                visible = "\n".join(m["content"] for m in observations)
             update = follow.observe(visible, read=read)
             if update:
                 self._pending.append(update.text)
