@@ -140,3 +140,37 @@ def test_manual_resubmission_cannot_bypass_a_confirmed_regression(tmp_path):
         assert agent.retried and agent.retested == 4
         assert final["exit_status"] == "ConfirmedRegression"
         assert final["submission"] == "" and agent.paired_summary("")["verification_status"] == "unknown"
+
+
+def test_masked_assertion_replayed_on_exact_patch_and_repaired_only_once(tmp_path):
+    partial = f"echo '_repair_demo = 12' >> {BASE}"
+    prepare = "git diff HEAD > patch.txt"
+    commands = [
+        CONTROL,
+        partial,
+        INTENT + "\ngit diff HEAD",
+        prepare,
+        SUBMIT,
+        f"sed -i 's/_repair_demo = 12/_repair_demo = 17/' {BASE}",
+        prepare,
+        SUBMIT,
+    ]
+    with ExitStack() as stack:
+        agent = make_agent(stack, tmp_path, commands, "BC-Recheck")
+        final = agent.run("Set the example attribute to 17 and keep the control.")
+        assert agent.retry_issue and agent.replayed == [agent.retry_issue]
+        assert agent.retested == 4 and len(agent.reviews) == 2
+        assert agent.paired_summary(final["submission"])["verification_status"] == "pass"
+        assert "_repair_demo = 17" in final["submission"]
+
+
+def test_bundled_editor_is_never_replayed_as_a_test(tmp_path):
+    editor = "python - <<'PY'\nfrom pathlib import Path\np=Path('pydicom/__init__.py')\nassert p.is_file()\np.write_text(p.read_text()+'\\n_repair_demo = 17\\n')\nPY"
+    commands = [editor + "\n" + INTENT + "\ngit diff HEAD", "git diff HEAD > patch.txt", SUBMIT]
+    with ExitStack() as stack:
+        agent = make_agent(stack, tmp_path, commands, "BC-Recheck")
+        final = agent.run("Set the example attribute to 17.")
+        assert not agent.retried and agent.retested == 2
+        assert agent.checks == {"reproduction": (INTENT, "native")}
+        assert agent.paired_summary(final["submission"])["verification_status"] == "unknown"
+        assert final["submission"].count("_repair_demo = 17") == 1

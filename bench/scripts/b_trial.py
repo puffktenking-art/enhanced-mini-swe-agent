@@ -36,6 +36,7 @@ TEAM = {
     "BC-Trace": TRACE,
     "BC-Paired": TRACE,
     "BC-Flow": TRACE,
+    "BC-Recheck": TRACE,
 }
 MODES = {
     **TEAM,
@@ -115,7 +116,7 @@ def agent_for(stack, env, model, task, config, data, dest, arm, pin):
     hints = hints_for(data, task, variant, dest) if variant else None
     if hints:
         (dest / "hints.txt").write_bytes(hints.text.encode())
-    if arm in {"B-Trace", "BC-Trace", "BC-Paired", "BC-Flow"}:
+    if arm in {"B-Trace", "BC-Trace", "BC-Paired", "BC-Flow", "BC-Recheck"}:
         options["system_template"] += "\n" + CHECK_GUIDE
     if arm in TEAM:
         from b_bc import build_c
