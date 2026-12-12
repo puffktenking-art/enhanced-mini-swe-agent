@@ -11,7 +11,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def make_agent(stack: ExitStack, tmp_path: Path, commands: list[str]):
+def make_agent(stack: ExitStack, tmp_path: Path, commands: list[str], arm: str = "BC-Paired"):
     from b_runtime import image_for, public_task, workspace
     from b_trial import agent_for
 
@@ -24,9 +24,7 @@ def make_agent(stack: ExitStack, tmp_path: Path, commands: list[str]):
     pin = image_for(task)
     env = stack.enter_context(workspace(task, pin))
     model = DeterministicModel(outputs=[make_output("", [{"command": c}], 0) for c in commands])
-    return agent_for(
-        stack, env, model, task, get_config_from_spec(DEFAULT_CONFIG_FILE), data, tmp_path, "BC-Paired", pin
-    )
+    return agent_for(stack, env, model, task, get_config_from_spec(DEFAULT_CONFIG_FILE), data, tmp_path, arm, pin)
 
 
 BASE = "pydicom/__init__.py"
@@ -96,3 +94,49 @@ def test_export_of_only_some_changed_files_gets_its_own_evidence(tmp_path):
         assert "b_extra.py" not in final["submission"]
         assert agent.index == 2 and agent.retested == 2
         assert agent.paired_summary(final["submission"])["verification_status"] == "pass"
+
+
+def test_stalled_patch_is_saved_without_claiming_it_passes(tmp_path):
+    from b_bc import summary
+
+    with ExitStack() as stack:
+        agent = make_agent(stack, tmp_path, [FIRST] + ["git diff HEAD"] * 15, "BC-Flow")
+        final = agent.run("Make the example attribute 17.")
+        assert final["exit_status"] == "SubmittedUnverified"
+        assert agent.n_calls == 11 and agent.stall.warned and agent.recovered == "stalled"
+        assert agent.paired_summary(final["submission"])["verification_status"] == "unknown"
+        assert summary(agent, final["submission"])["aligned"]
+
+
+def test_verified_snapshot_recovered_at_step_limit_with_a_combined_check(tmp_path):
+    preview = "git diff HEAD > patch.txt && cat patch.txt && printf '\\n---\\n' && "
+    commands = [CONTROL, FIRST, preview + INTENT]
+    with ExitStack() as stack:
+        agent = make_agent(stack, tmp_path, commands, "BC-Flow")
+        agent.config.step_limit = len(commands)
+        final = agent.run("Make the example attribute 17 without changing the control.")
+        assert agent.split_count == 1 and agent.recovered == "LimitsExceeded"
+        assert final["exit_status"] == "SubmittedVerified"
+        assert agent.paired_summary(final["submission"])["verification_status"] == "pass"
+
+
+@pytest.mark.parametrize(
+    ("commands", "index"), [([CONTROL, SECOND], 1), ([INTENT, SECOND], 1), ([FIRST, "C_RESTORE 0"], 0)]
+)
+def test_failed_or_restored_edits_not_recovered_at_limit(tmp_path, commands, index):
+    with ExitStack() as stack:
+        agent = make_agent(stack, tmp_path, commands, "BC-Flow")
+        agent.config.step_limit = len(commands)
+        final = agent.run("Avoid submitting a failed or stale change.")
+        assert final["submission"] == "" and final["exit_status"] == "LimitsExceeded"
+        assert not agent.recovered and agent.index == index
+
+
+def test_manual_resubmission_cannot_bypass_a_confirmed_regression(tmp_path):
+    commands = [CONTROL, SECOND, "git diff HEAD > patch.txt", SUBMIT, SUBMIT]
+    with ExitStack() as stack:
+        agent = make_agent(stack, tmp_path, commands, "BC-Flow")
+        final = agent.run("Keep the public behavior unchanged.")
+        assert agent.retried and agent.retested == 4
+        assert final["exit_status"] == "ConfirmedRegression"
+        assert final["submission"] == "" and agent.paired_summary("")["verification_status"] == "unknown"

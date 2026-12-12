@@ -28,7 +28,15 @@ from minisweagent.models.test_models import DeterministicModel, make_output
 from minisweagent.run.benchmarks.swebench import DEFAULT_CONFIG_FILE
 
 ABLATIONS = {"E0": None, "E1": "V1", "E2": LIGHT, "E3": ADAPTIVE, "E4": DYNAMIC}
-TEAM = {**ABLATIONS, "C": None, "BC-Light": LIGHT, "BC-Loop": LINKED, "BC-Trace": TRACE, "BC-Paired": TRACE}
+TEAM = {
+    **ABLATIONS,
+    "C": None,
+    "BC-Light": LIGHT,
+    "BC-Loop": LINKED,
+    "BC-Trace": TRACE,
+    "BC-Paired": TRACE,
+    "BC-Flow": TRACE,
+}
 MODES = {
     **TEAM,
     "mini": None,
@@ -107,7 +115,7 @@ def agent_for(stack, env, model, task, config, data, dest, arm, pin):
     hints = hints_for(data, task, variant, dest) if variant else None
     if hints:
         (dest / "hints.txt").write_bytes(hints.text.encode())
-    if arm in {"B-Trace", "BC-Trace", "BC-Paired"}:
+    if arm in {"B-Trace", "BC-Trace", "BC-Paired", "BC-Flow"}:
         options["system_template"] += "\n" + CHECK_GUIDE
     if arm in TEAM:
         from b_bc import build_c
