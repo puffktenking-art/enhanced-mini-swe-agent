@@ -19,6 +19,7 @@ from ..versioning.manager import VersionManager
 from .adaptive import TEST_NAMES, related_tests, stalled_after_rollback
 from .generator import PatchService, parse_plan
 from .planner import clipped
+from .review import change_review
 from .validator import PatchError, PatchPolicy
 from .visible_check import CHECK, PYTHON_RUN, TESTBED, check_id, probe_kind, probe_line, replayable_check
 
@@ -48,6 +49,7 @@ class FeedbackOptions:
     automatic_checks: bool = True
     diagnostics: bool = True
     filter_probes: bool = True
+    review: bool = False
 
 
 def check_status(command: str, code: int | None, diagnosis: Diagnosis, baseline: str | None, output: str = "") -> str:
@@ -96,6 +98,7 @@ class MemberCAgent(DefaultAgent):
         self.outcomes: dict[tuple[int, str], str] = {}
         self.failures: dict[tuple[int, str], str] = {}
         self.requested_counterexample = False
+        self.reviewed = False
         self.unchanged_actions: set[tuple[int, str, str]] = set()
         self.suggested_tests = False
         self.progress_call = 0
@@ -449,6 +452,12 @@ class MemberCAgent(DefaultAgent):
                         note += "\n" + self._run_check(diff, "after_edit", literal, origin)["output"]
                 if diff:
                     note += self._edit_feedback()
+                    if self.feedback.review and self.feedback.diagnostics and not self.reviewed and not restore:
+                        self.reviewed = True
+                        revision = self.saved[self.index][1].revision
+                        kind, review = change_review(diff, lambda path: self.versions.read(revision, path))
+                        self.events.record("change_review", call=self.n_calls, snapshot=self.index, kind=kind)
+                        note += "\nC review (verify against the public contract): " + review
             elif not diff and len(self.saved) > 1 and not restore:
                 signature = (out["returncode"], check_id(command), check_id(out["output"]))
                 if signature in self.unchanged_actions:
