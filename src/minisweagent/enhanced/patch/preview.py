@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from minisweagent.config import builtin_config_dir, get_config_from_spec
 
 from .validator import PatchError
-from .visible_check import HEREDOC, TESTBED, replayable_check
+from .visible_check import GIT_DIFF, HEREDOC, TESTBED, replayable_check
 
 SUBMISSION = """
 ## Submission
@@ -32,7 +32,6 @@ def preview_template(template: str) -> str:
 
 
 REQUEST = re.compile(r"C_SUBMIT[ \t]+([0-9]{1,4})")
-INSPECT = re.compile(r"git diff(?: HEAD)?(?: --(?: [\w./-]+)+)?")
 
 
 def submit_request(actions: list[dict]) -> tuple[int, str] | None:
@@ -46,7 +45,7 @@ def submit_request(actions: list[dict]) -> tuple[int, str] | None:
                 return int(match[1]), ""
             prefix, _, directive = command.rpartition("&&")
             prefix = prefix.rstrip(" \t")
-            if INSPECT.fullmatch(prefix) and (match := REQUEST.fullmatch(directive.lstrip(" \t"))):
+            if GIT_DIFF.fullmatch(prefix) and (match := REQUEST.fullmatch(directive.lstrip(" \t"))):
                 return int(match[1]), prefix
             prefix, _, directive = command.rpartition("\n")
             if (HEREDOC.fullmatch(prefix) and (match := REQUEST.fullmatch(directive.strip()))

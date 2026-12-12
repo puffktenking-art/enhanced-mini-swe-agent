@@ -28,7 +28,7 @@ def test_b4_config_preserves_feedback_and_limits_when_frozen():
     agent = config["agent"]
     assert agent["feedback"] == {
         "test_hints": False, "automatic_checks": True, "diagnostics": True, "filter_probes": True,
-        "review": False, "preview": False,
+        "review": False, "preview": False, "separate_checks": False,
     }
     assert agent["step_limit"] == 250 and agent["cost_limit"] == 0.25
     assert not any(token in GUIDE for token in ("C_CHECK", "C_RESTORE", "C replays"))

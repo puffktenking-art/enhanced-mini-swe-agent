@@ -23,7 +23,7 @@ from .preview import NATIVE_COMMAND as SUBMIT_COMMAND
 from .preview import Preview, preview_template, submit_request
 from .review import change_review
 from .validator import PatchError, PatchPolicy
-from .visible_check import CHECK, PYTHON_RUN, TESTBED, check_id, probe_kind, probe_line, replayable_check
+from .visible_check import CHECK, PYTHON_RUN, TESTBED, check_id, probe_kind, probe_line, replayable_check, separate_checks
 
 GUIDE = """
 Before editing, infer the full behavior from the issue, callers and nearby tests. Identify
@@ -44,7 +44,7 @@ FAILURE = re.compile(r"Traceback \(most recent call last\)|^E\s+\w+Error|^FAILED
 
 @dataclass(frozen=True)
 class FeedbackOptions:
-    """B4 defaults. All experimental arms use the same instructions."""
+    """B4 defaults. The optional preview changes the stock submission instructions."""
 
     test_hints: bool = False
     automatic_checks: bool = True
@@ -52,6 +52,7 @@ class FeedbackOptions:
     filter_probes: bool = True
     review: bool = False
     preview: bool = False
+    separate_checks: bool = False
 
 
 def check_status(command: str, code: int | None, diagnosis: Diagnosis, baseline: str | None, output: str = "") -> str:
@@ -398,6 +399,20 @@ class MemberCAgent(DefaultAgent):
 
     def _action(self, action: dict) -> dict:
         self.tools += 1
+        if not self.feedback.separate_checks or not (parts := separate_checks(action["command"])):
+            return self._execute_one(action)
+        first = self._execute_one(action | {"command": parts[0]})
+        if first.get("exception_info") or first["returncode"] is None:
+            return first
+        second = self._execute_one(action | {"command": parts[1]})
+        a, b = first["returncode"], second["returncode"]
+        self.events.record("separate_checks", call=self.n_calls, first=a, second=b)
+        return second | {"returncode": a or b, "output": (
+            f"C inline check exited {a}. Follow-up exited {b}.\n{first['output']}\n"
+            f"Follow-up output:\n{second['output']}"
+        )}
+
+    def _execute_one(self, action: dict) -> dict:
         command = action["command"]
         literal, marked = replayable_check(command)
         first, _, source = TESTBED.sub("", command.strip(), count=1).partition("\n")
