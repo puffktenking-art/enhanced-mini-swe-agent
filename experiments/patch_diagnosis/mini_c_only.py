@@ -10,13 +10,14 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
+from dataclasses import asdict
 from pathlib import Path
 
 import typer
 
 from minisweagent.config import get_config_from_spec
 from minisweagent.enhanced.events import EventLog
-from minisweagent.enhanced.patch.mini_agent import MemberCAgent
+from minisweagent.enhanced.patch.mini_agent import FeedbackOptions, MemberCAgent
 from minisweagent.enhanced.versioning.manager import VersionManager
 from minisweagent.environments.docker import DockerEnvironment
 from minisweagent.models import get_model
@@ -44,17 +45,18 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def configuration() -> dict:
+def configuration(*, seed: int = 7, feedback: FeedbackOptions = FeedbackOptions()) -> dict:
+    """Build a serializable B4 configuration, with optional feedback overrides."""
     checkout = (SOURCE / "enhanced/testing/public_checkout.sh").read_text(encoding="utf-8")
     return recursive_merge(get_config_from_spec(BASE_CONFIG), {
-        "agent": {"cost_limit": 0.25},
+        "agent": {"cost_limit": 0.25, "feedback": asdict(feedback)},
         "environment": {"timeout": 120, "run_args": [
             "--rm", "--pull=never", "--platform=linux/amd64", "--network=none", "--cap-drop=ALL",
             "--security-opt=no-new-privileges", "--memory=3g", "--cpus=2", "--pids-limit=256",
         ]},
         "run": {"env_startup_command": "base={{ base_commit }}\n" + checkout},
         "model": {"model_name": MODEL, "cost_tracking": "default", "model_kwargs": {
-            "api_base": "https://api.openai.com/v1", "temperature": 0, "seed": 7, "reasoning_effort": "none",
+            "api_base": "https://api.openai.com/v1", "temperature": 0, "seed": seed, "reasoning_effort": "none",
             "max_completion_tokens": 1536, "timeout": 120, "num_retries": 0, "store": False,
         }},
     })
@@ -97,7 +99,7 @@ def freeze(workspace: Path, inventory: Path, output: Path, config: dict) -> dict
         "max_model_calls": config["agent"]["step_limit"], "cost_limit_usd": config["agent"]["cost_limit"],
         "max_output_tokens": config["model"]["model_kwargs"]["max_completion_tokens"],
         "agent": "DefaultAgent + MemberCAgent", "member_a": False, "member_b": False,
-        "testing": "Only native model-selected commands. Official grading after predictions are frozen.",
+        "testing": "Model-selected checks with optional replay by C. Grade after freezing predictions.",
         "generation": "Native bash edits and submission, C plans, validation, snapshots, rollback and diagnosis.",
         "images": {k: {"name": images[k]["name"], "digest": images[k]["digest"]} for k in ids},
         "revisions": {k: tasks[k]["base_commit"] for k in ids},
@@ -192,15 +194,15 @@ def trial(task: dict, output: Path, config: dict, *, model=None) -> dict:
         return row
 
 
-def main(workspace: Path, inventory: Path, output: Path, workers: int = 5, prepare_only: bool = False):
+def main(workspace: Path, inventory: Path, output: Path, workers: int = 5, prepare_only: bool = False, seed: int = 7):
     logging.getLogger("minisweagent.environment").setLevel(logging.WARNING)
     verify_isolation()
-    config = configuration()
+    config = configuration(seed=seed)
     tasks = freeze(workspace, inventory, output, config)
     print(f"Frozen {len(tasks)} public tasks and images. A and B disabled.", flush=True)
     if prepare_only:
         return
-    key = (workspace / "key.txt").read_text(encoding="utf-8-sig").strip()
+    key = os.environ.get("OPENAI_API_KEY") or (workspace / "key.txt").read_text(encoding="utf-8-sig").strip()
     if not key or len(key.split()) != 1:
         raise ValueError("Expected the existing OpenAI credential")
     os.environ["OPENAI_API_KEY"] = key

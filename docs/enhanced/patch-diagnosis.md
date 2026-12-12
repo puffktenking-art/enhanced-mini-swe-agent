@@ -2,6 +2,44 @@
 
 分工 C 接收 A 的 Issue 和可见测试结果、B 在当前版本检索出的代码，返回候选补丁、可恢复的版本和带证据的诊断。B 决定下一步，并指定要恢复或导出的版本。A 在相应版本上执行测试。本地开发分支为 `feature/patch-diagnosis`，起点为 mini-SWE-agent 2.4.6 的 `04d809ceab9df28f9adaed044884180159172930`。
 
+## 在原版 mini 中单独运行 C
+
+`MemberCAgent` 保留 mini 的行动循环，由模型决定如何读代码、修改和提交。C 校验补丁、保存快照，并在修改后重跑已登记的检查。默认配置 B4 开启自动复测、结构化诊断和异常复现脚本过滤，关闭测试推荐。这里的 B4 是实验组名称，运行时不加载分工 A 或 B。
+
+一段脚本可能专门确认旧错误能够触发。修复后它失败，未必说明代码出现了回归。C 会结合脚本结构和原始版本上的运行结果判断。可疑脚本在原始版本上通过时，C 保留输出供模型查看，避免把它当作必须保持的行为。在原始版本上失败的混合断言仍可用作复现证据。自动复测只能提供修复线索，最终成绩需另行评分。
+
+### 开发题调用
+
+在已安装项目及基准依赖的环境中，从仓库根目录运行。准备本机 Docker 开发镜像和只含公开字段的开发题，设置 `OPENAI_API_KEY`。下面的示例会调用付费模型，读取 `dev.jsonl` 的第一条记录和本地镜像清单 `images.json`。清单按题号索引，每项含镜像名 `name`、镜像 ID `digest` 与经校验的版本 `verified_commit`。
+
+```python
+import json
+import subprocess
+from pathlib import Path
+
+from experiments.patch_diagnosis.mini_c_only import configuration, trial
+
+row = json.loads(Path("dev.jsonl").read_text(encoding="utf-8-sig").splitlines()[0])
+task = {k: row[k] for k in ("instance_id", "repo", "base_commit", "problem_statement")}
+pin = json.loads(Path("images.json").read_text(encoding="utf-8-sig"))[task["instance_id"]]
+digest = subprocess.check_output(
+    ["docker", "image", "inspect", "--format", "{{.Id}}", pin["name"]], text=True
+).strip()
+if digest != pin["digest"] or task["base_commit"] != pin["verified_commit"]:
+    raise ValueError("Development image or revision mismatch")
+task["image_name"] = pin["name"]
+result = trial(task, Path("runs/b4-seed7"), configuration(seed=7))
+print(result["exit_status"], result["calls"])
+```
+
+两轮开发实验分别使用种子 7 和 17，模型为 `openai/gpt-5.4-mini-2026-03-17`，温度为 0，推理强度为 `none`。每题最多调用 250 次，累计估算费用达到 0.25 美元后停止发起新请求，每次最多输出 1536 个 token。请为不同配置和种子使用独立输出目录，`trial` 会复用目录内已完成的同题结果。开发实验使用经过校准的本地镜像。模型采样及环境差异可能影响结果。
+
+`mini_c_only.py` 的批量命令行入口沿用已有的 100 题测试集清单，支持 `--seed` 和只校验输入的 `--prepare-only`。上面的 `trial` 接口可独立运行开发题。若要比较旧版 B4，在 `configuration` 中传入 `feedback=FeedbackOptions(filter_probes=False)`。`FeedbackOptions` 定义在 `minisweagent.enhanced.patch.mini_agent` 中。
+
+### 本地验证
+
+运行 `python -m pytest -q tests/enhanced`。若本机已有对应的 Marshmallow 开发镜像，可先设置环境变量 `MSWEA_HYBRID_DOCKER_TESTS=1`，同时运行容器集成测试。测试使用固定的模型回复。
+
 ## 复现一次回滚
 
 在安装了本项目依赖的 Python 环境中，从仓库根目录执行以下命令。演示目录应使用新名称。
