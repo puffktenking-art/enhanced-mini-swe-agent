@@ -191,6 +191,9 @@ class BudgetModel(LiteLLMModel):
         if self.stats.api_calls >= self.config.per_instance_call_limit or time.monotonic() >= self.until:
             raise InstanceCostLimitExceededError("Shared call or time limit reached")
         if not self.client:
+            from b_budget import body_for
+
+            body_for(self._history_to_messages(history), self.tools.tools)
             scripted = [
                 ("bash", {"command": "printf '%s\\n' '# isolated smoke' > b_smoke.py"}),
                 ("str_replace_editor", {"command": "view", "path": "/testbed/b_smoke.py"}),
@@ -263,6 +266,8 @@ class Upstream:
         if self.agent.model.failure:
             raise self.agent.model.failure
         self.n_calls = self.agent.model.stats.api_calls
+        if not self.n_calls or answer.info.get("exit_status") == "exit_error":
+            raise RuntimeError("The upstream adapter failed before a valid trial could be recorded")
         filemap = (
             self.env.communicate("python -c 'import tree_sitter_languages;print(1)' 2>/dev/null || true").strip() == "1"
         )

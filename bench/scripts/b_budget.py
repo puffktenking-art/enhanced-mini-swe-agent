@@ -125,6 +125,19 @@ def body_for(messages: list[dict], tools: list[dict], *, seed: int = 7) -> dict:
             for k, v in raw.items()
             if k in {"role", "content", "tool_calls", "tool_call_id", "name"} and v is not None
         }
+        parts = msg.get("content")
+        if (
+            isinstance(parts, list)
+            and parts
+            and all(
+                isinstance(p, dict)
+                and set(p) <= {"type", "text", "cache_control"}
+                and p.get("type") == "text"
+                and isinstance(p.get("text"), str)
+                for p in parts
+            )
+        ):
+            msg["content"] = "".join(p["text"] for p in parts)
         if not isinstance(msg.get("content", ""), str):
             raise ValueError("Only text inputs are budgeted")
         if msg.get("tool_calls"):

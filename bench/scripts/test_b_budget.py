@@ -60,3 +60,13 @@ def test_reject_non_text_inputs_and_unpriced_tools():
     assert price(1_000_000, 0, 1_000_000) == 5_250_000_000
     with pytest.raises(ValueError):
         price(1, 2, 3)
+
+
+def test_swe_cache_content_blocks_are_text_only():
+    block = {"type": "text", "text": "issue", "cache_control": {"type": "ephemeral"}}
+    messages = [{"role": "user", "content": [block, {"type": "text", "text": " detail"}]}]
+    assert body_for(messages, [])["messages"] == [{"role": "user", "content": "issue detail"}]
+    assert messages[0]["content"][0] == block
+    for other in ({"type": "image"}, block | {"url": "extra"}, block | {"text": 3}):
+        with pytest.raises(ValueError, match="Only text"):
+            body_for([{"role": "user", "content": [block, other]}], [])
