@@ -19,6 +19,7 @@ from b_runtime import image_for, public_task, workspace
 from minisweagent.agents.default import DefaultAgent
 from minisweagent.config import get_config_from_spec
 from minisweagent.enhanced.guidance import COMBINED, GUARDED, LINKED, GuidedAgent, guidance
+from minisweagent.enhanced.repair.progress import ProgressMixin
 from minisweagent.enhanced.repository.retrieval import RepositoryIndex
 from minisweagent.enhanced.repository.v4.navigation import LIGHT
 from minisweagent.enhanced.repository.v4.policy import ADAPTIVE, DYNAMIC
@@ -37,12 +38,22 @@ MODES = {
     "B-Guarded": GUARDED,
     "B-Links": LINKED,
     "B-V8": LINKED,
+    "B-Loop": LINKED,
+    "B-V8R": LINKED,
     "B-V7": GUARDED,
     "B-Fixed": GUARDED,
 }
 STEP_LIMIT = 40
 TIME_LIMIT = 600
 ARM_LIMIT = 300_000_000
+
+
+class ProgressAgent(ProgressMixin, GuidedAgent):
+    """Detect stalls without introducing a separate reviewer call."""
+
+
+class ProgressReview(ProgressMixin, ReviewedAgent):
+    """Source-aware review and a bounded stall guard."""
 
 
 def hints_for(data: Path, task: dict, variant: str, workspace_root: Path):
@@ -86,18 +97,21 @@ def agent_for(stack, env, model, task, config, data, dest, arm, pin):
         return DefaultAgent(model, env, **options)
     hints = hints_for(data, task, variant, dest)
     (dest / "hints.txt").write_bytes(hints.text.encode())
-    if arm in {"B-V7", "B-Fixed", "B-V8"}:
-        if arm == "B-V8":
+    if arm == "B-Loop":
+        return ProgressAgent(model, env, hints=hints, **options)
+    if arm in {"B-V7", "B-Fixed", "B-V8", "B-V8R"}:
+        if arm in {"B-V8", "B-V8R"}:
             from b_challenge import CandidateVerifier
 
             verifier = CandidateVerifier(task, pin, hints, model.client if isinstance(model, MeteredMini) else None)
         else:
             verifier = FrozenVerifier(data, task, pin, {hit.path for hit in hints.ranked.hits[: hints.shown]})
-        if isinstance(model, MeteredMini) and arm != "B-V8":
+        if isinstance(model, MeteredMini) and arm not in {"B-V8", "B-V8R"}:
             usage = verifier.plan["usage"]
             model.client.run_limit -= round((usage["charged_usd"] + usage["held_usd"]) * USD)
             model.client.call_limit -= usage["requests"].get("charged", 0)
-        return ReviewedAgent(
+        agent_class = ProgressReview if arm == "B-V8R" else ReviewedAgent
+        return agent_class(
             model,
             env,
             hints=hints,
@@ -194,6 +208,7 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
             "elapsed": round(time.monotonic() - started, 2),
             "calls": usage["requests"].get("charged", 0) if ledger else agent.n_calls,
             "steps": agent.n_calls,
+            "progress": agent.serialize()["info"].get("b46_progress", []),
             "usage": usage,
             "patch_sha256": sha(dest / "prediction.patch"),
             "patch_bytes": len(diff.encode()),
