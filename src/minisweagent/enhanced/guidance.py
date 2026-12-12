@@ -8,8 +8,9 @@ from .repository.c_context import build_c_context, render_c_context
 from .repository.retrieval import RepoContext, RepositoryIndex
 from .repository.shared_context import local_encoding
 from .repository.v3 import retrieve_v3
-from .repository.v4.evidence import SourceMap
+from .repository.v4.evidence import Anchor, SourceMap
 from .repository.v4.focus import FOCUS, focus
+from .repository.v4.links import LINKED, linked_delivery
 from .repository.v4.navigation import LIGHT, PREFIX, render_navigation
 from .repository.v4.policy import ADAPTIVE, DYNAMIC, deliver
 from .repository.v4.reretrieve import FollowUp
@@ -17,7 +18,7 @@ from .repository.v4.signals import grounded_lines
 
 COMBINED = "V4"
 GUARDED = "V4-Guarded"
-VARIANTS = ("V1", LIGHT, ADAPTIVE, DYNAMIC, FOCUS, COMBINED, GUARDED)
+VARIANTS = ("V1", LIGHT, ADAPTIVE, DYNAMIC, FOCUS, COMBINED, GUARDED, LINKED)
 
 
 @dataclass
@@ -29,6 +30,7 @@ class Guidance:
     tokens: int
     confidence: str
     follow: FollowUp | None
+    links: tuple[Anchor, ...] = ()
 
 
 def guidance(index: RepositoryIndex, issue: str, variant: str) -> Guidance:
@@ -39,9 +41,10 @@ def guidance(index: RepositoryIndex, issue: str, variant: str) -> Guidance:
     if enc is None:
         raise ValueError("Prepare the o200k_base cache")
     sources = SourceMap(index)
-    if variant in (FOCUS, COMBINED, GUARDED):
+    if variant in (FOCUS, COMBINED, GUARDED, LINKED):
         ranked = focus(index, issue, ranked, sources)
     confidence = "disabled"
+    links = ()
     shown = len(ranked.hits)
     if variant == "V1":
         payload = build_c_context(ranked, index.root)
@@ -53,11 +56,16 @@ def guidance(index: RepositoryIndex, issue: str, variant: str) -> Guidance:
     elif variant in (LIGHT, FOCUS):
         text = PREFIX + render_navigation(ranked)
     else:
-        presentation = deliver(issue, ranked, sources)
+        if variant == LINKED:
+            presentation, links = linked_delivery(index, issue, ranked, sources)
+        else:
+            presentation = deliver(issue, ranked, sources)
         text = PREFIX + presentation.text if presentation.text else ""
         shown, confidence = presentation.shown, presentation.confidence.level
-    follow = FollowUp(index, issue, ranked, shown) if variant in (DYNAMIC, COMBINED, GUARDED) else None
-    return Guidance(variant, ranked, text, shown, len(enc.encode_ordinary(text)), confidence, follow)
+    follow = FollowUp(index, issue, ranked, shown) if variant in (DYNAMIC, COMBINED, GUARDED, LINKED) else None
+    if follow:
+        follow.seen.update(links)
+    return Guidance(variant, ranked, text, shown, len(enc.encode_ordinary(text)), confidence, follow, links)
 
 
 class HintMixin:
@@ -106,7 +114,7 @@ class HintMixin:
                 and isinstance(m.get("content"), str)
                 and not m.get("extra", {}).get("source")
             ]
-            if self.hints.variant == GUARDED:
+            if self.hints.variant in (GUARDED, LINKED):
                 visible = "\n".join(
                     grounded_lines(
                         command,
@@ -130,6 +138,7 @@ class HintMixin:
             "confidence": self.hints.confidence,
             "shown": self.hints.shown,
             "initial_tokens": self.hints.tokens,
+            "links": [asdict(link) for link in self.hints.links],
             "updates": updates,
         }
         return super().serialize({"info": {"b42_delivery": report}}, *extra_dicts)

@@ -18,7 +18,7 @@ from b_runtime import image_for, public_task, workspace
 
 from minisweagent.agents.default import DefaultAgent
 from minisweagent.config import get_config_from_spec
-from minisweagent.enhanced.guidance import COMBINED, GUARDED, GuidedAgent, guidance
+from minisweagent.enhanced.guidance import COMBINED, GUARDED, LINKED, GuidedAgent, guidance
 from minisweagent.enhanced.repository.retrieval import RepositoryIndex
 from minisweagent.enhanced.repository.v4.navigation import LIGHT
 from minisweagent.enhanced.repository.v4.policy import ADAPTIVE, DYNAMIC
@@ -34,6 +34,7 @@ MODES = {
     "B-Dynamic": DYNAMIC,
     "B-V4": COMBINED,
     "B-Guarded": GUARDED,
+    "B-Links": LINKED,
     "B-V7": GUARDED,
     "B-Fixed": GUARDED,
 }
