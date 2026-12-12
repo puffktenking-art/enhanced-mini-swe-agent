@@ -5,6 +5,7 @@ from contextlib import ExitStack
 from dataclasses import asdict
 from pathlib import Path
 
+from b_paired import PairedMixin
 from b_runtime import workspace
 from minisweagent.enhanced.contracts import RepoContext
 from minisweagent.enhanced.events import EventLog
@@ -41,6 +42,10 @@ class ProgressC(ProgressMixin, GuidedC):
     """Apply the measured B4.6 stall guard between complete C action turns."""
 
 
+class PairedC(PairedMixin, ProgressC):
+    """Use the same active checks when C revises or restores an edit."""
+
+
 def check_original(task: dict, pin: dict, command: str) -> dict:
     invalid = {"returncode": -1, "output": "", "exception_info": "Original check unavailable"}
     try:
@@ -69,6 +74,8 @@ def build_c(
         return MemberCAgent(model, env, **params)
     if hints is None:
         raise ValueError("Missing B guidance")
+    if arm == "BC-Paired":
+        return PairedC(model, env, hints=hints, paired_task=task, paired_pin=pin, **params)
     agent_class = ProgressC if arm in {"BC-Loop", "BC-Trace"} else GuidedC
     return agent_class(model, env, hints=hints, **params)
 
