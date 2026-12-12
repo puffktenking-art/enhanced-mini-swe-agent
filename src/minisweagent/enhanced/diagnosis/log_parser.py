@@ -9,7 +9,10 @@ PY_LOCATION = re.compile(r"^\s*(.+?\.py):(\d+)(?::\d+)?:\s*(?:in\s+([\w.<>]+))?"
 PYTEST = re.compile(r"^(?:FAILED|ERROR)\s+(.+?)(?:\s+-\s+.*)?$")
 VERBOSE = re.compile(r"^(.+?::.+?)\s+(?:FAILED|ERROR)(?:\s|$)")
 UNIT = re.compile(r"^(?:FAIL|ERROR): (\w+) \(([^)]+)\)")
-ERROR_NAME = re.compile(r"\b(AssertionError|TypeError|ModuleNotFoundError|ImportError|IndentationError|TabError|SyntaxError|TimeoutError)\b")
+ERROR_NAME = re.compile(
+    r"^(?:E\s+|.*?\.py:\d+(?::\d+)?:\s*|(?:FAILED|ERROR)\s+.+?\s+-\s+)?"
+    r"(?:[\w.]+\.)?([A-Za-z_]\w*(?:Error|Exception)|Exception)(?=\s*:|\s*$)"
+)
 FAIL = {"FAIL", "FAILED", "FAILURE", "ERROR"}
 PASS = {"PASS", "PASSED", "OK"}
 

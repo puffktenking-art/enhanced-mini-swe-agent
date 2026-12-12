@@ -12,6 +12,10 @@ from .planner import PatchConfig, messages
 from .validator import PatchError
 
 
+class ExploreRequest(Exception):
+    """Hand off the already paid first command to the isolated exploration loop."""
+
+
 def unified(path: str, old: str, new: str) -> str:
     lines = difflib.unified_diff(old.splitlines(keepends=True), new.splitlines(keepends=True),
                                  "a/" + path, "b/" + path)
@@ -63,7 +67,7 @@ class PatchService:
         self.events.record("raw_feedback", revision=result.revision, raw_log_ref=raw_ref, returncode=result.returncode)
         return result
 
-    def _edit_diff(self, edits: list[dict], context: RepoContext) -> str:
+    def _edit_diff(self, edits: list[dict], context: RepoContext, symbols: tuple[str, ...] = ()) -> str:
         if not isinstance(edits, list):
             raise PatchError("Expected a list of exact-text edits")
         paths = {s.path for s in context.snippets}
@@ -73,11 +77,11 @@ class PatchService:
                 raise PatchError("Invalid exact-text edit")
             path, old, new = edit["path"], edit["old"], edit["new"]
             if path not in paths:
-                raise PatchError(f"Edit path was not retrieved: {path}")
+                raise PatchError(f"Edit path was not retrieved: {path}", kind="missing_path", path=path, symbols=symbols)
             if path not in originals:
                 originals[path] = updated[path] = self.versions.read(context.revision, path)
             if not old or updated[path].count(old) != 1:
-                raise PatchError(f"Edit must match one occurrence in {path}")
+                raise PatchError(f"Edit must match one occurrence in {path}", kind="text_mismatch", path=path, symbols=symbols)
             updated[path] = updated[path].replace(old, new, 1)
         return "".join(unified(path, text, updated[path]) for path, text in originals.items())
 
@@ -89,16 +93,24 @@ class PatchService:
             raise PatchError("Raw-log mode expects the original TestResult")
         try:
             obj = self.model.complete(messages(issue, context, diagnosis, history, self.config), budget, "patch")
-            diff = obj["diff"] if "diff" in obj else self._edit_diff(obj.get("edits"), context)
+            if self.config.allow_exploration and obj.get("action") == "explore":
+                command = obj.get("command")
+                if not isinstance(command, str) or not command.strip():
+                    raise PatchError("Exploration requires a nonempty command")
+                raise ExploreRequest(command)
+            plan = parse_plan(obj.get("plan")) if self.config.patch_plan else None
+            targets = tuple(plan.target_symbols) if plan else ()
+            diff = obj["diff"] if "diff" in obj else self._edit_diff(obj.get("edits"), context, targets)
             if not isinstance(diff, str) or not isinstance(obj.get("reason"), str) or not obj["reason"].strip():
                 raise PatchError("Expected a patch and a reason")
             if not diff:
-                raise PatchError("Candidate makes no change")
+                raise PatchError("Candidate makes no change", kind="no_change", symbols=targets)
             self.events.retain(diff, ".patch")
-            plan = parse_plan(obj.get("plan")) if self.config.patch_plan else None
             symbols = [s.symbol for s in context.snippets if any(links(s, *r) for r in changed_regions(diff))]
             candidate = PatchCandidate.create(context.revision, diff, reason=obj["reason"], symbols=symbols, plan=plan)
             self.versions.validate(candidate)
+        except ExploreRequest:
+            raise
         except Exception as exc:
             self.events.record("proposal_error", revision=context.revision, kind=type(exc).__name__, error=str(exc))
             raise

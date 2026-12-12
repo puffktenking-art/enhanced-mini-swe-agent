@@ -37,7 +37,27 @@ def verified_span(source: str, target: Snippet) -> str:
             if (node.name == target.symbol.rsplit(".", 1)[-1] and target.start_line in (first, node.lineno)
                     and target.end_line == node.end_lineno):
                 return selected
-    raise PatchError("The retrieved span must cover one complete Python definition")
+    raise PatchError("The retrieved span must cover one complete Python definition",
+                     kind="incomplete_definition", path=target.path, symbols=(target.symbol,))
+
+
+def rejected_target(context: RepoContext, error: PatchError) -> Snippet | None:
+    """Only rewrite a whole definition when the rejected edit identifies it unambiguously."""
+    if error.kind != "text_mismatch":
+        return None
+    matches = [s for s in context.snippets if s.path == error.path and s.symbol != "<module>"]
+    if error.symbols:
+        exact = [s for s in matches if s.symbol in error.symbols]
+        matches = exact or [s for s in matches if any(
+            name.endswith("." + s.symbol) or s.symbol.endswith("." + name) for name in error.symbols
+        )]
+    if len(matches) != 1:
+        return None
+    target = matches[0]
+    # Use a local exact-text edit for large or potentially clipped definitions.
+    if target.end_line - target.start_line + 1 >= 160 or len(target.text) > 4000:
+        return None
+    return target
 
 
 def recovery_span(service: PatchService, context: RepoContext, target: Snippet | None) -> tuple[Snippet, str, str]:
@@ -54,7 +74,7 @@ def recovery_span(service: PatchService, context: RepoContext, target: Snippet |
         except PatchError:
             if target is not None:
                 raise
-    raise PatchError("No complete editable Python definition in the retrieved snippets")
+    raise PatchError("No complete editable Python definition in the retrieved snippets", kind="incomplete_definition")
 
 
 def repair_rejected(service: PatchService, issue: IssueContext, context: RepoContext, target: Snippet | None,
@@ -90,7 +110,7 @@ def repair_rejected(service: PatchService, issue: IssueContext, context: RepoCon
         updated = "".join(lines[:start] + [block] + lines[target.end_line:])
         diff = unified(target.path, source, updated)
         if not diff:
-            raise PatchError("Candidate makes no change")
+            raise PatchError("Candidate makes no change", kind="no_change", path=target.path, symbols=(target.symbol,))
         plan = PatchPlan([target.symbol], [f"Replace {target.path}:{target.start_line}-{target.end_line} at the pinned revision."],
                          issue.expected or issue.raw_issue, "Check the visible baseline cases for this definition.")
         candidate = PatchCandidate.create(context.revision, diff, reason=reason, symbols=[target.symbol], plan=plan)

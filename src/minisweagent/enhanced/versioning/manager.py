@@ -49,7 +49,8 @@ class ContainerWorker:
     def __call__(self, request: dict):
         path = self.root + "/" + uuid.uuid4().hex + ".json"
         self.upload(path, json.dumps(request).encode())
-        result = json.loads(self.execute(shlex.join(["python3", self.program, path])))
+        # Docker merges stderr into stdout. A warning from compile() must not corrupt the JSON reply.
+        result = json.loads(self.execute(shlex.join(["python3", "-W", "ignore::SyntaxWarning", self.program, path])))
         if "error" in result:
             raise PatchError(result["error"])
         return result["value"]

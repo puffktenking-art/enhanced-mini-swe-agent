@@ -10,7 +10,7 @@ def classify(result: TestResult, parsed: ParsedLog) -> tuple[str, str, list[str]
         kind = "Timeout"
     elif result.exception_info or result.returncode in {126, 127, 137, -1} or re.search(
         r"command not found|Cannot connect to the Docker daemon|No space left on device|no tests (?:ran|collected)|"
-        r"permission denied|No module named ['\"]pytest['\"]", raw, re.I
+        r"permission denied|No module named ['\"]pytest['\"]|\.so(?:\.\d+)*: cannot open shared object file", raw, re.I
     ):
         kind = "EnvironmentError"
     elif parsed.types:
@@ -20,6 +20,8 @@ def classify(result: TestResult, parsed: ParsedLog) -> tuple[str, str, list[str]
         kind = "AssertionError"
     elif result.returncode == 0 and not parsed.failed:
         kind = "Passed"
+    elif result.stage == "visible_check" and result.returncode not in (None, 0):
+        kind = "CheckFailed"
     else:
         kind = "Unknown"
     if kind in {"EnvironmentError", "Timeout"}:

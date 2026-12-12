@@ -65,7 +65,9 @@ def main(workspace: Path, output: Path):
     os.environ.setdefault("MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT", "1")
     os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
     public = json.loads((HERE / "sqlfluff_input.json").read_text(encoding="utf-8"))
-    traj_path = workspace / "sqlfluff-1625.traj.json"
+    traj_path = workspace / "preliminary/sqlfluff/sqlfluff-1625.traj.json"
+    if not traj_path.is_file():
+        traj_path = workspace / "sqlfluff-1625.traj.json"
     draft_path = workspace / "a7-runs/sqlfluff-pair-01/draft.patch"
     if traj_path.is_file() and draft_path.is_file():
         traj = json.loads(traj_path.read_text(encoding="utf-8-sig"))

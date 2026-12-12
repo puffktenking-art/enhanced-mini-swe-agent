@@ -11,7 +11,11 @@ from pathlib import Path, PurePosixPath
 
 
 class PatchError(ValueError):
-    pass
+    def __init__(self, message: str, *, kind: str = "invalid_patch", path: str = "", symbols: tuple[str, ...] = ()):
+        super().__init__(message)
+        self.kind = kind
+        self.path = path
+        self.symbols = symbols
 
 
 @dataclass

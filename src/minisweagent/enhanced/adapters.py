@@ -20,6 +20,12 @@ class Budget:
     unpriced_calls: int = field(default=0, init=False)
     lock: Lock = field(default_factory=Lock, init=False, repr=False)
 
+    @property
+    def available(self) -> bool:
+        return self.calls < self.max_calls and (
+            self.max_cost is None or (not self.unpriced_calls and self.cost < self.max_cost)
+        )
+
 
 class MeteredModel:
     def __init__(self, model: Model, events: EventLog):
@@ -27,8 +33,7 @@ class MeteredModel:
 
     def complete(self, messages: list[dict], budget: Budget, operation: str) -> dict:
         with budget.lock:
-            if budget.calls >= budget.max_calls or (budget.max_cost is not None and
-                    (budget.cost >= budget.max_cost or budget.unpriced_calls)):
+            if not budget.available:
                 raise LimitsExceeded()
             budget.calls += 1
             started, extra, status = time.monotonic(), {}, "failed"

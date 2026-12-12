@@ -37,7 +37,19 @@ class RepoContext:
 
     @classmethod
     def from_dict(cls, data: dict):
-        return cls(**(data | {"snippets": [Snippet(**s) for s in data["snippets"]]}))
+        """Accept C's wire format or the ranked hits exported by B's retriever."""
+        if "snippets" in data:
+            return cls(**(data | {"snippets": [Snippet(**s) for s in data["snippets"]]}))
+        return cls(
+            revision=data["revision"],
+            snippets=[
+                Snippet(hit["path"], hit["symbol"], hit["start_line"], hit["end_line"], hit["snippet"], hit["score"])
+                for hit in data["hits"]
+            ],
+            graph_ref=data.get("graph_ref", ""),
+            query_spec=data.get("query_spec", {}),
+            neighbors=data.get("neighbors", {}),
+        )
 
 
 @dataclass

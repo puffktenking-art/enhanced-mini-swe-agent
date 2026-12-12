@@ -36,6 +36,12 @@ CTX = RepoContext("p1", [Snippet("pkg/parser.py", "parse", 3, 12, "def parse(val
      "tests.test_parse.ParserTests.test_none", ("tests/test_parse.py", 18), "self.assertIsNone(value)"),
     ("ERROR: test_parse (pkg.ParserTests)\nTypeError: missing argument",
      1, "TypeError", "pkg.ParserTests.test_parse", None, None),
+    ('  File "/testbed/pkg/fields.py", line 27, in bind\nAttributeError: missing attribute',
+     1, "AttributeError", None, ("/testbed/pkg/fields.py", 27), None),
+    ("E   pkg.errors.InvalidValueError: expected something else", 1, "InvalidValueError", None, None, None),
+    ("ImportError: libexample.so.1: cannot open shared object file: No such file or directory",
+     1, "EnvironmentError", None, None, None),
+    ("except ValueError:\n1 passed in 0.02s", 0, "Passed", None, None, None),
     ("\x1b[31mFAILED t.py::test_shape[x-y]\x1b[0m - AssertionError\nE   assert 1 == 2",
      1, "AssertionError", "t.py::test_shape[x-y]", None, "assert 1 == 2"),
     ('  File "C:\\task\\pkg\\parser.py", line 8, in parse\nTypeError: expected list',
@@ -86,4 +92,9 @@ def test_hunk_context_is_not_reported_as_a_changed_neighbor(tmp_path):
     diag = diagnose(log, RepoContext.from_dict(asdict(context)), diff, [], events=EventLog(tmp_path))
     assert Diagnosis.from_dict(asdict(diag)) == diag
     assert diag.assertions == ["AssertionError: expected 2, got 1"]
-    assert diag.query_spec["symbols"] == ["value"] and "model.py:2" in diag.hypothesis
+    assert diag.query_spec["symbols"] == ["value"] and diag.hypothesis == "unknown"
+    elsewhere = TestResult("p1", stdout='  File "/testbed/pkg/fields.py", line 27, in bind\nAttributeError: missing',
+                           returncode=1)
+    diag = diagnose(elsewhere, context, diff, [], events=EventLog(tmp_path))
+    assert diag.hypothesis == "unknown" and "/testbed/pkg/fields.py:27" in diag.suggestion
+    assert diag.query_spec["paths"] == ["/testbed/pkg/fields.py", "model.py"]
