@@ -15,6 +15,7 @@ class Assessment:
     checks: tuple[Check, ...]
     valid: bool
     note: str = ""
+    actionable: bool = True
 
 
 class ReviewMixin:
@@ -78,6 +79,28 @@ class ReviewMixin:
                 self._finish_candidate("Retained the best available unverified candidate at the budget limit.")
             raise
 
+    def _retest_previous(self, target: str):
+        diff = self.candidates[target]
+        assessment = self.judge(diff)
+        decision = self.controller.decide(diff, list(assessment.checks), valid=assessment.valid, remaining=False)
+        self.reviews.append(
+            {"call": self.n_calls, "restored": target, "assessment": asdict(assessment), "decision": asdict(decision)}
+        )
+        if decision.verified:
+            raise Submitted(
+                {
+                    "role": "exit",
+                    "content": diff,
+                    "extra": {
+                        "exit_status": "Submitted",
+                        "submission": diff,
+                        "candidate": target,
+                        "verification_status": Status.PASS.value,
+                    },
+                }
+            )
+        self._finish_candidate("Retested the earlier candidate after a regression.")
+
     def execute_actions(self, message: dict) -> list[dict]:
         try:
             return super().execute_actions(message)
@@ -88,18 +111,25 @@ class ReviewMixin:
             self.candidates[candidate] = diff
             assessment = self.judge(diff) if diff.strip() else Assessment((), False)
             can_retry = (
-                len(self.reviews) < self.max_revisions
+                assessment.actionable
+                and len(self.reviews) < self.max_revisions
                 and (not self.config.step_limit or self.n_calls < self.config.step_limit)
                 and (not self.config.cost_limit or self.cost < self.config.cost_limit)
                 and len(message.get("extra", {}).get("actions", [])) == 1
             )
             decision = self.controller.decide(
-                diff, list(assessment.checks), valid=assessment.valid, remaining=can_retry
+                diff,
+                list(assessment.checks),
+                valid=assessment.valid,
+                remaining=can_retry,
+                rollback_to=self.controller.best,
             )
             self.reviews.append({"call": self.n_calls, "assessment": asdict(assessment), "decision": asdict(decision)})
             if decision.verified:
                 end.update(verification_status=Status.PASS.value, candidate=candidate)
                 raise
+            if decision.action == Action.ROLLBACK:
+                self._retest_previous(decision.target)
             if decision.action == Action.STOP:
                 self._finish_candidate(decision.reason)
             out = {"output": self._feedback(assessment, decision), "returncode": 1, "exception_info": ""}

@@ -25,7 +25,7 @@ def checkout(root: Path):
     return subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
 
 
-def issue_run(tmp_path: Path, values: list[int], *, fixed=False, require_more=False):
+def issue_run(tmp_path: Path, values: list[int], *, fixed=False, require_more=False, max_revisions=1, actionable=True):
     if local_encoding() is None:
         pytest.skip("Requires o200k_base")
     original, work = tmp_path / "original", tmp_path / "work"
@@ -60,7 +60,7 @@ def issue_run(tmp_path: Path, values: list[int], *, fixed=False, require_more=Fa
                 states.append(Status.FAIL if result.returncode else Status.PASS)
             kind = Kind.BEHAVIOR if name == "issue" else Kind.REGRESSION
             observations.append(Check(name, digest(diff), digest(code), digest(code), *states, kind, wrong_value=True))
-        return Assessment(tuple(observations), True)
+        return Assessment(tuple(observations), True, actionable=actionable)
 
     required = frozenset({"issue", "boundary"} if require_more else {"issue"})
     control = EvidenceController(required, frozenset({"stable"}))
@@ -74,6 +74,7 @@ def issue_run(tmp_path: Path, values: list[int], *, fixed=False, require_more=Fa
         instance_template="{{task}}",
         step_limit=len(commands),
         fixed=fixed,
+        max_revisions=max_revisions,
     )
     return agent, agent.run(task)
 
@@ -101,3 +102,19 @@ def test_no_known_bad_patch_is_labeled_verified(tmp_path):
     agent, result = issue_run(tmp_path, [1, -1])
     assert result["exit_status"] == "NoViableCandidate" and not result["submission"]
     assert not agent.controller.best
+
+
+def test_retest_preserved_candidate_when_a_revision_regresses(tmp_path):
+    agent, result = issue_run(tmp_path, [2, -1, 42], require_more=True, max_revisions=2)
+    assert result["exit_status"] == "SubmittedUnverified"
+    assert "+    return 2" in result["submission"]
+    assert agent.n_calls == 6
+    assert agent.reviews[-1]["restored"] == digest(result["submission"])
+    assert agent.reviews[-1]["decision"]["status"] == "unknown"
+
+
+def test_unavailable_check_does_not_spend_another_model_turn(tmp_path):
+    agent, result = issue_run(tmp_path, [2, 4], require_more=True, actionable=False)
+    assert result["exit_status"] == "SubmittedUnverified"
+    assert agent.n_calls == 3
+    assert result["candidate"] == digest(result["submission"])

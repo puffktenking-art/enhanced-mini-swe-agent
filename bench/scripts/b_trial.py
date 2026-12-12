@@ -13,6 +13,7 @@ from pathlib import Path
 from b42_sources import extract, read, sha, write
 from b_budget import MODEL, USD, Ledger, PaidClient, ProviderError
 from b_mini import MeteredMini
+from b_probes import FrozenVerifier
 from b_runtime import image_for, public_task, workspace
 
 from minisweagent.agents.default import DefaultAgent
@@ -21,6 +22,7 @@ from minisweagent.enhanced.guidance import COMBINED, GUARDED, GuidedAgent, guida
 from minisweagent.enhanced.repository.retrieval import RepositoryIndex
 from minisweagent.enhanced.repository.v4.navigation import LIGHT
 from minisweagent.enhanced.repository.v4.policy import ADAPTIVE, DYNAMIC
+from minisweagent.enhanced.review_agent import ReviewedAgent
 from minisweagent.models.test_models import DeterministicModel, make_output
 from minisweagent.run.benchmarks.swebench import DEFAULT_CONFIG_FILE
 
@@ -32,6 +34,8 @@ MODES = {
     "B-Dynamic": DYNAMIC,
     "B-V4": COMBINED,
     "B-Guarded": GUARDED,
+    "B-V7": GUARDED,
+    "B-Fixed": GUARDED,
 }
 STEP_LIMIT = 40
 TIME_LIMIT = 600
@@ -73,6 +77,21 @@ def agent_for(stack, env, model, task, config, data, dest, arm, pin):
         return DefaultAgent(model, env, **options)
     hints = hints_for(data, task, variant, dest)
     (dest / "hints.txt").write_bytes(hints.text.encode())
+    if arm in {"B-V7", "B-Fixed"}:
+        verifier = FrozenVerifier(data, task, pin, {hit.path for hit in hints.ranked.hits[: hints.shown]})
+        if isinstance(model, MeteredMini):
+            usage = verifier.plan["usage"]
+            model.client.run_limit -= round((usage["charged_usd"] + usage["held_usd"]) * USD)
+        return ReviewedAgent(
+            model,
+            env,
+            hints=hints,
+            judge=verifier,
+            controller=verifier.controller,
+            fixed=arm == "B-Fixed",
+            max_revisions=int(isinstance(model, MeteredMini)),
+            **options,
+        )
     return GuidedAgent(model, env, hints=hints, **options)
 
 
@@ -150,7 +169,7 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
             print("Provider error", error, ledger.summary(ident), flush=True)
             raise
         diff = final.get("submission", "") or ""
-        if not key_file and (not diff or "b_smoke.py" not in diff):
+        if not key_file and "b_smoke.py" not in diff and final.get("exit_status") != "NoViableCandidate":
             raise ValueError("Smoke did not submit")
         (dest / "prediction.patch").write_bytes(diff.encode())
         usage = ledger.summary(ident) if ledger else {}
@@ -163,6 +182,14 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
             "patch_bytes": len(diff.encode()),
             "b42": agent.serialize()["info"].get("b42_delivery", {}),
         }
+        if isinstance(getattr(agent, "judge", None), FrozenVerifier):
+            plan = agent.judge.plan
+            report["b46"] = agent.serialize()["info"]["b46_v7"] | {
+                "verification_status": final.get("verification_status", "unknown"),
+                "input_id": plan["input_id"],
+                "probe_usage": plan["usage"],
+            }
+            write(dest / "visible.json", agent.judge.audit)
         write(dest / "result.json", report)
     print(ident, report["exit"], report["calls"], report["patch_bytes"], usage, flush=True)
     if ledger:
