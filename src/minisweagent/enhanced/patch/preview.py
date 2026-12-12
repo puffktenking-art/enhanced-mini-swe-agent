@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from minisweagent.config import builtin_config_dir, get_config_from_spec
 
 from .validator import PatchError
-from .visible_check import TESTBED
+from .visible_check import HEREDOC, TESTBED, replayable_check
 
 SUBMISSION = """
 ## Submission
@@ -31,14 +31,27 @@ def preview_template(template: str) -> str:
     return template
 
 
-def submit_number(actions: list[dict]) -> int | None:
-    """A standalone tool directive. Never run a batch containing it as a shell program."""
+REQUEST = re.compile(r"C_SUBMIT[ \t]+([0-9]{1,4})")
+INSPECT = re.compile(r"git diff(?: HEAD)?(?: --(?: [\w./-]+)+)?")
+
+
+def submit_request(actions: list[dict]) -> tuple[int, str] | None:
+    """Only a literal git diff may be chained to a terminal request. Return probes for review."""
     for action in actions:
         command = TESTBED.sub("", action["command"].strip(), count=1)
         if not re.search(r"(?:^|[;&|\n])\s*C_SUBMIT\b", command):
             continue
-        if len(actions) == 1 and (match := re.fullmatch(r"C_SUBMIT[ \t]+([0-9]{1,4})", command)):
-            return int(match[1])
+        if len(actions) == 1:
+            if match := REQUEST.fullmatch(command):
+                return int(match[1]), ""
+            prefix, _, directive = command.rpartition("&&")
+            prefix = prefix.rstrip(" \t")
+            if INSPECT.fullmatch(prefix) and (match := REQUEST.fullmatch(directive.lstrip(" \t"))):
+                return int(match[1]), prefix
+            prefix, _, directive = command.rpartition("\n")
+            if (HEREDOC.fullmatch(prefix) and (match := REQUEST.fullmatch(directive.strip()))
+                    and replayable_check(prefix)[0] == prefix):
+                return int(match[1]), prefix
         raise PatchError("No commands ran. C handles submission before bash starts. "
                          "Use one bash tool call with only C_SUBMIT and the current preview number.")
     return None

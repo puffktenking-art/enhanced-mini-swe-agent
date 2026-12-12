@@ -6,7 +6,7 @@ import pytest
 
 from experiments.patch_diagnosis.mini_c_only import configuration, session
 from minisweagent.enhanced.patch.mini_agent import FeedbackOptions
-from minisweagent.enhanced.patch.preview import NATIVE_COMMAND, PREVIEW_LIMIT, Preview, preview_template, submit_number
+from minisweagent.enhanced.patch.preview import NATIVE_COMMAND, PREVIEW_LIMIT, Preview, preview_template, submit_request
 from minisweagent.enhanced.patch.validator import PatchError
 from minisweagent.exceptions import Submitted
 from minisweagent.models.test_models import DeterministicModel, DeterministicToolcallModel, make_output
@@ -38,13 +38,20 @@ def test_preview_is_exact_and_requires_a_later_turn_with_the_current_snapshot():
 
 def test_agent_directive_is_not_passed_to_the_shell_in_a_batch():
     for command in ("C_SUBMIT 17", "cd /testbed && C_SUBMIT 17", "cd '/testbed'\nC_SUBMIT 17"):
-        assert submit_number([{"command": command}]) == 17
-    for command in ("cd /testbed && git diff -- x.py && C_SUBMIT 17", "C_SUBMIT 17; echo after",
+        assert submit_request([{"command": command}]) == (17, "")
+    for prefix in ("git diff -- x.py", "git diff HEAD -- a/b.py helpers/file-1.py", "git diff"):
+        assert submit_request([{"command": f"cd /testbed && {prefix} && C_SUBMIT 17"}]) == (17, prefix)
+    python = "python - <<'PY'\nassert len('A') == 1\nPY"
+    assert submit_request([{"command": python + "\nC_SUBMIT 17"}]) == (17, python)
+    for command in ("git diff -- $(whoami) && C_SUBMIT 17", "C_SUBMIT 17; echo after",
+                    "git diff --output=foo && C_SUBMIT 17", "git diff | head && C_SUBMIT 17",
+                    "echo x >> a.py && C_SUBMIT 17", python + "\necho hi\nC_SUBMIT 17",
+                    "git diff\n&& C_SUBMIT 17", "git diff -- x.py || C_SUBMIT 17", "git diff -- x.py && C_SUBMIT 17 && true",
                     "git diff HEAD\nC_SUBMIT 17", "C_SUBMIT"):
         with pytest.raises(PatchError, match="No commands ran"):
-            submit_number([{"command": command}])
-    assert submit_number([{"command": "echo 'C_SUBMIT 17'"}]) is None
-    assert submit_number([{"command": "grep C_SUBMIT x.py"}]) is None
+            submit_request([{"command": command}])
+    assert submit_request([{"command": "echo 'C_SUBMIT 17'"}]) is None
+    assert submit_request([{"command": "grep C_SUBMIT x.py"}]) is None
 
 
 TASK = {"instance_id": "marshmallow-code__marshmallow-1359",
@@ -86,3 +93,24 @@ def test_changed_checkout_is_never_submitted_using_the_old_preview(tmp_path: Pat
         with pytest.raises(Submitted) as end:
             agent.step()
         assert "+NEW_VALUE = 3" in end.value.messages[0]["extra"]["submission"]
+
+
+@pytest.mark.skipif(os.getenv("MSWEA_HYBRID_DOCKER_TESTS") != "1", reason="uses a cached development image")
+def test_combined_check_returns_failures_and_requires_review_before_an_explicit_submission(tmp_path: Path):
+    check = "python - <<'PY'\nimport marshmallow as m\nassert m.FEATURE == 2\nPY\nC_SUBMIT 1"
+    commands = [EDIT, check, check.replace("== 2", "== 1"),
+                "cd /testbed && git diff -- src/marshmallow/__init__.py && C_SUBMIT 1"]
+    model = DeterministicModel(outputs=[make_output("", [{"command": c}], cost=0.001) for c in commands])
+    with session(TASK, tmp_path, configuration(feedback=FeedbackOptions(preview=True, review=True)), model) as agent:
+        assert "C preview 1." in agent.step()[0]["content"]
+        failed = agent.step()[0]["content"]
+        assert "FAILED" in failed and "Check only" in failed
+        passed = agent.step()[0]["content"]
+        assert "PASSED" in passed and "Check only" in passed
+        with pytest.raises(Submitted) as result:
+            agent.step()
+        assert result.value.messages[0]["extra"]["submission"] == agent.saved[1][0]
+    events = [json.loads(line) for line in (tmp_path / "trace/events.jsonl").read_text().splitlines()]
+    assert [e["code"] for e in events if e["event"] == "submission_check"] == [1, 0]
+    assert [e["code"] for e in events if e["event"] == "submission_inspection"] == [0]
+    assert sum(e["event"] == "export" for e in events) == 1

@@ -20,7 +20,7 @@ from .adaptive import TEST_NAMES, related_tests, stalled_after_rollback
 from .generator import PatchService, parse_plan
 from .planner import clipped
 from .preview import NATIVE_COMMAND as SUBMIT_COMMAND
-from .preview import Preview, preview_template, submit_number
+from .preview import Preview, preview_template, submit_request
 from .review import change_review
 from .validator import PatchError, PatchPolicy
 from .visible_check import CHECK, PYTHON_RUN, TESTBED, check_id, probe_kind, probe_line, replayable_check
@@ -501,13 +501,24 @@ class MemberCAgent(DefaultAgent):
             return "" if states.get("regression") == "PASSED" else self._test_hint()
         return "\nCompare the failing path with this change before preparing the patch:\n" + clipped(self.last_diff, 900)
 
-    def _submit_preview(self, number: int) -> dict:
+    def _submit_preview(self, number: int, prefix: str) -> dict:
         self.tools += 1
         try:
             if not self.preview or not self.preview.permits(number, self.index, self.n_calls):
                 raise PatchError("Use the current preview number in a later call.")
             if self._diff() != self.saved[number][0]:
                 raise PatchError("Working tree changed. Inspect git diff HEAD before submitting again.")
+            if prefix:
+                if not prefix.startswith("git diff"):
+                    out = self._run_check(self.last_diff, "before_submit", prefix)
+                    self.events.record("submission_check", call=self.n_calls, snapshot=number, code=out["returncode"])
+                    return out | {"output": out["output"] + f"\nCheck only. Review the result before sending C_SUBMIT {number} alone."}
+                out = self.env.execute({"command": prefix}, timeout=15)
+                self.events.record("submission_inspection", call=self.n_calls, snapshot=number, code=out["returncode"])
+                if out["returncode"] != 0 or out.get("exception_info"):
+                    return out | {"output": out["output"] + "\nInspection failed. No patch was submitted."}
+                if self._diff() != self.saved[number][0]:
+                    raise PatchError("Working tree changed during inspection. Review the new diff.")
             patch = self.stages.finalize(self.saved[number][1].snapshot_id)
         except PatchError as exc:
             self.rejected += 1
@@ -519,13 +530,13 @@ class MemberCAgent(DefaultAgent):
     def execute_actions(self, message: dict) -> list[dict]:
         actions = message.get("extra", {}).get("actions", [])
         try:
-            number = submit_number(actions) if self.preview else None
+            request = submit_request(actions) if self.preview else None
         except PatchError as exc:
             self.events.record("submission_format", call=self.n_calls, snapshot=self.index)
             hint = f" Use exactly C_SUBMIT {self.index} when ready." if self.index else ""
             outputs = [{"returncode": 1, "output": str(exc) + hint, "exception_info": ""} for _ in actions]
         else:
-            outputs = [self._submit_preview(number)] if number is not None else [self._action(a) for a in actions]
+            outputs = [self._submit_preview(*request)] if request else [self._action(a) for a in actions]
         messages = self.model.format_observation_messages(message, outputs, self.get_template_vars())
         if self.preview and messages and isinstance(messages[-1]["content"], str):
             current = self.index if self.last_diff and self.last_diff == self.saved[self.index][0] else 0
