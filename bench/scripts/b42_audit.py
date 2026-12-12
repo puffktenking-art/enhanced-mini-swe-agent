@@ -20,8 +20,10 @@ from minisweagent.enhanced.repository.shared_context import local_encoding
 from minisweagent.enhanced.repository.v3 import VARIANTS, refine
 from minisweagent.enhanced.repository.v4.evidence import SourceMap
 from minisweagent.enhanced.repository.v4.focus import FOCUS, focus
+from minisweagent.enhanced.repository.v4.links import LINKED, linked_delivery
 from minisweagent.enhanced.repository.v4.navigation import LIGHT, PREFIX, render_navigation
 from minisweagent.enhanced.repository.v4.policy import ADAPTIVE, deliver
+from minisweagent.enhanced.repository.v4.trace import TRACE, traced_delivery
 
 
 def _locations(ranked, repo: Path) -> list[dict]:
@@ -80,6 +82,15 @@ def predict(job: tuple[dict, Path, Path]) -> None:
         combined = deliver(issue, focused, sources)
         contexts[COMBINED] = contexts[FOCUS][: combined.shown]
         prompts[COMBINED] = PREFIX + combined.text if combined.text else ""
+        for label, render in ((LINKED, linked_delivery), (TRACE, traced_delivery)):
+            delivery, extras = render(index, issue, focused, sources)
+            prompts[label] = PREFIX + delivery.text if delivery.text else ""
+            addresses = contexts[FOCUS][: delivery.shown]
+            for anchor in extras:
+                if not (repo / anchor.path).is_file() or anchor.symbol not in prompts[label]:
+                    raise ValueError("Undisplayed or missing source address")
+                addresses.append({"path": anchor.path, "start_line": anchor.line, "symbol": anchor.symbol})
+            contexts[label] = addresses[:8]
         if not {h.path for h in ranked.hits} <= {h.path for h in focused.hits}:
             raise ValueError("Lost a V1 file during function refinement")
         contexts[ADAPTIVE] = v1[: selection.shown]
