@@ -13,11 +13,15 @@ from b42_prepare import PUBLIC_FIELDS
 from b42_scoring import csv_table, metrics, targets
 from b42_sources import extract, read, sha, write
 
+from minisweagent.enhanced.guidance import COMBINED
 from minisweagent.enhanced.repository.c_context import build_c_context, render_c_context
 from minisweagent.enhanced.repository.retrieval import RepositoryIndex, retrieve_variant
 from minisweagent.enhanced.repository.shared_context import local_encoding
 from minisweagent.enhanced.repository.v3 import VARIANTS, refine
+from minisweagent.enhanced.repository.v4.evidence import SourceMap
+from minisweagent.enhanced.repository.v4.focus import FOCUS, focus
 from minisweagent.enhanced.repository.v4.navigation import LIGHT, PREFIX, render_navigation
+from minisweagent.enhanced.repository.v4.policy import ADAPTIVE, deliver
 
 
 def _locations(ranked, repo: Path) -> list[dict]:
@@ -68,11 +72,26 @@ def predict(job: tuple[dict, Path, Path]) -> None:
             raise ValueError("Lost or reordered Light candidates")
         prompts = {"V1": PREFIX + render_c_context(full), LIGHT: PREFIX + light}
         contexts[LIGHT] = v1
+        sources = SourceMap(index)
+        selection = deliver(issue, ranked, sources)
+        focused = focus(index, issue, ranked, sources)
+        contexts[FOCUS] = _locations(focused, repo)
+        prompts[FOCUS] = PREFIX + render_navigation(focused)
+        combined = deliver(issue, focused, sources)
+        contexts[COMBINED] = contexts[FOCUS][: combined.shown]
+        prompts[COMBINED] = PREFIX + combined.text if combined.text else ""
+        if not {h.path for h in ranked.hits} <= {h.path for h in focused.hits}:
+            raise ValueError("Lost a V1 file during function refinement")
+        contexts[ADAPTIVE] = v1[: selection.shown]
+        prompts[ADAPTIVE] = PREFIX + selection.text if selection.text else ""
         token_counts = {}
         for label, prompt in prompts.items():
             (dest / f"{label}.txt").write_bytes(prompt.encode())
             token_counts[label] = len(enc.encode_ordinary(prompt))
-        write(dest / "ranking.json", {"task": task, "methods": contexts, "tokens": token_counts})
+        write(
+            dest / "ranking.json",
+            {"task": task, "methods": contexts, "tokens": token_counts, "confidence": asdict(selection.confidence)},
+        )
         print(repo_id, token_counts, flush=True)
 
 
@@ -97,6 +116,7 @@ def evaluate(data: Path, out: Path, labels: Path) -> dict:
             files, functions, _ = targets(Path(tmp), references[key]["patch"])
         for method, hits in p["methods"].items():
             row = {"id": key, "method": method, "tokens": p["tokens"].get(method), "locations": len(hits)}
+            row["level"] = p.get("confidence", {}).get("level", "")
             results.append(row | metrics(hits, files, "file") | metrics(hits, functions, "function"))
     csv_table(out / "paired.csv", results)
     report = {}
@@ -115,6 +135,14 @@ def evaluate(data: Path, out: Path, labels: Path) -> dict:
             }
         report[method] = stats
         print(method, stats)
+    for level in ("high", "medium", "low"):
+        group = [r for r in results if r["method"] == "V1" and r["level"] == level]
+        if group:
+            report[level] = {"n": len(group)}
+            for field in ("function_hit@8", "file_hit@8", "function_hit@1"):
+                values = [r[field] for r in group if r[field] is not None]
+                report[level][field] = [sum(values), len(values)]
+            print(level, report[level])
     write(out / "summary.json", report)
     return report
 
