@@ -61,7 +61,7 @@ class Ledger:
     def connect(self):
         return sqlite3.connect(self.path, timeout=30)
 
-    def reserve(self, arm: str, amount: int, request_hash: str, run_limit: int) -> int:
+    def reserve(self, arm: str, amount: int, request_hash: str, run_limit: int, *, call_limit: int = 0) -> int:
         if not (arm and amount > 0 and 0 < run_limit <= MAX_RUN):
             raise ValueError("Invalid reservation")
         with closing(self.connect()) as db, db:
@@ -72,6 +72,10 @@ class Ledger:
             ).fetchone()
             if total + amount > self.limit or used + amount > run_limit:
                 raise LimitReached("Cost reservation would exceed the arm or shared budget")
+            if call_limit:
+                calls = db.execute("SELECT count(*) FROM calls WHERE arm=? AND state!='rejected'", (arm,)).fetchone()[0]
+                if calls >= call_limit:
+                    raise LimitReached("No remaining calls in this arm")
             return db.execute(
                 "INSERT INTO calls(arm,state,amount,reserved,request_hash) VALUES(?,'reserved',?,?,?)",
                 (arm, amount, amount, request_hash),
@@ -183,8 +187,9 @@ def error_detail(response) -> str:
 class PaidClient:
     """Pin the provider endpoint. The secret never enters model configuration, agents or containers."""
 
-    def __init__(self, ledger: Ledger, key_file: Path, arm: str, run_limit: int = MAX_RUN):
+    def __init__(self, ledger: Ledger, key_file: Path, arm: str, run_limit: int = MAX_RUN, *, call_limit: int = 0):
         self.ledger, self.arm, self.run_limit = ledger, arm, run_limit
+        self.call_limit = call_limit
         self._key = key_from(key_file)
         self._session = requests.Session()
         self._ready = False
@@ -220,7 +225,9 @@ class PaidClient:
         # One token per UTF-8 byte plus framing is conservative for text-only completions.
         upper_input = len(data) + 4096 + 128 * len(messages)
         reserve = price(upper_input, 0, MAX_OUTPUT)
-        ticket = self.ledger.reserve(self.arm, reserve, hashlib.sha256(data).hexdigest(), self.run_limit)
+        ticket = self.ledger.reserve(
+            self.arm, reserve, hashlib.sha256(data).hexdigest(), self.run_limit, call_limit=self.call_limit
+        )
         try:
             response = self._session.post(
                 URL,

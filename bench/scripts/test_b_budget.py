@@ -70,3 +70,13 @@ def test_swe_cache_content_blocks_are_text_only():
     for other in ({"type": "image"}, block | {"url": "extra"}, block | {"text": 3}):
         with pytest.raises(ValueError, match="Only text"):
             body_for([{"role": "user", "content": [block, other]}], [])
+
+
+def test_action_and_review_share_one_call_limit(tmp_path):
+    db = Ledger(tmp_path)
+    ticket = db.reserve("one", 100000, "first", MAX_RUN, call_limit=2)
+    db.finish(ticket, {"prompt_tokens": 3, "completion_tokens": 4})
+    db.reserve("one", 100000, "second", MAX_RUN, call_limit=2)
+    with pytest.raises(LimitReached, match="calls"):
+        db.reserve("one", 100000, "review", MAX_RUN, call_limit=2)
+    db.reserve("two", 100000, "independent", MAX_RUN, call_limit=2)

@@ -36,6 +36,7 @@ MODES = {
     "B-V4": COMBINED,
     "B-Guarded": GUARDED,
     "B-Links": LINKED,
+    "B-V8": LINKED,
     "B-V7": GUARDED,
     "B-Fixed": GUARDED,
 }
@@ -85,11 +86,17 @@ def agent_for(stack, env, model, task, config, data, dest, arm, pin):
         return DefaultAgent(model, env, **options)
     hints = hints_for(data, task, variant, dest)
     (dest / "hints.txt").write_bytes(hints.text.encode())
-    if arm in {"B-V7", "B-Fixed"}:
-        verifier = FrozenVerifier(data, task, pin, {hit.path for hit in hints.ranked.hits[: hints.shown]})
-        if isinstance(model, MeteredMini):
+    if arm in {"B-V7", "B-Fixed", "B-V8"}:
+        if arm == "B-V8":
+            from b_challenge import CandidateVerifier
+
+            verifier = CandidateVerifier(task, pin, hints, model.client if isinstance(model, MeteredMini) else None)
+        else:
+            verifier = FrozenVerifier(data, task, pin, {hit.path for hit in hints.ranked.hits[: hints.shown]})
+        if isinstance(model, MeteredMini) and arm != "B-V8":
             usage = verifier.plan["usage"]
             model.client.run_limit -= round((usage["charged_usd"] + usage["held_usd"]) * USD)
+            model.client.call_limit -= usage["requests"].get("charged", 0)
         return ReviewedAgent(
             model,
             env,
@@ -124,7 +131,7 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
         print(ident, "already complete", flush=True)
         return result
     ledger = Ledger(home / "accounting") if key_file else None
-    client = PaidClient(ledger, key_file, ident, ARM_LIMIT) if key_file else None
+    client = PaidClient(ledger, key_file, ident, ARM_LIMIT, call_limit=STEP_LIMIT) if key_file else None
     if client:
         client.ensure_ready()
     dest.mkdir(exist_ok=False, parents=True)
@@ -185,7 +192,8 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
         report = meta | {
             "exit": final.get("exit_status"),
             "elapsed": round(time.monotonic() - started, 2),
-            "calls": agent.n_calls,
+            "calls": usage["requests"].get("charged", 0) if ledger else agent.n_calls,
+            "steps": agent.n_calls,
             "usage": usage,
             "patch_sha256": sha(dest / "prediction.patch"),
             "patch_bytes": len(diff.encode()),

@@ -66,6 +66,7 @@ class EvidenceController:
     regressions: frozenset[str] = frozenset()
     max_repeated: int = 3
     max_searches: int = 2
+    prefer_latest: bool = False
     history: list[Review] = field(default_factory=list, init=False)
     _attempts: dict[tuple, int] = field(default_factory=dict, init=False)
     _searches: set[str] = field(default_factory=set, init=False)
@@ -77,7 +78,8 @@ class EvidenceController:
 
     @property
     def best(self) -> str:
-        return max(self._viable, key=self._viable.get, default="")
+        keys = reversed(self._viable) if self.prefer_latest else self._viable
+        return max(keys, key=self._viable.get, default="")
 
     def decide(
         self,
