@@ -28,6 +28,7 @@ from minisweagent.run.benchmarks.swebench import DEFAULT_CONFIG_FILE
 
 MODES = {
     "mini": None,
+    "SWE-agent": None,
     "B-Full": "V1",
     "B-Light": LIGHT,
     "B-Confidence": ADAPTIVE,
@@ -74,6 +75,12 @@ def agent_for(stack, env, model, task, config, data, dest, arm, pin):
         "output_path": dest / "trajectory.json",
     }
     variant = MODES[arm]
+    if arm == "SWE-agent":
+        from b_swe import Upstream
+
+        return Upstream(
+            stack, env, model, task, dest, data.parents[1] / "wheels" / "swe-tools", STEP_LIMIT, TIME_LIMIT, ARM_LIMIT
+        )
     if variant is None:
         return DefaultAgent(model, env, **options)
     hints = hints_for(data, task, variant, dest)
@@ -116,6 +123,10 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
             raise ValueError("Frozen result changed")
         print(ident, "already complete", flush=True)
         return result
+    ledger = Ledger(home / "accounting") if key_file else None
+    client = PaidClient(ledger, key_file, ident, ARM_LIMIT) if key_file else None
+    if client:
+        client.ensure_ready()
     dest.mkdir(exist_ok=False, parents=True)
     pin = image_for(task, fixed=split == "dev")
     if split != "dev":
@@ -151,13 +162,10 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
         "driver_sha256": sha(Path(__file__)),
     }
     write(dest / "manifest.json", meta)
-    if key_file:
-        ledger = Ledger(home / "accounting")
-        client = PaidClient(ledger, key_file, ident, ARM_LIMIT)
-        model = MeteredMini(client, config["model"])
+    if arm == "SWE-agent":
+        model = client
     else:
-        ledger = None
-        model = smoke_model()
+        model = MeteredMini(client, config["model"]) if client else smoke_model()
     started = time.monotonic()
     print("start", ident, mode, flush=True)
     with ExitStack() as stack:
@@ -183,6 +191,8 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
             "patch_bytes": len(diff.encode()),
             "b42": agent.serialize()["info"].get("b42_delivery", {}),
         }
+        if arm == "SWE-agent":
+            report["swe"] = agent.serialize()["info"]
         if isinstance(getattr(agent, "judge", None), FrozenVerifier):
             plan = agent.judge.plan
             report["b46"] = agent.serialize()["info"]["b46_v7"] | {
