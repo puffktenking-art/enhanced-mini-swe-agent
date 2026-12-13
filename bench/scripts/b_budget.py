@@ -15,6 +15,7 @@ USD = 1_000_000_000
 DEFAULT_LIMIT = 13_500_000_000
 MAX_FINAL_LIMIT = 14_500_000_000
 MAX_EXTENSION_LIMIT = 19_000_000_000
+MAX_COMPLETION_LIMIT = 19_500_000_000
 EXTENSION_ARMS = ("mini", "SWE-agent", "ABC-Guide-Preview")
 MAX_RUN = 600_000_000
 MAX_OUTPUT = 1536
@@ -65,6 +66,8 @@ class Ledger:
                 arm TEXT PRIMARY KEY, cap INTEGER NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP)""")
             db.execute("""CREATE TABLE IF NOT EXISTS extension_budget(
                 arm TEXT PRIMARY KEY, cap INTEGER NOT NULL, phase TEXT NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS completion_budget(
+                arm TEXT PRIMARY KEY, cap INTEGER NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP)""")
 
     def connect(self):
         return sqlite3.connect(self.path, timeout=30)
@@ -121,6 +124,32 @@ class Ledger:
                 ],
             )
 
+    def authorize_completion(self, arms: list[str], *, ceiling: int) -> None:
+        """Limit any final allowance to explicitly named, unstarted entries of the existing supplement."""
+        if self.limit != DEFAULT_LIMIT or not MAX_EXTENSION_LIMIT < ceiling <= MAX_COMPLETION_LIMIT:
+            raise ValueError("Invalid completion ceiling")
+        if not arms or len(set(arms)) != len(arms):
+            raise ValueError("Expected distinct remaining predictions")
+        with closing(self.connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("SELECT 1 FROM completion_budget LIMIT 1").fetchone():
+                raise ValueError("Completion allocation already recorded")
+            approved = {
+                arm
+                for (arm,) in db.execute(
+                    "SELECT arm FROM extension_budget WHERE phase='supplement' AND cap=?", (MAX_EXTENSION_LIMIT,)
+                )
+            }
+            started = {
+                arm.partition("/")[2]
+                for (arm,) in db.execute("SELECT DISTINCT arm FROM calls WHERE arm LIKE 'h01/%' OR arm LIKE 'h01i/%'")
+            }
+            if any(
+                arm not in approved or not arm.startswith("h01/") or arm.partition("/")[2] in started for arm in arms
+            ):
+                raise ValueError("Expected unstarted supplement predictions only")
+            db.executemany("INSERT INTO completion_budget(arm,cap) VALUES(?,?)", [(arm, ceiling) for arm in arms])
+
     def reserve(self, arm: str, amount: int, request_hash: str, run_limit: int, *, call_limit: int = 0) -> int:
         if not (arm and amount > 0 and 0 < run_limit <= MAX_RUN):
             raise ValueError("Invalid reservation")
@@ -139,6 +168,10 @@ class Ledger:
                     extension = db.execute("SELECT cap FROM extension_budget WHERE arm=?", (arm,)).fetchone()
                     if extension and MAX_FINAL_LIMIT < extension[0] <= MAX_EXTENSION_LIMIT:
                         bound = extension[0]
+                        if bound == MAX_EXTENSION_LIMIT and total + amount > bound:
+                            extra = db.execute("SELECT cap FROM completion_budget WHERE arm=?", (arm,)).fetchone()
+                            if extra and bound < extra[0] <= MAX_COMPLETION_LIMIT:
+                                bound = extra[0]
             if total + amount > bound or used + amount > run_limit:
                 raise LimitReached("Cost reservation would exceed the arm or shared budget")
             if call_limit:

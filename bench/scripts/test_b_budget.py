@@ -4,6 +4,7 @@ import pytest
 from b_budget import (
     DEFAULT_LIMIT,
     EXTENSION_ARMS,
+    MAX_COMPLETION_LIMIT,
     MAX_EXTENSION_LIMIT,
     MAX_FINAL_LIMIT,
     MAX_RUN,
@@ -171,3 +172,44 @@ def test_authorized_extension_includes_open_reservations_and_only_three_chosen_a
     assert ledger.summary()["held_usd"] == 19
     with pytest.raises(LimitReached):
         ledger.reserve(f"h01/{extra[-1]}/SWE-agent", 1, "past cap", 300_000_000)
+
+
+def test_completion_grant_only_covers_unstarted_named_supplement_rows(tmp_path):
+    ledger = Ledger(tmp_path)
+    first = [f"org__repo-{n}" for n in range(20)]
+    extra = [f"org__repo-{n}" for n in range(20, 50)]
+    ledger.authorize_final(first, ceiling=MAX_FINAL_LIMIT)
+    ledger.authorize_extension(first, ceiling=MAX_EXTENSION_LIMIT, legacy_bc=True)
+    ledger.authorize_extension(extra, ceiling=MAX_EXTENSION_LIMIT)
+    for n in range(27):
+        ledger.reserve(str(n), 500_000_000, "earlier", MAX_RUN)
+    for key in extra[:22]:
+        ledger.reserve(f"h01/{key}/mini", 250_000_000, "earlier", 300_000_000)
+    assert ledger.summary()["held_usd"] == 19
+    remaining = [f"h01/{k}/{a}" for k in extra[-2:] for a in EXTENSION_ARMS]
+    prior = f"h01/{extra[0]}/mini"
+    denied = [prior, "h01/org__repo-1/BC-Guard", "h01/org__repo-1/ABC-Guide", "h01i/org__repo-49/mini"]
+    for bad in denied:
+        with pytest.raises(ValueError, match="unstarted"):
+            ledger.authorize_completion([*remaining, bad], ceiling=MAX_COMPLETION_LIMIT)
+    with pytest.raises(ValueError, match="ceiling"):
+        ledger.authorize_completion(remaining, ceiling=MAX_COMPLETION_LIMIT + 1)
+    with pytest.raises(ValueError, match="distinct"):
+        ledger.authorize_completion(remaining * 2, ceiling=MAX_COMPLETION_LIMIT)
+    ledger.authorize_completion(remaining, ceiling=MAX_COMPLETION_LIMIT)
+    ledger = Ledger(tmp_path)
+    with pytest.raises(ValueError, match="already"):
+        ledger.authorize_completion(remaining, ceiling=MAX_COMPLETION_LIMIT)
+    for name in [*denied, f"h01/{extra[22]}/mini"]:
+        with pytest.raises(LimitReached):
+            ledger.reserve(name, 1, "outside grant", 300_000_000)
+
+    def try_complete(arm):
+        try:
+            return ledger.reserve(arm, 250_000_000, "new", 300_000_000)
+        except LimitReached:
+            return None
+
+    with ThreadPoolExecutor(4) as pool:
+        assert sum(bool(t) for t in pool.map(try_complete, remaining)) == 2
+    assert Ledger(tmp_path).summary()["held_usd"] == 19.5
