@@ -31,6 +31,13 @@ def test_paired_report_escapes_names_and_rejects_mixed_inputs(tmp_path):
     assert "Dev &lt;1&gt;" in html and "p__lib-27" in html
     assert "+100.0 个百分点" in html and "100.0%" in html and "$0.0400" in html
     assert "<script" not in html and "https://" not in html
+    assert "无缓存估价" in html
+    before = rows[0]["uncached_usd"]
+    rows[0]["uncached_usd"] = before + 0.7
+    csv_table(table, rows)
+    with pytest.raises(ValueError, match="Inconsistent"):
+        cohort("wrong price", tmp_path)
+    rows[0]["uncached_usd"] = before
     csv_table(table, [*rows, rows[0]])
     with pytest.raises(ValueError, match="Incomplete"):
         cohort("duplicate", tmp_path)
