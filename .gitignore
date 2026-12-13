@@ -1,0 +1,12 @@
+/secrets/
+.env*
+*.key
+**/*.pem
+runs/
+tmp/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
