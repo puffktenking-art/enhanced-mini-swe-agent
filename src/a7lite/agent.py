@@ -113,6 +113,7 @@ class Agent:
         if profile != "basic":
             rec_tests = []
             local_candidates = []
+            extras = []
             if "parse" in self.enabled:
                 parsed = parse_issue(issue)
                 summary = format_issue_summary(parsed)
@@ -120,7 +121,11 @@ class Agent:
                     context += "\nIssue clues: " + json.dumps(summary, ensure_ascii=False)
                 event("issue", **summary)
             if "rank" in self.enabled:
-                if "hybrid" in self.enabled:
+                if "hybrid-v2" in self.enabled:
+                    from .navigation.hybrid_v2 import initial
+                    local_candidates, extras, nav_text = initial(self.get_index(), issue, trace=("trace" in self.enabled))
+                    first = local_candidates[:3]
+                elif "hybrid" in self.enabled:
                     from .navigation.hybrid import locate, render
                     local_candidates = locate(self.get_index(), issue, trace=("trace" in self.enabled))
                     first, nav_text = local_candidates[:3], render(local_candidates)
@@ -129,7 +134,7 @@ class Agent:
                 if nav_text:
                     context += "\nNavigation clues (verify by reading):\n" + nav_text
                 if "followup" in self.enabled:
-                    self.followup = FollowUp(first)
+                    self.followup = FollowUp(first + extras)
             else:
                 first = self.get_index().find(issue, k=3)
                 context += "\nNavigation clues (verify by reading): " + json.dumps([clues(issue), first])
@@ -138,6 +143,8 @@ class Agent:
                 if rec_tests:
                     context += "\nRecommended public tests (good control candidates): " + json.dumps(rec_tests)
             local = {"local_candidates": local_candidates} if "hybrid" in self.enabled else {}
+            if "hybrid-v2" in self.enabled:
+                local = {"local_candidates": local_candidates, "supplemental": extras}
             event("retrieval", hits=first, recommended_tests=rec_tests, **local)
         system = SYSTEM
         if profile in ("full", "loop"):

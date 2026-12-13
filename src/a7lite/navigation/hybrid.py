@@ -164,6 +164,11 @@ def locate(index, issue, trace=True, k=8):
     if not issue.strip():
         raise ValueError("Empty query")
     lite = index.find(issue, k=32)
+    return fuse(index, issue, lite, trace, k)
+
+
+def fuse(index, issue, lite, trace=True, k=8):
+    """Reuse the same Lite ranking across offline variants."""
     ranked, imports = _local_rank(index, issue, trace)
     scores, items = defaultdict(float), {}
     defined = {s.path for s in index.items if s.symbol != "<module>"}

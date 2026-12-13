@@ -1,7 +1,8 @@
 param(
-    [ValidateSet('check','test','replay','audit','locate','docker','run','mini','grade','report')][string]$Action='check',
+    [ValidateSet('check','test','replay','audit','locate','locate-v2','docker','run','mini','grade','report')][string]$Action='check',
     [ValidateSet('basic','search','loop','full')][string]$Profile='full',
-    [ValidateSet('v0','plain','b','hybrid','bc','abc','full')][string]$Variant='full',
+    [ValidateSet('v0','plain','b','hybrid','hybrid-v2','bc','abc','full')][string]$Variant='full',
+    [ValidateSet('dev','first30','second30')][string]$Split='dev',
     [string]$Enable='',
     [string]$Disable='',
     [string]$Task,
@@ -43,6 +44,7 @@ try {
         'replay' { & $python -B scripts/replay_verify.py }
         'audit'  { & $python -B scripts/audit_runs.py }
         'locate' { & $python -B scripts/compare_navigation.py }
+        'locate-v2' { & $python -B scripts/compare_v2.py --split $Split }
         'docker' { & $python -B scripts/check_env.py --docker }
         'run'    {
             $cli = @('-B','run.py','--live','--profile',$Profile,'--variant',$Variant)

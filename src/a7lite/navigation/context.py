@@ -85,6 +85,9 @@ class Navigation(Index):
 
     def initial(self, issue, trace):
         hits = self.find(issue, k=3)
+        return self.format_initial(issue, trace, hits)
+
+    def format_initial(self, issue, trace, hits):
         lines = [f"#{i} {address(h)} ({h['why']})" for i, h in enumerate(hits, 1)]
         extras = []
         if self.links:
