@@ -176,7 +176,8 @@ def test_bundled_editor_is_never_replayed_as_a_test(tmp_path):
         assert final["submission"].count("_repair_demo = 17") == 1
 
 
-def test_correct_default_with_failing_custom_setting_is_rechecked(tmp_path):
+@pytest.mark.parametrize(("arm", "compact"), [("BC-Compact", True), ("BC-Guard", False)])
+def test_correct_default_with_failing_custom_setting_is_rechecked(tmp_path, arm, compact):
     from minisweagent.enhanced.patch.mini_agent import GUIDE
 
     from minisweagent.enhanced.repair.progress import CHECK_GUIDE
@@ -195,9 +196,10 @@ def test_correct_default_with_failing_custom_setting_is_rechecked(tmp_path):
         SUBMIT,
     ]
     with ExitStack() as stack:
-        agent = make_agent(stack, tmp_path, commands, "BC-Compact")
-        assert GUIDE not in agent.config.system_template and CHECK_GUIDE in agent.config.system_template
-        assert "Never add, edit or stage tests" in agent.config.system_template
+        agent = make_agent(stack, tmp_path, commands, arm)
+        assert (GUIDE not in agent.config.system_template) == compact
+        assert agent.config.system_template.count(CHECK_GUIDE) == 1
+        assert "Never add, edit or" in agent.config.system_template
         final = agent.run("Keep the control and support default and custom behavior.")
         assert agent.retried and agent.retry_issue and len(agent.reviews) == 2
         assert agent.reviews[0]["decision"]["status"] == "fail"
