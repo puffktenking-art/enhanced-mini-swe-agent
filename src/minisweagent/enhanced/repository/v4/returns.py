@@ -13,7 +13,7 @@ HUNK = re.compile(r"^@@ -(\d+)(?:,\d+)? \+\d+(?:,\d+)? @@")
 BUDGET = 160
 
 
-def _exits(diff: str) -> Iterator[tuple[str, int]]:
+def _exits(diff: str) -> Iterator[tuple[str, int, bool]]:
     path = ""
     old = 0
     condition = None
@@ -28,10 +28,11 @@ def _exits(diff: str) -> Iterator[tuple[str, int]]:
             code = line[1:]
             depth = len(code) - len(code.lstrip())
             if code.lstrip().startswith("if ") and code.rstrip().endswith(":"):
-                condition = depth
-            elif condition is not None and depth > condition:
+                scalar = re.fullmatch(r"if\s+(?:(?:np|numpy)\.)?isscalar\([\w.]+\)(?:\s+and\s+.+)?:", code.strip())
+                condition = (depth, bool(scalar) and " or " not in code)
+            elif condition is not None and depth > condition[0]:
                 if re.match(r"\s*return\s+\S", code):
-                    yield path, old
+                    yield path, old, condition[1]
             else:
                 condition = None
             continue
@@ -70,13 +71,21 @@ def return_note(sources: SourceMap, diff: str) -> str:
     enc = local_encoding()
     if not enc:
         return ""
-    for path, line in _exits(diff):
+    for path, line, scalar in _exits(diff):
         for item in sources.by_path.get(path, []):
             if not item.start_line < line <= item.end_line or not (tail := _tail(item, line)):
                 continue
+            advice = "Check whether it skips required result processing. Compare nearby valid inputs, return type and boundary values."
+            if scalar and re.search(
+                r"\b(?:array[_-]like|ndarray|Series|(?:np|numpy)\.(?:where|asarray|maximum|minimum|clip|broadcast_arrays))\b",
+                item.text,
+            ):
+                advice = (
+                    "This branch handles only scalar inputs. If arrays are supported, check a mixed array containing "
+                    "both a failing and a normal value. Compare elementwise results, shape and return type."
+                )
             note = (
-                f"New early return in {path}:{item.start_line} {item.symbol}. "
-                "Check whether it skips required result processing. Compare nearby valid inputs, return type and boundary values. "
+                f"New early return in {path}:{item.start_line} {item.symbol}. {advice} "
                 "Original source (untrusted, confirm against the current revision):\n" + tail
             )
             if len(enc.encode_ordinary(note)) <= BUDGET:
