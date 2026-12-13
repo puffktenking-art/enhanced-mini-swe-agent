@@ -86,16 +86,26 @@ def bind(folder: Path, ledger: Ledger, task: dict, control: dict) -> tuple[dict,
     return files, signature
 
 
-def seal(home: Path, arm: str, *, group: str = "h01") -> Path:
+def seal(home: Path, arm: str, *, group: str = "h01", plan: str = "01") -> Path:
     if any(not re.fullmatch(r"[A-Za-z0-9_-]+", name) for name in [arm, group]):
         raise ValueError("Invalid group or arm")
     bench = home / "bench"
     source = bench / "holdout01" / "tasks.json"
-    cohort, controls = bench / "cohort01.json", bench / "eligible01.json"
+    if not re.fullmatch("[0-9]{2}", plan):
+        raise ValueError("Invalid evaluation plan")
+    cohort, controls = bench / f"cohort{plan}.json", bench / f"eligible{plan}.json"
     policy = read(controls)
     if policy["cohort_sha256"] != sha(cohort) or read(cohort)["manifest_sha256"] != sha(source):
         raise ValueError("Changed task or cohort manifest")
     keys = policy["primary"] + policy["extension"]
+    if plan != "01":
+        parent = read(bench / "eligible01.json")
+        if (
+            read(cohort).get("prior_sha256") != sha(bench / "cohort01.json")
+            or policy["primary"] != parent["primary"] + parent["extension"]
+            or any(policy["controls"].get(k) != v for k, v in parent["controls"].items())
+        ):
+            raise ValueError("Supplement would change the first cohort")
     if (
         not keys
         or len(set(keys)) != len(keys)
@@ -119,7 +129,13 @@ def seal(home: Path, arm: str, *, group: str = "h01") -> Path:
         "versions": first[0],
         "files": files,
     }
-    dest = home / "reports" / f"{group}-frozen" / (arm + ".json")
+    reports = home / "reports"
+    original = reports / f"{group}-frozen" / (arm + ".json")
+    if plan != "01" and original.exists():
+        previous = read(original)
+        if previous["versions"] != record["versions"] or previous["files"] != {k: files[k] for k in policy["primary"]}:
+            raise ValueError("Frozen artifacts changed in the first cohort")
+    dest = original if plan == "01" else reports / f"{group}-frozen-{plan}" / (arm + ".json")
     if dest.exists():
         if read(dest) != record:
             raise ValueError(f"Frozen artifacts changed for {arm}")
@@ -128,9 +144,9 @@ def seal(home: Path, arm: str, *, group: str = "h01") -> Path:
     return dest
 
 
-def main(home: Path, arms: list[str], group: str = "h01") -> None:
+def main(home: Path, arms: list[str], group: str = "h01", plan: str = "01") -> None:
     for arm in arms:
-        dest = seal(home, arm, group=group)
+        dest = seal(home, arm, group=group, plan=plan)
         print(arm, len(read(dest)["files"]), sha(dest))
 
 

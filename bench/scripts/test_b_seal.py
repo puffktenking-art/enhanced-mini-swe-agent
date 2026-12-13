@@ -92,6 +92,22 @@ def test_empty_submission_counts_and_cannot_be_replaced(tmp_path):
     assert sha(dest) == frozen
 
 
+def test_supplement_cannot_replace_original_predictions_or_change_eligibility(tmp_path):
+    folder = prepare(tmp_path)
+    original = seal(tmp_path, "B-Trace")
+    d = tmp_path / "bench"
+    write(d / "cohort02.json", read(d / "cohort01.json") | {"prior_sha256": sha(d / "cohort01.json")})
+    extra = read(d / "eligible01.json") | {"cohort_sha256": sha(d / "cohort02.json")}
+    write(d / "eligible02.json", extra)
+    assert seal(tmp_path, "B-Trace", plan="02") != original
+    write(folder / "trajectory.json", {"replaced": True})
+    with pytest.raises(ValueError, match="Frozen artifacts"):
+        seal(tmp_path, "B-Trace", plan="02")
+    write(d / "eligible02.json", extra | {"primary": []})
+    with pytest.raises(ValueError, match="change the first cohort"):
+        seal(tmp_path, "B-Trace", plan="02")
+
+
 @pytest.mark.parametrize(
     ("mutation", "error"),
     [

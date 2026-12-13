@@ -40,3 +40,25 @@ def test_freeze_includes_input_fingerprint(tmp_path):
     write(src, tasks)
     with pytest.raises(ValueError, match="frozen"):
         freeze(src, dest)
+
+
+def test_supplement_keeps_the_original_and_draws_distinct_revisions_in_rounds(tmp_path):
+    src, first, joint = tmp_path / "tasks", tmp_path / "first", tmp_path / "joint"
+    rows = [
+        inputs()[0] | {"repo": r, "instance_id": f"{r}-{i}", "base_commit": str(i // 2)}
+        for r in "abc"
+        for i in range(10)
+    ]
+    write(src, rows)
+    original = freeze(src, first)
+    result = freeze(src, joint, prior=first, extra=4)
+    assert result["primary"] == original["primary"] + original["extension"]
+    added = result["extension"]
+    assert len(added) == 4 and len({r["repo"] for r in added[:3]}) == 3
+    assert len({(r["repo"], r["base_commit"]) for r in result["primary"] + added}) == 10
+    assert freeze(src, first) == original and freeze(src, joint, prior=first, extra=4) == result
+    with pytest.raises(ValueError, match="Insufficient"):
+        freeze(src, joint, prior=first, extra=20)
+    write(first, original | {"primary": []})
+    with pytest.raises(ValueError, match="unchanged"):
+        freeze(src, joint, prior=first, extra=4)
