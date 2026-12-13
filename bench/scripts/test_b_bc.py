@@ -7,7 +7,9 @@ from minisweagent.enhanced.guidance import ADAPTIVE, DYNAMIC, LIGHT
 def test_ablations_and_matched_primary_limits():
     assert [MODES["E" + str(i)] for i in range(5)] == [None, "V1", LIGHT, ADAPTIVE, DYNAMIC]
     assert {limits_for(f"E{i}") for i in range(5)} == {(250, 600_000_000)}
-    assert {limits_for(k) for k in ("mini", "SWE-agent", "B-Loop", "C", "BC-Trace")} == {(40, 300_000_000)}
+    assert {limits_for(k) for k in ("mini", "SWE-agent", "B-Loop", "C", "BC-Trace", "BC-Current", "ABC-Check")} == {
+        (40, 300_000_000)
+    }
 
 
 def test_only_exact_revision_checks_contribute():

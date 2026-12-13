@@ -155,6 +155,7 @@ def build_c(
         "BC-Recheck": RecheckC,
         "BC-Compact": CompactC,
         "BC-Guard": GuardC,
+        "BC-Current": GuardC,
     }
     if arm == "ABC-Check":
         from b_abc import CheckedABC
@@ -196,6 +197,7 @@ def summary(agent: MemberCAgent, diff: str) -> dict:
         "diagnoses": agent.diagnoses,
         "rejected": agent.rejected,
         "tools": agent.tools,
+        "feedback": asdict(agent.feedback),
         "selected": agent.index if diff else None,
         "revision": snapshot.revision if diff else None,
         "aligned": same,

@@ -40,6 +40,7 @@ TEAM = {
     "BC-Recheck": TRACE,
     "BC-Compact": TRACE,
     "BC-Guard": TRACE,
+    "BC-Current": TRACE,
     "ABC-Check": TRACE,
 }
 MODES = {

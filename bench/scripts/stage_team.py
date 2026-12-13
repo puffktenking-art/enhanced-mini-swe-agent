@@ -9,7 +9,7 @@ import tarfile
 from pathlib import Path, PureWindowsPath
 
 ROOT = Path(__file__).resolve().parents[2]
-C_REV = "043f2e05e4c250c590a60ce83d8816133516b1f4"
+C_REV = "3acd06629145c99637f2e487546a463e322bd379"
 A_REV = "0c950cb2c1be3e2e9e42ef3abad1bcd2d6b96c11"
 SHARED = "src/minisweagent/enhanced/__init__.py"
 PATHS = {
