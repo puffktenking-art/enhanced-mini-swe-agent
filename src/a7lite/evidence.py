@@ -80,7 +80,7 @@ def frontier_score(pairs: list[dict], verdict_fn) -> tuple[int, int, int, int, i
     return (no_regression, verified, fixed, kept, has_evidence, not_failed, known)
 
 
-def select_frontier(ws, checks, verdict_fn, use_frontier: bool) -> tuple[str, str]:
+def select_frontier(ws, checks, verdict_fn, use_frontier: bool, legacy=False) -> tuple[str, str]:
     """Select the best non-regressed snapshot from ws.history, never reverting to untested drafts over tested code."""
     original = ws.active
     if not use_frontier:
@@ -92,35 +92,40 @@ def select_frontier(ws, checks, verdict_fn, use_frontier: bool) -> tuple[str, st
             diff = ws.diff()
             if diff:
                 pairs = checks.pairs(diff)
-                status = verdict_fn(pairs)
+                status = checks.status(diff)
                 priority = {"VERIFIED": 3, "UNKNOWN": 2, "FAILED": 1, "REGRESSION": 0}[status]
-                has_evidence = int(any(p["after"] != "unknown" for p in pairs))
+                has_evidence = int(not legacy and any(p["after"] != "unknown" for p in pairs))
                 if priority:
                     candidates.append((has_evidence, priority, version == original, int(version[1:]), version))
         chosen = max(candidates)[-1] if candidates else "base"
         ws.restore(chosen)
         return chosen, ("Restored earlier candidate" if chosen != original else "")
 
-    orig_diff = ws.diff()
-    orig_score = frontier_score(checks.pairs(orig_diff), verdict_fn) if orig_diff else (0, 0, 0, 0, 0, 0, 0)
-    candidates = []
+    # Same checks in insertion order for every snapshot. Do not trade an already
+    # demonstrated pass for a larger number of unrelated passing tests.
+    incumbent = None
+    regressed = []
     for version in ws.history:
         ws.restore(version)
         diff = ws.diff()
         if not diff:
             continue
-        score = frontier_score(checks.pairs(diff), verdict_fn)
-        if score[0] == 1:  # no regression
-            candidates.append((score, version == original, int(version[1:]), version))
-    if not candidates:
-        ws.restore("base")
-        return "base", ("All non-empty candidates introduced a regression" if original != "base" else "")
-    best_score, _, _, best_version = max(candidates)
-    if best_version != original and (not orig_diff or orig_score[0] == 0 or best_score > orig_score):
-        ws.restore(best_version)
-        return best_version, f"Selected {best_version} with stronger verification frontier {best_score}"
-    ws.restore(original)
-    return original, ""
+        pairs = checks.pairs(diff)
+        score = frontier_score(pairs, lambda _: checks.status(diff))
+        if not score[0]:
+            regressed.append((score, version))
+            continue
+        passed = {i for i, p in enumerate(pairs) if p["after"] == "pass"}
+        if incumbent is None or (passed >= incumbent[1] and
+                                (score > incumbent[0] or (not passed and score == incumbent[0] and version == original))):
+            incumbent = score, passed, version
+    if incumbent is None:
+        chosen = max(regressed)[1] if regressed else "base"
+        ws.restore(chosen)
+        return chosen, ("Only regressed patches available; exported as REGRESSION" if regressed else "No patch")
+    chosen = incumbent[2]
+    ws.restore(chosen)
+    return chosen, ("Protected earlier passing checks on the frontier" if chosen != original else "")
 
 
 class ProgressTracker:

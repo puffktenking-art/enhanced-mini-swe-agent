@@ -38,7 +38,9 @@ class Navigation(Index):
             path, symbol = info["path"], info["symbol"]
             if is_test(path):
                 continue
-            lines = lines_cache.setdefault(path, files[path].splitlines())
+            if path not in lines_cache:
+                lines_cache[path] = files[path].splitlines()
+            lines = lines_cache[path]
             start, end = info["start"], info["end"]
             text = "\n".join(lines[start-1:min(end, start+159)])
             item = Snippet(path, symbol, start, end, text)

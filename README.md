@@ -1,6 +1,13 @@
 # A7-Lite
 
-单个 DeepSeek Flash Agent 在固定的公开仓库版本上读取、定位、编辑、验证和提交。代码来自本次独立实现，旧团队各版本号记录在 [baseline.json](baseline.json)。旧版的成绩只作历史参考。
+单个 DeepSeek Flash Agent 在固定的公开仓库版本上读取、定位、编辑、验证和提交。V1 移植了团队的部分模块，保留 Lite 的内存工作区和单一主循环。历史实验版本见 [baseline.json](baseline.json)。
+
+## 12 月 13 日实验版本
+
+- `a7-lite-v0` 保存最初 18 个项目文件。`a7-lite-v1-pilot` 保存本次审查时的集成代码和运行入口。部分实验在此之前完成，每轮以各自的 settings.json 和轨迹为准。
+- `feature/lite-v1` 当前分支让 B 的二次定位独立于 C 的诊断展示，让 A 的覆盖提示独立于 4.6 的提交复查。4.6 按检查身份保护已通过行为，候选证据不全时保留不丢失已有通过项的版本。
+- `./a7.ps1 audit` 仅用本地源码索引、快照和已有日志生成 [离线核查表](reports/offline-audit.md)。不启动模型、Docker 或正式判分。该表使用本机的 function-targets.json 作事后核对，线上模型看不到标注。
+- 代码来源为团队仓库 [A 的 Issue 解析及检查设计](https://github.com/puffktenking-art/enhanced-mini-swe-agent/tree/f6fbf7ddaaf366b04be88b60a947248d05e4f75e)、[B 的词法评分、V3-C 和 V5](https://github.com/puffktenking-art/enhanced-mini-swe-agent/tree/d0919ba6f929656188e2384bb8e6dc89e9871470/src/minisweagent/enhanced/repository)、[C 的日志解析和编辑恢复](https://github.com/puffktenking-art/enhanced-mini-swe-agent/tree/3acd06629145c99637f2e487546a463e322bd379/src/minisweagent/enhanced)。适配版调整了索引、证据和提交接口，未使用 Embedding 或额外模型。
 
 ## 先看已有结果
 
@@ -44,7 +51,8 @@
 |参数|含义|
 |---|---|
 |`-Variant v0`|原版 V0 轻量基线（关闭全部扩展模块）|
-|`-Variant b`|V0 + B 4.2（`rank`, `focus`, `links`, `trace`, `followup`）|
+|`-Variant plain`|当前统一主循环关闭全部增强，仍保留基础检索和配对检查。与 b 对比可单独检验 4.2 的增量。v0 另有旧版重试与选择规则。|
+|`-Variant b`|plain + B 4.2（`rank`, `focus`, `links`, `trace`, `followup`）|
 |`-Variant bc`|B 4.2 + C（`validate`, `recover`, `diagnose`）|
 |`-Variant abc`|B 4.2 + C + A（`parse`, `tests`, `probe`, `coverage`）|
 |`-Variant full`|完整 V1（A + B 4.2 + C + B 4.6 `evidence`, `frontier`, `review`）|
@@ -72,12 +80,12 @@
 |loop|同 search|当前工作版本测试，可返修|导出当前修改|
 |full|同 search|原版与候选配对，按补丁和输入缓存|统一复查和候选选择|
 
-四组使用同一循环，basic 是本项目的简化对照。若要和上游 mini 或旧 ABC 对比，需另外运行相同模型同预算的上游版本。search 与 loop 用于比较加入测试返修后的效果。系统不含 Embedding。没有独立的多模型委派。full 的 VERIFIED 仅代表公开检查满足证据规则，未知或目标仍失败时可能保留非空候选。若只剩明确引入回归的候选，则不导出该候选。
+四组使用同一循环，basic 是本项目的简化对照。search 与 loop 用于比较加入测试返修后的效果。full 的 VERIFIED 仅代表公开检查满足证据规则。启用 frontier 时，若所有非空候选都引入回归，会导出带 REGRESSION 标记的候选供核查。请勿自动合并。关闭 frontier 时旧选择器可能返回空补丁。
 
 ## 实现与限制
 
 - [入口](run.py) 加载 [配置](configs/dev.toml)，默认离线，只有 --live 允许发起请求。用本地时间换算北京时段估价，按高峰价和请求字节数保守预留。节假日、实际计量与缓存可能影响金额，最终以平台账单为准。限额按一次运行设置，不跨次累计。
-- [主循环](src/a7lite/agent.py) 处理工具、上下文、复查、选择。每题最多 40 次模型请求、8 次容器检查。时间限制在步骤边界检查，已启动的 I/O 或清理可能多耗时。
+- [主循环](src/a7lite/agent.py) 处理工具、上下文、复查、选择。当前默认每题最多 40 次模型请求、12 次容器检查，批次上限 ¥5。复现早期检查上限请用 `-MaxChecks 8`。时间限制在步骤边界检查，已启动的 I/O 或清理可能多耗时。
 - [导航](src/a7lite/retrieval.py) 提取题面符号和堆栈、BM25 排名、按名称估计一跳调用关系。动态派发无法完全解析。阅读按需取行。初始索引限 Python。
 - [编辑](src/a7lite/workspace.py) 直接读取 base_commit 的 Git 对象，使用内存快照。只允许编辑已有的生产 Python 文件，要求唯一匹配与语法有效。不会直接修改开发题仓库。
 - [验证](src/a7lite/verification.py) 在新容器核对文件树。生成阶段的 Python 探针和指定 pytest 均不挂载宿主机目录，不联网。命令结果不能替代独立判分。现阶段自写检查无法稳定区分测试本身的错误和产品缺陷。

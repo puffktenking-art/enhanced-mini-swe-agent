@@ -8,7 +8,7 @@ import subprocess
 import time
 import uuid
 from .evidence import qualify_check
-from .issue.quality import validate_probe
+from .issue.quality import coverage_gap, validate_probe
 from .workspace import digest
 
 
@@ -81,11 +81,12 @@ def verdict(pairs):
 
 class Checks:
     def __init__(self, task, limit, deadline, event, runner=docker_run, *,
-                 validate_probes=False, qualify_evidence=False, allowed_packages=None):
+                 validate_probes=False, qualify_evidence=False, allowed_packages=None, require_coverage=False):
         self.task, self.limit, self.deadline = task, limit, deadline
         self.event, self.runner = event, runner
         self.validate_probes = validate_probes
         self.qualify_evidence = qualify_evidence
+        self.require_coverage = require_coverage
         self.allowed_packages = set(allowed_packages or ())
         self.cache, self.specs, self.rejected = {}, {}, []
         self.runs = 0
@@ -133,8 +134,13 @@ class Checks:
             rows.append({"before": check_status(""), "after": check_status(patch), "role": role})
         return rows
 
+    def gap(self, patch):
+        if self.require_coverage and patch and verdict(self.pairs(patch)) == "VERIFIED":
+            return coverage_gap(patch, self.passing_bodies(patch, "issue"))
+        return ""
+
     def status(self, patch):
-        return verdict(self.pairs(patch)) if patch else "UNKNOWN"
+        return verdict(self.pairs(patch)) if patch and not self.gap(patch) else "UNKNOWN"
 
     def passing_bodies(self, patch, role="issue"):
         sha = digest(patch)

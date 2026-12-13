@@ -1,7 +1,7 @@
 param(
-    [ValidateSet('check','test','replay','docker','run','mini','grade','report')][string]$Action='check',
+    [ValidateSet('check','test','replay','audit','docker','run','mini','grade','report')][string]$Action='check',
     [ValidateSet('basic','search','loop','full')][string]$Profile='full',
-    [ValidateSet('v0','b','bc','abc','full')][string]$Variant='full',
+    [ValidateSet('v0','plain','b','bc','abc','full')][string]$Variant='full',
     [string]$Enable='',
     [string]$Disable='',
     [string]$Task,
@@ -23,6 +23,7 @@ try {
     $env:PYTHONUTF8 = '1'
     $env:PYTHONDONTWRITEBYTECODE = '1'
     $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
+    $env:LITELLM_LOCAL_MODEL_COST_MAP = 'True'
     if ($Action -in @('grade','report') -and $RunName -notmatch '^\d{8}-\d{6}-\d{6}-(full|loop|basic|search|mini)$') {
         throw 'Supply -RunName with the folder name printed by run.'
     }
@@ -40,6 +41,7 @@ try {
         }
         'test'   { & $python -B -m pytest -q --basetemp (Join-Path $env:TEMP ('pytest-'+[guid]::NewGuid().ToString('N'))) }
         'replay' { & $python -B scripts/replay_verify.py }
+        'audit'  { & $python -B scripts/audit_runs.py }
         'docker' { & $python -B scripts/check_env.py --docker }
         'run'    {
             $cli = @('-B','run.py','--live','--profile',$Profile,'--variant',$Variant)

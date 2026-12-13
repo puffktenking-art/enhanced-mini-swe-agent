@@ -6,7 +6,7 @@ GROUPS = {
     "b46": ("evidence", "frontier", "review"),
 }
 ARMS = {
-    "v0": (), "b": ("b42",), "bc": ("b42", "c"), "abc": ("b42", "c", "a"),
+    "v0": (), "plain": (), "b": ("b42",), "bc": ("b42", "c"), "abc": ("b42", "c", "a"),
     "full": tuple(GROUPS),
 }
 

@@ -7,9 +7,10 @@ from .verification import Checks, verdict
 from .deepseek import StopRun
 from .features import resolve as resolve_features
 from .issue.parser import parse as parse_issue
-from .issue.quality import coverage_gap, packages, recommend as recommend_tests, validate_probe
+from .issue.quality import packages, recommend as recommend_tests, validate_probe
+from .patch.diagnosis import CheckLog, parse as parse_log
 from .navigation.context import FollowUp, Navigation
-from .evidence import ProgressTracker, diagnose_check, frontier_score, select_frontier
+from .evidence import ProgressTracker, diagnose_check, select_frontier
 
 
 def tools_for(profile):
@@ -99,12 +100,12 @@ class Agent:
             **({"runner": runner} if runner else {}),
             validate_probes=("probe" in self.enabled),
             qualify_evidence=("evidence" in self.enabled),
+            require_coverage=("coverage" in self.enabled),
             allowed_packages=self.allowed_packages,
         )
         self.index = None
         self.followup = None
         self.progress = ProgressTracker() if "review" in self.enabled else None
-        self.coverage_warned = False
         event("config", profile=profile, variant=variant, enabled=sorted(self.enabled))
 
         issue = task["problem_statement"]
@@ -163,12 +164,17 @@ class Agent:
         return self.checks.status(self.ws.diff()) if self.profile == "full" else "UNKNOWN"
 
     def _attach_diagnosis(self, payload, result, patch, before_result=None):
-        if "diagnose" not in self.enabled:
-            return
-        diag = diagnose_check(result, patch, before_result)
-        payload["diagnosis"] = {k: v for k, v in diag.items() if k != "raw_locations"}
-        if self.followup is not None and diag["raw_locations"]:
-            sug = self.followup.suggest(self.get_index(), diag["raw_locations"])
+        # B can consume stack frames directly. C controls only the structured interpretation.
+        locations = []
+        if "diagnose" in self.enabled:
+            diag = diagnose_check(result, patch, before_result)
+            payload["diagnosis"] = {k: v for k, v in diag.items() if k != "raw_locations"}
+            locations = diag["raw_locations"]
+        elif self.followup is not None:
+            parsed = parse_log(CheckLog(result.get("output", ""), result.get("returncode")))
+            locations = [(loc.path, loc.line, loc.symbol) for loc in parsed.locations]
+        if self.followup is not None and locations and patch and payload.get("qualified") is not False:
+            sug = self.followup.suggest(self.get_index(), locations)
             if sug:
                 payload["followup_locations"] = sug
                 self.event("followup", suggestions=sug)
@@ -176,25 +182,13 @@ class Agent:
     def _better_snapshot(self):
         if "frontier" not in self.enabled:
             return None
-        current_diff = self.ws.diff()
-        cur_score = frontier_score(self.checks.pairs(current_diff), verdict) if current_diff else (0, 0, 0, 0, 0, 0, 0)
-        best = None
         original = self.ws.active
         try:
-            for version in self.ws.history:
-                if version == original:
-                    continue
-                self.ws.restore(version)
-                diff = self.ws.diff()
-                if not diff:
-                    continue
-                score = frontier_score(self.checks.pairs(diff), verdict)
-                if score[0] == 1 and score[4] > 0 and (cur_score[0] == 0 or score > cur_score):
-                    if best is None or score > best[0]:
-                        best = (score, version)
+            best, _ = select_frontier(self.ws, self.checks, verdict, use_frontier=True)
+            if best != original and self.status() == "VERIFIED":
+                return best
         finally:
             self.ws.restore(original)
-        return best[1] if best else None
 
     def _review_submit(self):
         w = self.ws
@@ -205,23 +199,25 @@ class Agent:
         state = self.status()
         self.event("review", version=w.active, status=state)
         missing = not self.checks.specs or len(set(self.checks.specs.values())) < 2
-        gap = ""
-        if "coverage" in self.enabled and state == "VERIFIED" and not self.coverage_warned:
-            gap = coverage_gap(w.diff(), self.checks.passing_bodies(w.diff(), "issue"))
+        gap = self.checks.gap(w.diff())
+        if gap:
+            self.event("coverage_gap", version=w.active, reason=gap)
         better = self._better_snapshot()
         # V0 keeps its built-in retry gate; in modular arms, "review" controls the submission gate.
-        use_gate = ("review" in self.enabled) or (not self.enabled)
-        if not use_gate:
+        legacy = self.variant == "v0" and not self.enabled
+        use_gate = "review" in self.enabled or legacy
+        if better or (not use_gate and not gap):
             return None
-        need_retry = (state in {"FAILED", "REGRESSION"} or missing or bool(gap) or bool(better))
-        if need_retry and self.retry < 1 and self.model.calls + 2 < self.cfg["max_steps"]:
+        need_retry = state in {"FAILED", "REGRESSION"} or missing or bool(gap)
+        room = legacy or (self.checks.runs < self.checks.limit and time.monotonic() + 15 < self.deadline)
+        if need_retry and room and self.retry < 1 and self.model.calls + 2 < self.cfg["max_steps"]:
             self.retry += 1
-            if gap:
-                self.coverage_warned = True
             pairs = []
             for (kind, body), role in self.checks.specs.items():
                 cand = self.checks.cache.get((digest(w.diff()), kind, body))
-                entry = {"check": body, "role": role, "candidate": cand}
+                entry = {"check": body if legacy else clip(body, 260), "role": role,
+                         "candidate": cand if legacy or not cand else
+                         {"status": cand["status"], "tail": cand.get("output", "")[-260:]}}
                 if "diagnose" in self.enabled and cand and cand.get("status") == "fail":
                     diag = diagnose_check(cand, w.diff(), self.checks.cache.get((digest(""), kind, body)))
                     entry["diagnosis"] = {k: v for k, v in diag.items() if k != "raw_locations"}
@@ -230,10 +226,7 @@ class Agent:
                    "next": "Fix confirmed failures. Add a missing focused issue/control check if feasible. Then submit again."}
             if gap:
                 out["coverage_gap"] = gap
-                out["next"] = gap + " Run that check and submit again."
-            if better:
-                out["better_snapshot"] = better
-                out["next"] = f"Earlier snapshot {better} has stronger check evidence; restore it or fix current failures before submitting."
+                out["next"] = gap + " Keep the current patch while checking, then submit again."
             return out
         return None
 
@@ -277,6 +270,8 @@ class Agent:
                     self._attach_diagnosis(res, res["original"], "")
                 elif cand and cand.get("status") == "fail":
                     self._attach_diagnosis(res, cand, w.diff(), res.get("original"))
+                if gap := self.checks.gap(w.diff()):
+                    res["coverage_gap"] = gap
                 return res
             if "probe" in self.enabled and arg["kind"] == "probe" and self.allowed_packages:
                 validate_probe(arg["body"], self.allowed_packages)
@@ -297,7 +292,8 @@ class Agent:
         if self.profile != "full":
             return
         previous = self.ws.active
-        chosen, reason = select_frontier(self.ws, self.checks, verdict, use_frontier=("frontier" in self.enabled))
+        chosen, reason = select_frontier(self.ws, self.checks, verdict, use_frontier=("frontier" in self.enabled),
+                                         legacy=self.variant == "v0" and not self.enabled)
         if previous != chosen or reason:
             self.event("fallback", previous=previous, selected=chosen, status=self.status(), reason=reason)
 
