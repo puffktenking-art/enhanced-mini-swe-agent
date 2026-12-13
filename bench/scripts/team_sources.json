@@ -1,0 +1,52 @@
+{
+  "b_base": "e267d989e88970c628297ac110d25ad5ed684dfa",
+  "a": "0c950cb2c1be3e2e9e42ef3abad1bcd2d6b96c11",
+  "c": "043f2e05e4c250c590a60ce83d8816133516b1f4",
+  "files": {
+    "a": [
+      "experiments/v7/gate.py",
+      "src/minisweagent/enhanced/issue/__init__.py",
+      "src/minisweagent/enhanced/issue/analyzer.py",
+      "src/minisweagent/enhanced/issue/models.py",
+      "src/minisweagent/enhanced/issue/parser.py",
+      "src/minisweagent/enhanced/issue/reproduction.py",
+      "src/minisweagent/enhanced/testing/__init__.py",
+      "src/minisweagent/enhanced/testing/core.py",
+      "src/minisweagent/enhanced/testing/feedback.py",
+      "tests/enhanced/test_issue.py",
+      "tests/enhanced/test_issue_real_inputs.py",
+      "tests/enhanced/test_testing.py",
+      "tests/enhanced/test_v7_gate.py"
+    ],
+    "c": [
+      "experiments/patch_diagnosis/mini_c_only.py",
+      "src/minisweagent/config/enhanced/patch.yaml",
+      "src/minisweagent/enhanced/adapters.py",
+      "src/minisweagent/enhanced/contracts.py",
+      "src/minisweagent/enhanced/diagnosis/__init__.py",
+      "src/minisweagent/enhanced/diagnosis/classifier.py",
+      "src/minisweagent/enhanced/diagnosis/feedback.py",
+      "src/minisweagent/enhanced/diagnosis/log_parser.py",
+      "src/minisweagent/enhanced/diagnosis/root_cause.py",
+      "src/minisweagent/enhanced/events.py",
+      "src/minisweagent/enhanced/orchestrator.py",
+      "src/minisweagent/enhanced/patch/__init__.py",
+      "src/minisweagent/enhanced/patch/adaptive.py",
+      "src/minisweagent/enhanced/patch/generator.py",
+      "src/minisweagent/enhanced/patch/mini_agent.py",
+      "src/minisweagent/enhanced/patch/planner.py",
+      "src/minisweagent/enhanced/patch/recovery.py",
+      "src/minisweagent/enhanced/patch/validator.py",
+      "src/minisweagent/enhanced/patch/visible_check.py",
+      "src/minisweagent/enhanced/testing/public_checkout.sh",
+      "src/minisweagent/enhanced/versioning/__init__.py",
+      "src/minisweagent/enhanced/versioning/manager.py",
+      "src/minisweagent/enhanced/versioning/snapshot.py",
+      "tests/enhanced/test_diagnosis.py",
+      "tests/enhanced/test_exception_probe.py",
+      "tests/enhanced/test_mini_c_only.py",
+      "tests/enhanced/test_service.py",
+      "tests/enhanced/test_versions.py"
+    ]
+  }
+}
