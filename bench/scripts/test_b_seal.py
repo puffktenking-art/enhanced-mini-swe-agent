@@ -58,8 +58,14 @@ def test_abc_requires_matching_issue_and_final_review(tmp_path):
         | {
             "patch_sha256": sha(patch),
             "patch_bytes": len(patch.read_bytes()),
-            "c": {"submitted_sha256": sha(patch), "aligned": True},
+            "c": {
+                "submitted_sha256": sha(patch),
+                "aligned": True,
+                "feedback": {"preview": False, "review": False, "separate_checks": False},
+            },
             "a": {
+                "aligned": False,
+                "cue_shown": False,
                 "model_calls": 0,
                 "submitted_sha256": sha(patch),
                 "issue_sha256": header["issue_sha256"],

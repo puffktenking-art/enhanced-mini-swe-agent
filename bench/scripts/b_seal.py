@@ -26,9 +26,11 @@ def validate_review(data: dict) -> None:
             or (data["patch_bytes"] and (not a["reviews"] or a["reviews"][-1]["candidate"] != data["patch_sha256"]))
         ):
             raise ValueError(f"Wrong A review for {ident}")
-    if arm in ("BC-Current", "BC-Preview"):
+        if a.get("aligned", False) != arm.startswith("ABC-Guide") or (a.get("cue_shown") and not a.get("aligned")):
+            raise ValueError(f"Wrong A mode for {ident}")
+    if arm in ("BC-Current", "BC-Preview") or arm.startswith("ABC-"):
         modes = data["c"]["feedback"]
-        if any(modes[k] != (arm == "BC-Preview") for k in ("preview", "review", "separate_checks")):
+        if any(modes[k] != arm.endswith("-Preview") for k in ("preview", "review", "separate_checks")):
             raise ValueError(f"Wrong C settings for {ident}")
 
 

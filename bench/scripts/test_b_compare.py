@@ -79,12 +79,14 @@ def test_c_options_and_a_controls_are_bound_to_the_observed_revision():
     run["c"]["feedback"]["review"] = True
     assert measure(run, grade)["preview_enabled"] == 1
     run.update(
-        arm="ABC-Check",
+        arm="ABC-Check-Preview",
         versions={"a": "a", "b": "b", "c": "c"},
         a={
             "issue_sha256": "i",
             "submitted_sha256": "p",
             "model_calls": 0,
+            "aligned": False,
+            "cue_shown": False,
             "original_passed": 1,
             "control": {"check": "selected"},
             "reviews": [{"candidate": "p", "corrected": False}],
@@ -94,10 +96,17 @@ def test_c_options_and_a_controls_are_bound_to_the_observed_revision():
     with pytest.raises(ValueError, match="selected control"):
         measure(run, grade)
     run["c"]["checks"]["a_control"]["id"] = "selected"
-    assert summarize([measure(run, grade)], ["ABC-Check"])["ABC-Check"]["joint"]["a_paired"] == 1
+    assert summarize([measure(run, grade)], [run["arm"]])[run["arm"]]["joint"]["a_paired"] == 1
     run["c"]["checks"]["a_control"]["current"] = "UNAVAILABLE"
     row = measure(run, grade)
     assert row["a_selected"] and not row["a_paired"]
+    with pytest.raises(ValueError, match="C settings"):
+        measure(run | {"arm": "ABC-Check"}, grade)
+    run["arm"] = "ABC-Guide-Preview"
+    with pytest.raises(ValueError, match="A mode"):
+        measure(run, grade)
+    run["a"].update(aligned=True, cue_shown=True)
+    assert measure(run, grade)["a_cue"] == 1
 
 
 def test_reject_a_cherry_picked_or_mismatched_grade():
