@@ -6,9 +6,9 @@ from b_budget import Ledger
 from b_seal import PROTOCOL, seal
 
 
-def prepare(home, key="org__project-10", arm="B-Trace"):
+def prepare(home, key="org__project-10", arm="B-Trace", group="h01"):
     bench = home / "bench"
-    folder = home / "runs" / "paid" / "h01" / key / arm
+    folder = home / "runs" / "paid" / group / key / arm
     task = {"instance_id": key, "problem_statement": "example", "base_commit": "a", "image_id": "img"}
     source = bench / "holdout01" / "tasks.json"
     write(source, [task])
@@ -22,7 +22,7 @@ def prepare(home, key="org__project-10", arm="B-Trace"):
     header = PROTOCOL | {
         "instance_id": key,
         "arm": arm,
-        "group": "h01",
+        "group": group,
         "split": "holdout01",
         "pin": {"digest": "img"},
         "revision": "a",
@@ -33,7 +33,7 @@ def prepare(home, key="org__project-10", arm="B-Trace"):
     write(folder / "manifest.json", header)
     write(folder / "trajectory.json", {"messages": []})
     ledger = Ledger(home / "accounting")
-    ident = f"h01/{key}/{arm}"
+    ident = f"{group}/{key}/{arm}"
     ticket = ledger.reserve(ident, 100000, "hash", 100000)
     ledger.finish(ticket, {"prompt_tokens": 20, "completion_tokens": 1})
     patch = folder / "prediction.patch"
@@ -43,6 +43,36 @@ def prepare(home, key="org__project-10", arm="B-Trace"):
         header | {"usage": ledger.summary(ident), "calls": 1, "patch_sha256": sha(patch), "patch_bytes": 0},
     )
     return folder
+
+
+def test_recovery_preserves_interrupted_spend_and_rejects_changed_inputs(tmp_path):
+    other = prepare(tmp_path, group="h01i")
+    original = other.parents[2] / "h01" / other.parent.name / other.name
+    manifest = read(other / "manifest.json") | {"group": "h01"}
+    write(original / "manifest.json", manifest | {"driver_sha256": "new"})
+    ledger = Ledger(tmp_path / "accounting")
+    ident = f"h01/{other.parent.name}/{other.name}"
+    ledger.reserve(ident, 50000, "hash", 100000)
+    error = {"reason": "Request did not complete. Reservation retained.", "usage": ledger.summary(ident)}
+    write(original / "error.json", error)
+    with pytest.raises(ValueError, match="original protocol"):
+        seal(tmp_path, other.name, recovery_group="h01i")
+    write(original / "manifest.json", manifest)
+    write(original / "error.json", error | {"usage": {}})
+    with pytest.raises(ValueError, match="reservation"):
+        seal(tmp_path, other.name, recovery_group="h01i")
+    write(original / "error.json", error)
+    record = read(seal(tmp_path, other.name, recovery_group="h01i"))["files"][other.parent.name]
+    assert record["recovery_group"] == "h01i" and record["interrupted_usage"] == error["usage"]
+    assert record["original"]["error.json"] == sha(original / "error.json")
+    assert record["prediction.patch"] == sha(other / "prediction.patch")
+
+
+def test_completed_empty_patch_blocks_recovery(tmp_path):
+    folder = prepare(tmp_path)
+    prepare(tmp_path, group="h01i")
+    with pytest.raises(ValueError, match="existing prediction"):
+        seal(tmp_path, folder.name, recovery_group="h01i")
 
 
 def test_abc_requires_matching_issue_and_final_review(tmp_path):

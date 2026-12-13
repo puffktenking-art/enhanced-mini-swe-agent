@@ -91,8 +91,35 @@ def bind(folder: Path, ledger: Ledger, task: dict, control: dict) -> tuple[dict,
     return files, signature
 
 
-def seal(home: Path, arm: str, *, group: str = "h01", plan: str = "01") -> Path:
-    if any(not re.fullmatch(r"[A-Za-z0-9_-]+", name) for name in [arm, group]):
+def interruption(original: Path, replacement: Path, ledger: Ledger) -> dict:
+    """Allow one independent run only after a recorded transport failure with no prediction."""
+    group, key, arm = original.parts[-3:]
+    if any((original / name).exists() for name in ("result.json", "prediction.patch")):
+        raise ValueError("Cannot replace an existing prediction")
+    error = read(original / "error.json")
+    if (
+        error["reason"]
+        not in {
+            "Transport ConnectTimeout. Reservation retained.",
+            "Transport SSLError. Reservation retained.",
+            "Request did not complete. Reservation retained.",
+        }
+        or error["usage"] != ledger.summary(f"{group}/{key}/{arm}")
+        or error["usage"]["requests"].get("reserved") != 1
+    ):
+        raise ValueError("Missing transport failure or reservation")
+    if read(original / "manifest.json") != read(replacement / "manifest.json") | {"group": group}:
+        raise ValueError("Recovery changed the original protocol")
+    return {
+        "recovery_group": replacement.parts[-3],
+        "original": {name: sha(original / name) for name in ("manifest.json", "error.json")},
+        "interrupted_usage": error["usage"],
+    }
+
+
+def seal(home: Path, arm: str, *, group: str = "h01", plan: str = "01", recovery_group: str = "") -> Path:
+    names = [arm, group] + ([recovery_group] if recovery_group else [])
+    if group == recovery_group or any(not re.fullmatch(r"[A-Za-z0-9_-]+", name) for name in names):
         raise ValueError("Invalid group or arm")
     bench = home / "bench"
     source = bench / "holdout01" / "tasks.json"
@@ -123,7 +150,13 @@ def seal(home: Path, arm: str, *, group: str = "h01", plan: str = "01") -> Path:
     files = {}
     for key in keys:
         folder = home / "runs" / "paid" / group / key / arm
+        recovery = folder.parents[2] / recovery_group / key / arm
+        audit = {}
+        if recovery_group and recovery.exists():
+            audit = interruption(folder, recovery, ledger)
+            folder = recovery
         files[key], signature = bind(folder, ledger, tasks[key], policy["controls"][key])
+        files[key].update(audit)
         if first is not None and first != signature:
             raise ValueError(f"Mixed revisions in {arm}")
         first = signature
@@ -149,9 +182,9 @@ def seal(home: Path, arm: str, *, group: str = "h01", plan: str = "01") -> Path:
     return dest
 
 
-def main(home: Path, arms: list[str], group: str = "h01", plan: str = "01") -> None:
+def main(home: Path, arms: list[str], group: str = "h01", plan: str = "01", recovery_group: str = "") -> None:
     for arm in arms:
-        dest = seal(home, arm, group=group, plan=plan)
+        dest = seal(home, arm, group=group, plan=plan, recovery_group=recovery_group)
         print(arm, len(read(dest)["files"]), sha(dest))
 
 
