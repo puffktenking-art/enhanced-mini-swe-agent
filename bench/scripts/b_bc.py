@@ -121,6 +121,43 @@ class GuardC(CompactC):
     compact_guide = False
 
 
+class PreviewC(GuardC):
+    """Respect C's numbered previews during B's stall, retry and export checks."""
+
+    after_revision = "rerun and inspect the new C preview."
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, feedback={"preview": True, "separate_checks": True, "review": True}, **kwargs)
+
+    def _submission_hint(self, *, prepare: bool = False) -> str:
+        if self.blocked_edit:
+            return self.blocked_edit.hint()
+        if not self._active() or self.preview.number != self.index:
+            return "Check the production diff and obtain a current numbered C preview before submitting."
+        if self.preview.complete:
+            return f"After verifying this preview, use C_SUBMIT {self.index} alone."
+        return super()._submission_hint(prepare=True)
+
+    def _submission_feedback(self, number: int) -> dict | None:
+        if (
+            self.blocked_edit
+            or not self._active()
+            or self.preview.number != number
+            or self._diff() != self.saved[number][0]
+        ):
+            self.events.record("b46_stale_preview", requested=number, active=self.index)
+            return {"returncode": 1, "output": self._submission_hint(), "exception_info": ""}
+        return None
+
+    def _recover(self, reason: str) -> None:
+        if self.blocked_edit or self.preview.number != self.index or not self.preview.complete:
+            return
+        super()._recover(reason)
+
+    def paired_summary(self, diff: str) -> dict:
+        return super().paired_summary(diff) | {"previewed": self.preview.number, "reviewed": self.reviewed}
+
+
 def check_original(task: dict, pin: dict, command: str) -> dict:
     invalid = {"returncode": -1, "output": "", "exception_info": "Original check unavailable"}
     try:
@@ -156,6 +193,7 @@ def build_c(
         "BC-Compact": CompactC,
         "BC-Guard": GuardC,
         "BC-Current": GuardC,
+        "BC-Preview": PreviewC,
     }
     if arm == "ABC-Check":
         from b_abc import CheckedABC

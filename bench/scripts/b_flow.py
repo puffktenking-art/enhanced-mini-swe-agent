@@ -2,7 +2,6 @@
 
 from minisweagent.enhanced.patch.validator import PatchError
 
-from minisweagent.enhanced.repair.progress import SUBMIT
 from minisweagent.enhanced.repair.stall import StallWindow
 from minisweagent.enhanced.repository.v4.state import owner_note
 from minisweagent.exceptions import LimitsExceeded, Submitted
@@ -80,7 +79,7 @@ class FlowMixin:
             self.events.record("b46_stall_warning", call=self.n_calls, snapshot=self.index)
             note = (
                 "No new edit or check result in six calls. Fix a known failure or run one focused assertion. "
-                "If ready, prepare patch.txt with git diff HEAD > patch.txt. " + SUBMIT
+                + self._submission_hint(prepare=True)
             )
             self.add_messages(self.model.format_message(role="user", content=note, extra={"source": "b46_stall"}))
         try:

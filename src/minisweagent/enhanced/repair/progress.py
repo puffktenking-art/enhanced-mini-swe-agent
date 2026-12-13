@@ -23,7 +23,7 @@ class ProgressGuard:
     events: list[dict] = field(default_factory=list)
     has_patch: bool = False
 
-    def observe(self, step: int, command: str, output: str, returncode: int) -> str:
+    def observe(self, step: int, command: str, output: str, returncode: int, *, submit: str = SUBMIT) -> str:
         if len(self.events) >= 2 or not command.strip():
             return ""
         self.has_patch |= returncode == 0 and ("patch.txt" in command or "diff --git a/" in output)
@@ -31,11 +31,12 @@ class ProgressGuard:
         self.history.append(key)
         if MARKER in command and any(line.strip() == MARKER for line in output.splitlines()):
             reason = "unrecognized_submission"
-            text = "The previous action did not submit. The marker must be the first output line. " + SUBMIT
+            text = "The previous action did not submit. "
+            text += ("The marker must be the first output line. " if submit == SUBMIT else "") + submit
         elif self.history.count(key) >= 3:
             reason = "repeated_action"
             text = "You repeated an identical action and observation three times. "
-            text += SUBMIT if self.has_patch else "Use a different source location or test a specific assumption."
+            text += submit if self.has_patch else "Use a different source location or test a specific assumption."
         else:
             return ""
         self.events.append({"step": step, "reason": reason, "observation": key})
@@ -44,6 +45,9 @@ class ProgressGuard:
 
 
 class ProgressMixin:
+    def _submission_hint(self, *, prepare: bool = False) -> str:
+        return ("If ready, prepare patch.txt with git diff HEAD > patch.txt. " if prepare else "") + SUBMIT
+
     def __init__(self, *args, progress_guard: bool = True, **kwargs):
         super().__init__(*args, **kwargs)
         self.progress_guard = ProgressGuard() if progress_guard else None
@@ -62,6 +66,7 @@ class ProgressMixin:
                 action.get("command", ""),
                 extra.get("raw_output") or obs.get("content") or "",
                 extra["returncode"],
+                submit=self._submission_hint(),
             )
             if note:
                 self.add_messages(

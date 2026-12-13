@@ -224,3 +224,33 @@ def test_real_timeout_has_no_verdict_or_baseline_and_only_skips_on_same_snapshot
         assert observations[2]["returncode"] == -1
         assert observations[2]["raw_output"] == "Skipped. " + agent.timeout_hint
         assert [n for n, o in enumerate(observations) if o.get("exception_type") == "TimeoutExpired"] == [1, 4]
+
+
+def test_preview_survives_combined_failure_and_only_exports_a_restored_revision(tmp_path):
+    from b_bc import summary
+    from minisweagent.enhanced.patch.visible_check import check_id
+
+    combined = INTENT + "\ngit diff HEAD"
+    commands = [combined, FIRST, SECOND, "C_SUBMIT 1", "git diff HEAD && C_RESTORE 1", "C_SUBMIT 1"]
+    with ExitStack() as stack:
+        agent = make_agent(stack, tmp_path, commands, "BC-Preview")
+        final = agent.run("Implement the feature and discard the extra edit.")
+        report = summary(agent, final["submission"])
+        assert report["selected"] == 1 and report["feedback"]["review"]
+        assert agent.outcomes[0, check_id(INTENT)] == "FAILED"
+        assert agent.outcomes[1, check_id(INTENT)] == "PASSED"
+        assert not agent.replayed and not agent.split_count and agent.reviewed
+        assert report["improved"] == 1 and "_compatible" not in final["submission"]
+        assert "C_SUBMIT 1" in agent._submission_hint() and "patch.txt" not in agent._submission_hint()
+        assert agent.n_calls == len(commands)
+
+
+def test_preview_regression_retry_has_the_live_snapshot_number(tmp_path):
+    commands = [CONTROL, FIRST, SECOND, "C_SUBMIT 2", "C_RESTORE 1", "C_SUBMIT 1"]
+    with ExitStack() as stack:
+        agent = make_agent(stack, tmp_path, commands, "BC-Preview")
+        final = agent.run("Do not break the existing API while exposing the feature.")
+        assert agent.retried and agent.index == 1
+        assert agent.paired_summary(final["submission"])["previewed"] == 1
+        assert "_compatible" not in final["submission"] and "_repair_demo" in final["submission"]
+        assert agent.reviews[0]["decision"]["status"] == "fail"

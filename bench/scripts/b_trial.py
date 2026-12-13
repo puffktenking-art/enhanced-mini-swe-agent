@@ -41,6 +41,7 @@ TEAM = {
     "BC-Compact": TRACE,
     "BC-Guard": TRACE,
     "BC-Current": TRACE,
+    "BC-Preview": TRACE,
     "ABC-Check": TRACE,
 }
 MODES = {
@@ -96,12 +97,15 @@ def hints_for(data: Path, task: dict, variant: str, workspace_root: Path, *, inc
         return hints
 
 
-def smoke_model():
+def smoke_model(*, preview: bool = False):
     commands = [
         "pwd; git rev-parse HEAD; git status --porcelain",
         "printf '%s\\n' '# isolated smoke' > b_smoke.py; git add b_smoke.py; git diff --binary HEAD > patch.txt",
         "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt",
     ]
+    if preview:
+        commands[1] = commands[1].partition("; git diff")[0]
+        commands[2] = "C_SUBMIT 1"
     return DeterministicModel(outputs=[make_output("", [{"command": c}], 0) for c in commands])
 
 
@@ -229,7 +233,7 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
     if arm == "SWE-agent":
         model = client
     else:
-        model = MeteredMini(client, config["model"]) if client else smoke_model()
+        model = MeteredMini(client, config["model"]) if client else smoke_model(preview=arm == "BC-Preview")
     started = time.monotonic()
     print("start", ident, mode, flush=True)
     with ExitStack() as stack:
