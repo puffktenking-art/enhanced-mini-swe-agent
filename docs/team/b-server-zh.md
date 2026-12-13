@@ -53,7 +53,8 @@ python -m pytest -q tests/enhanced/test_failure_routing.py tests/enhanced/test_v
 |检索交付与动态更新|`src/minisweagent/enhanced/guidance.py`|
 |4.6 独立模块|`src/minisweagent/enhanced/repair/`、`repair_agent.py`|
 |B 给 C 的接入点|`src/minisweagent/enhanced/mini_bc.py`|
-|联合实验和快照复核|`bench/scripts/b_trial.py`、`b_bc.py`、`b_paired.py`、`b_flow.py`|
+|联合实验和快照复核|`bench/scripts/b_trial.py`、`b_bc.py`、`b_paired.py`、`b_flow.py`、`b_recheck.py`|
+|公开回归测试选择和复核|`repository/v4/catalog.py`、`bench/scripts/b_abc.py`、`b_alignment.py`|
 
 Light 仍保留 V1 排序。置信度、新证据过滤、二次检索、调用链和公开测试导航均有对应的独立实验组。原四题的 E0 至 E4 都关闭 4.6。B-Trace 使用短导航、复现与对照提示以及重复动作检查。BC-Paired 进一步复核当前补丁的公开检查，BC-Flow 还会识别停滞、拒绝确认有回归的补丁。
 
@@ -68,7 +69,7 @@ python -m pytest -q -ra tests/enhanced --ignore=tests/enhanced/test_mini_bc.py \
 
 ## 可选的 B+C 联调测试
 
-先完成上面的环境设置。下面在一个新目录组合 B 当前提交和 C 的固定提交 `043f2e0`。脚本会在遇到有冲突的同名文件时停止，并将完整的提交号写入 `team.json`。本地未提交的工作不会被导出。
+先完成上面的环境设置。下面在一个新目录组合 B 当前提交和 C 的固定提交 `3acd066`。脚本会在遇到有冲突的同名文件时停止，并将完整的提交号写入 `team.json`。本地未提交的工作不会被导出。复现旧版 C 时，给 `stage_team.py` 传入 `--c 043f2e05e4c250c590a60ce83d8816133516b1f4`，同时用 `--b` 指定相应实验的 B 完整提交号。
 
 ~~~bash
 git fetch origin feature/patch-diagnosis
@@ -82,6 +83,21 @@ python bench/scripts/stage_team.py "$BC_DIR" &&
 仅在这个临时目录中导入 C 的依赖。不要把临时目录提交回 B 分支。直接在纯 B 分支运行 `test_mini_bc.py` 会缺少 C 的 contracts、patch 和 versioning 等模块。
 
 `light.cmd`、`light.ps1` 和 `run-bc.ps1` 是早期 Windows 入口，仍依赖当时的本机目录。新的运行和评测入口在 `bench/scripts/`，环境、数据和镜像单独准备。设置 `B_PAIRED_DATA` 指向含有公开任务清单和归档的 Dev 目录后，可以在组合目录执行 `python -m pytest -q bench/scripts/test_b_paired.py`，需要已缓存的 pydicom 开发镜像。此组使用固定动作，不调用模型服务。
+
+## 加入 A 的通用模块
+
+当前固定 A 为 `0c950cb`。脚本只提取题面分析、复现计划、测试选择和比较，以及验证门限与对应单元测试。它不会复制按题号编写的修复脚本或历史实验产物。复现时需要本地已有这三个版本的 Git 对象。
+
+~~~bash
+git fetch origin feature/member-a-v8.1-eb6ae5f feature/patch-diagnosis
+ABC_DIR="$(mktemp -d "$TMPDIR/abc.XXXXXX")/stage"
+python bench/scripts/stage_team.py "$ABC_DIR" --a &&
+(cd "$ABC_DIR" && PYTHONPATH="$ABC_DIR/src:$ABC_DIR/bench/scripts:$ABC_DIR" \
+    python -m pytest -q -ra tests/enhanced/test_issue.py tests/enhanced/test_testing.py \
+    tests/enhanced/test_v7_gate.py bench/scripts/test_b_abc.py)
+~~~
+
+不设置 `B_PAIRED_DATA` 时，涉及真实镜像的检查会跳过。准备好公开 Dev 数据和开发镜像后，设置该变量并再次运行即可。联合实验依次检验 B、B+C 和 A+B+C。A 的选测只使用原始检出中的公开测试。原始检出没有通过的候选测试无法用来证明补丁引入了回归。
 
 ## 保存服务器上的修改
 
