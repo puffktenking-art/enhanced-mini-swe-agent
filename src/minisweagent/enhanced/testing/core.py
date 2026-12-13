@@ -118,12 +118,12 @@ def _invoke(env: Any, payload: dict, python: str, timeout: float) -> tuple[dict,
     argv = [python, "-c", _RUNNER, json.dumps(payload)]
     # cmd.exe cannot parse a POSIX-quoted multiline Python command.
     command = argv if os.name == "nt" and isinstance(env, LocalEnvironment) else shlex.join(argv)
-    start = time.monotonic()
+    start = time.perf_counter()
     try:
         raw = env.execute({"command": command}, timeout=timeout)
     except Exception as error:
         raw = {"returncode": -1, "output": "", "exception_info": f"{type(error).__name__}: {error}"}
-    elapsed = time.monotonic() - start
+    elapsed = time.perf_counter() - start
     output = str(raw.get("output", ""))
     lines = [line[len(marker) :] for line in output.splitlines() if line.startswith(marker)]
     try:
@@ -350,7 +350,9 @@ def execute(plan: dict, env: Any, revision: str) -> dict:
     label = re.sub(r"[^A-Za-z0-9_.-]", "_", str(revision))[:60] or "revision"
     directory = Path(plan["evidence_dir"]) / f"{label}-{uuid.uuid4().hex}"
     directory.mkdir(parents=True, exist_ok=False)
-    start = time.monotonic()
+    # Short wall budgets need finer resolution than GetTickCount64 on Windows Python 3.11.
+    start = time.perf_counter()
+    exhausted = False
     results = {}
     tiers = {"direct": 0, "related": 1, "regression": 2}
     staged = plan.get("ranking_enabled", True)
@@ -369,8 +371,8 @@ def execute(plan: dict, env: Any, revision: str) -> dict:
                 "blocking_tiers": blocking,
             }
             continue
-        remaining = plan["max_seconds"] - (time.monotonic() - start)
-        if remaining <= 0:
+        remaining = plan["max_seconds"] - (time.perf_counter() - start)
+        if exhausted or remaining <= 0:
             results[test_id] = {"status": "budget_exhausted", "duration": 0, "tier": tier}
             continue
         data, raw, elapsed = _invoke(
@@ -393,6 +395,8 @@ def execute(plan: dict, env: Any, revision: str) -> dict:
         status = report.get("status", "no_result")
         if timeout:
             status = "timeout"
+            # A command whose deadline was the entire remaining budget leaves no further slot.
+            exhausted = remaining <= plan["timeout_per_test"]
         elif error or raw.get("returncode") != 0 or (data and data.get("returncode") not in {0, 1}):
             status = "error"
         elif data.get("returncode") == 1 and status not in {"failed", "error", "xpassed"}:
@@ -413,7 +417,7 @@ def execute(plan: dict, env: Any, revision: str) -> dict:
     report = {
         "revision": revision,
         "tests": results,
-        "duration": time.monotonic() - start,
+        "duration": time.perf_counter() - start,
         "evidence_dir": str(directory),
         "complete": all(
             row["status"] in {"passed", "failed", "skipped", "xfailed", "xpassed"} for row in results.values()
