@@ -8,7 +8,12 @@ from pathlib import Path
 import typer
 from jinja2 import Environment, StrictUndefined
 
-LABELS = {"mini": "mini-SWE-agent", "B-Trace": "B"}
+LABELS = {
+    "mini": "mini-SWE-agent",
+    "B-Trace": "B 单独",
+    "ABC-Guide": "完整体 · 旧 C",
+    "ABC-Guide-Preview": "完整体 · 新 C",
+}
 
 
 def cohort(title: str, folder: Path) -> dict:
@@ -30,11 +35,13 @@ def cohort(title: str, folder: Path) -> dict:
     for index, arm in enumerate(arms):
         data = summary[arm]
         costs = sum(float(pairs[k, arm]["charged_usd"]) for k in keys)
+        uncached = sum(float(pairs[k, arm]["uncached_usd"]) for k in keys)
         if (
             data["n"] != len(keys)
             or data["resolved"] != sum(values[index] for values in matrix.values())
             or any(values[index] not in {0, 1} for values in matrix.values())
             or not math.isclose(data["usd"], costs, abs_tol=1e-9)
+            or not math.isclose(data["uncached_usd"], uncached, abs_tol=1e-9)
             or data["held_usd"] != 0
             or data["rate"] != data["resolved"] / len(keys)
             or costs <= 0

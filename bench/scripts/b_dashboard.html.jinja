@@ -43,9 +43,9 @@ summary{cursor:pointer;font-weight:600;color:#146457;padding:12px 0}
 </head>
 <body>
 <header>
-<small>SWE-BENCH LITE　/　B 4.2 + 4.6</small>
+<small>SWE-BENCH LITE　/　A + B + C</small>
 <h1>修复成功率与 API 成本</h1>
-<p>每组在相同题目上独立生成补丁。成功率按 SWE-bench 的 resolved 统计。所有金额为本地记录的美元估算。</p>
+<p>每组在相同题目上独立生成补丁。成功率按 SWE-bench 的 resolved 统计。总费用按实际响应的 token 和缓存计价，金额为美元。无缓存估价将同一批输入按全价重算。</p>
 <nav>{% for d in datasets %}<a href="#group{{ loop.index }}">{{ d.title }} · {{ d.count }} 题</a>{% endfor %}</nav>
 </header>
 {% for d in datasets %}
@@ -53,7 +53,7 @@ summary{cursor:pointer;font-weight:600;color:#146457;padding:12px 0}
 <h2>{{ d.title }}</h2>
 <p>{{ d.count }} 题 · {{ d.arms | length }} 组　绿色表示成功率，蓝色表示组内相对总费用。</p>
 <div class="scroller"><table>
-<thead><tr><th>版本</th><th>解出</th><th>成功率</th><th>总费用</th><th>每题费用</th><th>每解出一题</th><th>平均调用</th><th>空补丁</th></tr></thead>
+<thead><tr><th>版本</th><th>解出</th><th>成功率</th><th>总费用</th><th>每题费用</th><th>每解出一题</th><th>平均调用</th><th>空补丁</th><th>无缓存估价</th></tr></thead>
 <tbody>
 {% for arm in d.arms %}
 {% set r=d.scores[arm] %}
@@ -66,16 +66,18 @@ summary{cursor:pointer;font-weight:600;color:#146457;padding:12px 0}
 <td>{% if r.usd_per_solution is not none %}${{ "%.4f" | format(r.usd_per_solution) }}{% else %}—{% endif %}</td>
 <td>{{ "%.2f" | format(r.mean_calls) }}</td>
 <td>{{ r.empty }}</td>
+<td>${{ "%.4f" | format(r.uncached_usd) }}</td>
 </tr>
 {% endfor %}
 </tbody></table></div>
-<details><summary>与两个基线逐题比较</summary>
-<p class="note">独赢表示只有该版本解出，独输表示只有基线解出。p 值来自配对的精确双侧检验。小样本结果有较大不确定性。</p>
+<details><summary>逐题配对比较</summary>
+<p class="note">独赢表示只有该版本解出，独输表示只有对照组解出。p 值来自配对的精确双侧检验。小样本结果有较大不确定性。</p>
 <div class="scroller"><table class="condensed">
-<thead><tr><th>版本</th><th>基线</th><th>成功率差</th><th>费用变化</th><th>独赢</th><th>独输</th><th>同结果</th><th>p 值</th></tr></thead>
+<thead><tr><th>版本</th><th>对照组</th><th>成功率差</th><th>费用变化</th><th>独赢</th><th>独输</th><th>同结果</th><th>p 值</th></tr></thead>
 <tbody>
 {% for arm in d.arms if arm not in ['mini','SWE-agent'] %}
-{% for ref in ['mini','SWE-agent'] %}
+{% set refs = ['mini', 'SWE-agent'] + (['ABC-Guide'] if arm == 'ABC-Guide-Preview' and 'ABC-Guide' in d.arms else []) %}
+{% for ref in refs %}
 {% set a=d.scores[arm].against[ref] %}
 <tr><th scope="row">{{ labels.get(arm,arm) }}</th><td>{{ labels.get(ref,ref) }}</td>
 <td>{{ "%+.1f" | format((d.scores[arm].rate-d.scores[ref].rate)*100) }} 个百分点</td>

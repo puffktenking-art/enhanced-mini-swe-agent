@@ -42,3 +42,21 @@ def test_restrict_advice_to_insertions_before_existing_result_processing(tmp_pat
     assert (wanted in note and "engine.py:" in note) if wanted else not note
     assert len(enc.encode_ordinary(note)) <= BUDGET
     assert not return_note(sources, diff.replace("engine.py", "other.py"))
+
+
+@pytest.mark.parametrize("operation", ["np.asarray(data)", "np.maximum(data, 0)"])
+def test_scalar_hint_requires_array_evidence_and_local_guard(tmp_path, operation):
+    enc = local_encoding()
+    if not enc:
+        pytest.skip("Requires o200k_base")
+    (tmp_path / "engine.py").write_text(CODE.replace("read(data)", operation))
+    sources = SourceMap(RepositoryIndex.create(tmp_path, "base"))
+    inserted = BRANCH.replace("if raw:", "if np.isscalar(data) and data > 5:")
+    diff = HEADER + "@@ -3,2 +3,4 @@\n context\n" + inserted
+    note = return_note(sources, diff)
+    assert "mixed array" in note and "transform(raw, opts)" in note
+    assert len(enc.encode_ordinary(note)) <= BUDGET
+    assert "mixed array" not in return_note(sources, diff.replace(inserted, BRANCH))
+    assert "mixed array" not in return_note(sources, diff.replace("if np.", "if not np."))
+    assert "mixed array" not in return_note(sources, diff.replace(" and ", " or "))
+    assert "mixed array" not in return_note(sources, diff.replace("-3,2", "-8,2"))

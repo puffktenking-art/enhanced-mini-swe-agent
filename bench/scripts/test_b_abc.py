@@ -163,3 +163,21 @@ PY"""
         assert second["corrected"] and second["all_pass"] and not second["retry"]
         assert "dataset.py" not in diff and "_repair_demo" in diff
         assert agent.paired_summary(diff)["verification_status"] == "pass"
+
+
+@pytest.mark.skipif(not os.environ.get("B_PAIRED_DATA"), reason="requires a staged public Dev checkout")
+@pytest.mark.parametrize("arm", ["ABC-Guide", "ABC-Guide-Preview"])
+def test_short_finish_window_keeps_review_but_does_not_reopen_export(tmp_path, arm):
+    require_team()
+    from test_b_paired import CONTROL, FIRST, INTENT, SUBMIT, make_agent
+
+    export = ["C_SUBMIT 1"] if arm.endswith("-Preview") else ["git diff HEAD > patch.txt", SUBMIT]
+    commands = [CONTROL, INTENT, FIRST, INTENT.replace("_repair_demo", "_other_setting"), *export]
+    with ExitStack() as stack:
+        agent = make_agent(stack, tmp_path, commands, arm)
+        agent.config.step_limit = len(commands) + 4
+        result = agent.run(agent.paired_task["problem_statement"])
+        assert agent.deadline_shown and agent._closeout_reason() == "steps"
+        assert "_repair_demo = 17" in result["submission"] and agent.n_calls == len(commands)
+        assert len(agent.a_reviews) == 1 and not agent.a_reviews[-1]["retry"]
+        assert agent.paired_summary(result["submission"])["verification_status"] != "pass"

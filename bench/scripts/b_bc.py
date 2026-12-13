@@ -173,6 +173,17 @@ class SourceHints:
     def _source_cue(self) -> str:
         return iterator_note(self.hints.follow.sources, self.last_diff) if self.hints.follow else ""
 
+    def _closeout_reason(self) -> str:
+        seconds = self.config.wall_time_limit_seconds
+        if seconds and time.time() - self._start_time + 110 >= seconds:
+            return "time"
+        if self.config.step_limit and self.n_calls + 6 >= self.config.step_limit:
+            return "steps"
+        # A long next message also has to fit the conservative uncached reservation.
+        if self.config.cost_limit and self.cost >= self.config.cost_limit * 0.3:
+            return "cost"
+        return ""
+
     def query(self) -> dict:
         if self._initial_pending and self.hints.follow:
             note = contrast_note(self.hints.follow.sources, self._evidence_lines())
@@ -190,15 +201,19 @@ class SourceHints:
                 self._pending.append(note)
                 self.contrast_shown = True
                 self.events.record("b42_contrast", digest=digest(note), revision=self.hints.ranked.revision)
-        seconds = self.config.wall_time_limit_seconds
-        if seconds and self._active() and not self.deadline_shown and time.time() - self._start_time + 110 >= seconds:
+        if self._active() and not self.deadline_shown and (reason := self._closeout_reason()):
             self.deadline_shown = True
             self._pending.append(
-                "Little time remains. Avoid a broad test run. Address any confirmed failure, otherwise finish "
-                "the current production change. " + self._submission_hint(prepare=True)
+                f"Preserve the remaining {reason} budget for export. Avoid broad tests and further exploration. "
+                "Address a confirmed failure, otherwise finish the current production change. "
+                + self._submission_hint(prepare=True)
             )
-            self.events.record("b46_deadline", call=self.n_calls, snapshot=self.index)
+            self.events.record("b46_deadline", call=self.n_calls, snapshot=self.index, reason=reason)
         return super().query()
+
+    def _review(self, submission: dict, can_retry: bool) -> str:
+        # Always recheck the exported snapshot. An optional retry must leave time to submit it again.
+        return super()._review(submission, can_retry and not self._closeout_reason())
 
     def _edit_feedback(self) -> str:
         message = super()._edit_feedback()
