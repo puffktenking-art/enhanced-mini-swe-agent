@@ -131,7 +131,7 @@ def managed(env: DockerEnvironment):
 
 
 @contextmanager
-def session(task: dict, dest: Path, config: dict, model):
+def session(task: dict, dest: Path, config: dict, model, *, agent_factory=MemberCAgent):
     base = task["base_commit"]
     if not re.fullmatch("[a-f0-9]{40}", base):
         raise ValueError("Expected a full base revision")
@@ -157,7 +157,7 @@ def session(task: dict, dest: Path, config: dict, model):
             except (OSError, subprocess.SubprocessError, RuntimeError) as exc:
                 return {"returncode": -1, "output": "", "exception_info": f"Original checkout unavailable: {type(exc).__name__}"}
 
-        yield MemberCAgent(model, env, versions=versions, baseline_check=check_original, **config["agent"])
+        yield agent_factory(model, env, versions=versions, baseline_check=check_original, **config["agent"])
 
 
 def trial(task: dict, output: Path, config: dict, *, model=None) -> dict:

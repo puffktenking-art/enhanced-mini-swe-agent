@@ -13,6 +13,7 @@ PYTHON_RUN = re.compile(INVOCATION + PYTHON + r"(?=\s|$)")
 TESTBED = re.compile(r"^cd\s+(?:/testbed|'/testbed'|\"/testbed\")\s*(?:&&\s*|\n\s*)")
 INLINE = re.compile(PYTHON + r"""\s+-c\s+(?:'[^']*'|"[^"$\x60\\]*")""")
 HEREDOC = re.compile(PYTHON + r"""(?:\s+-)?[ \t]*<<[ \t]*(['"])(\w+)\1[ \t]*\n(.*?)\n\2""", re.S)
+GIT_DIFF = re.compile(r"git diff(?: HEAD)?(?: --(?: [\w./-]+)+)?")
 FOCUSED_TEST = re.compile(
     rf"""(?:{PYTHON} -m )?(?:pytest|py\.test|unittest) (?:[\w:./=\[\] -]|'[\w.:() -]+'|"[\w.:() -]+")+"""
 )
@@ -139,3 +140,18 @@ def replayable_check(command: str) -> tuple[str, bool]:
     except (SyntaxError, ValueError):
         return "", marked
     return (body if any(isinstance(n, ast.Assert) for n in ast.walk(program)) else ""), marked
+
+
+def separate_checks(command: str) -> tuple[str, str] | None:
+    """A trailing diff or test can mask an earlier nonzero exit in an otherwise successful shell."""
+    body = TESTBED.sub("", command.strip(), count=1)
+    doc = HEREDOC.match(body)
+    if not doc or not body[doc.end():].startswith("\n"):
+        return None
+    follow = TESTBED.sub("", body[doc.end():].strip(), count=1)
+    if not (GIT_DIFF.fullmatch(follow.removesuffix(" > patch.txt"))
+            or (FOCUSED_TEST.fullmatch(follow) and not NO_EXECUTION.search(follow))):
+        return None
+    if literal := replayable_check(doc[0])[0]:
+        return literal, follow
+    return None
