@@ -1,7 +1,7 @@
 param(
-    [ValidateSet('check','test','replay','audit','docker','run','mini','grade','report')][string]$Action='check',
+    [ValidateSet('check','test','replay','audit','locate','docker','run','mini','grade','report')][string]$Action='check',
     [ValidateSet('basic','search','loop','full')][string]$Profile='full',
-    [ValidateSet('v0','plain','b','bc','abc','full')][string]$Variant='full',
+    [ValidateSet('v0','plain','b','hybrid','bc','abc','full')][string]$Variant='full',
     [string]$Enable='',
     [string]$Disable='',
     [string]$Task,
@@ -42,6 +42,7 @@ try {
         'test'   { & $python -B -m pytest -q --basetemp (Join-Path $env:TEMP ('pytest-'+[guid]::NewGuid().ToString('N'))) }
         'replay' { & $python -B scripts/replay_verify.py }
         'audit'  { & $python -B scripts/audit_runs.py }
+        'locate' { & $python -B scripts/compare_navigation.py }
         'docker' { & $python -B scripts/check_env.py --docker }
         'run'    {
             $cli = @('-B','run.py','--live','--profile',$Profile,'--variant',$Variant)

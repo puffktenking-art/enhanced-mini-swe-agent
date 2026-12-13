@@ -112,6 +112,7 @@ class Agent:
         context = ""
         if profile != "basic":
             rec_tests = []
+            local_candidates = []
             if "parse" in self.enabled:
                 parsed = parse_issue(issue)
                 summary = format_issue_summary(parsed)
@@ -119,7 +120,12 @@ class Agent:
                     context += "\nIssue clues: " + json.dumps(summary, ensure_ascii=False)
                 event("issue", **summary)
             if "rank" in self.enabled:
-                first, nav_text = self.get_index().initial(issue, trace=("trace" in self.enabled))
+                if "hybrid" in self.enabled:
+                    from .navigation.hybrid import locate, render
+                    local_candidates = locate(self.get_index(), issue, trace=("trace" in self.enabled))
+                    first, nav_text = local_candidates[:3], render(local_candidates)
+                else:
+                    first, nav_text = self.get_index().initial(issue, trace=("trace" in self.enabled))
                 if nav_text:
                     context += "\nNavigation clues (verify by reading):\n" + nav_text
                 if "followup" in self.enabled:
@@ -131,7 +137,8 @@ class Agent:
                 rec_tests = recommend_tests(self.get_index(), issue, first)
                 if rec_tests:
                     context += "\nRecommended public tests (good control candidates): " + json.dumps(rec_tests)
-            event("retrieval", hits=first, recommended_tests=rec_tests)
+            local = {"local_candidates": local_candidates} if "hybrid" in self.enabled else {}
+            event("retrieval", hits=first, recommended_tests=rec_tests, **local)
         system = SYSTEM
         if profile in ("full", "loop"):
             system += CHECKS

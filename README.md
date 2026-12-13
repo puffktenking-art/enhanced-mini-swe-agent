@@ -9,6 +9,27 @@
 - `./a7.ps1 audit` 仅用本地源码索引、快照和已有日志生成 [离线核查表](reports/offline-audit.md)。不启动模型、Docker 或正式判分。该表使用本机的 function-targets.json 作事后核对，线上模型看不到标注。
 - 代码来源为团队仓库 [A 的 Issue 解析及检查设计](https://github.com/puffktenking-art/enhanced-mini-swe-agent/tree/f6fbf7ddaaf366b04be88b60a947248d05e4f75e)、[B 的词法评分、V3-C 和 V5](https://github.com/puffktenking-art/enhanced-mini-swe-agent/tree/d0919ba6f929656188e2384bb8e6dc89e9871470/src/minisweagent/enhanced/repository)、[C 的日志解析和编辑恢复](https://github.com/puffktenking-art/enhanced-mini-swe-agent/tree/3acd06629145c99637f2e487546a463e322bd379/src/minisweagent/enhanced)。适配版调整了索引、证据和提交接口，未使用 Embedding 或额外模型。
 
+## B 4.2 的 Hybrid 实验
+
+Hybrid 仅替换第一次请求前的定位和提示文本。它在本地分别取 Lite 和按旧 4.2 思路提取的定义各前 32 项，合并同一位置，补充有明确证据的候选。报错行、方法名、构造调用及输入选项的分支判断可改变排名。导入和类内关系只加分，不占保留席位。日志中 `retrieval.local_candidates` 最多存 8 个位置，`hits` 是给模型的前三个位置。模型需要时仍可读源码、继续搜索。没有 Embedding 或额外推理请求。
+
+在本目录的 PowerShell 中运行离线对比和入口检查。
+
+```powershell
+.\a7.ps1 locate
+.\a7.ps1 check -Profile full -Variant hybrid -MaxChecks 12
+```
+
+查看 [Dev 逐题排名及三行提示](reports/navigation-dev.md)。复现对比依赖上一级目录中的 benchmark-dev、bench 的题目与历史 V1 轨迹、b42_scoring.py 和本地源码及分词缓存。常规 Agent 运行不读取参考补丁。离线评分在定位完成后才读取参考改动作为答案。Dev 题参与了规则设计，成绩不能直接当成独立测试集上的修复率。
+
+以下命令由你手动启动，会使用 DeepSeek API 和 Docker。和已有 `b` 的 12 次检查组对比时，请保持题目、模型和预算一致。`MaxChecks` 限制验证次数，模型请求次数另计。
+
+```powershell
+.\a7.ps1 run -Profile full -Variant hybrid -MaxChecks 12
+```
+
+如需与 C 或全部模块一起跑，分别用 `-Variant bc -Enable hybrid` 或 `-Variant full -Enable hybrid`。去掉 `-Enable hybrid` 即回到原先的 Lite 定位。
+
 ## 先看已有结果
 
 - [三道 Dev 判分表](runs/20261213-170926-575222-full/report.md)
@@ -53,6 +74,7 @@
 |`-Variant v0`|原版 V0 轻量基线（关闭全部扩展模块）|
 |`-Variant plain`|当前统一主循环关闭全部增强，仍保留基础检索和配对检查。与 b 对比可单独检验 4.2 的增量。v0 另有旧版重试与选择规则。|
 |`-Variant b`|plain + B 4.2（`rank`, `focus`, `links`, `trace`, `followup`）|
+|`-Variant hybrid`|与 b 共用后续流程，仅改首次定位与前三条提示|
 |`-Variant bc`|B 4.2 + C（`validate`, `recover`, `diagnose`）|
 |`-Variant abc`|B 4.2 + C + A（`parse`, `tests`, `probe`, `coverage`）|
 |`-Variant full`|完整 V1（A + B 4.2 + C + B 4.6 `evidence`, `frontier`, `review`）|
