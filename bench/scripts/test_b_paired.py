@@ -203,3 +203,22 @@ def test_correct_default_with_failing_custom_setting_is_rechecked(tmp_path):
         assert agent.reviews[0]["decision"]["status"] == "fail"
         assert "_custom_result = 17" in final["submission"]
         assert agent.paired_summary(final["submission"])["verification_status"] == "pass"
+
+
+def test_real_timeout_has_no_verdict_or_baseline_and_only_skips_on_same_snapshot(tmp_path):
+    from minisweagent.enhanced.patch.visible_check import check_id
+
+    slow = "python - <<'PY'\nimport time\nimport pydicom\ntime.sleep(5)\nassert pydicom.__version__\nPY"
+    commands = [FIRST, slow, "cd /testbed && " + slow, SECOND, slow, "git diff HEAD > patch.txt", SUBMIT]
+    with ExitStack() as stack:
+        agent = make_agent(stack, tmp_path, commands, "BC-Compact")
+        agent.env.config.timeout = 3
+        final = agent.run("Keep timeouts separate from failed public checks.")
+        key = check_id(slow)
+        assert agent.outcomes == {(1, key): "UNAVAILABLE", (2, key): "UNAVAILABLE"}
+        assert agent.avoided == 1 and agent.retested == 0 and not agent.checks
+        assert agent.paired_summary(final["submission"])["verification_status"] == "unknown"
+        observations = [m["extra"] for m in agent.messages if "raw_output" in m.get("extra", {})]
+        assert observations[2]["returncode"] == -1
+        assert observations[2]["raw_output"] == "Skipped. " + agent.timeout_hint
+        assert [n for n, o in enumerate(observations) if o.get("exception_type") == "TimeoutExpired"] == [1, 4]
