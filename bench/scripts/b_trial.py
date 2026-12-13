@@ -43,6 +43,7 @@ TEAM = {
     "BC-Current": TRACE,
     "BC-Preview": TRACE,
     "ABC-Check": TRACE,
+    "ABC-Guide": TRACE,
 }
 MODES = {
     **TEAM,

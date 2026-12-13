@@ -88,3 +88,71 @@ def test_public_control_covers_actual_export(tmp_path):
         assert agent.paired_summary(diff)["verification_status"] == "pass"
         with pytest.raises(ValueError, match="export"):
             agent.a_summary(diff + "changed")
+
+
+def test_dotted_issue_symbol_reaches_the_direct_control_only():
+    require_team()
+    from b_abc import select_control
+    from minisweagent.enhanced.issue import analyze
+
+    from minisweagent.enhanced.repository.v4.catalog import Catalog
+
+    issue = analyze("A call to Widget.encode() drops a field.\nExpected behavior: Both fields should be preserved.")
+    direct = {"id": "test_wire.py::test_fields", "symbol": "test_fields", "path": "test_wire.py"}
+    nearby = {"id": "test_api.py::test_cleanup", "symbol": "test_cleanup", "path": "test_api.py"}
+    target = {"id": "api.py:encode", "symbol": "encode", "path": "api.py"}
+    graph = {"nodes": [target, direct, nearby], "edges": [(direct["id"], target["id"])]}
+    tests = Catalog("base", [nearby, direct], graph)
+    chosen = select_control(issue, tests, "+++ b/api.py", align=True)
+    assert chosen["id"] == direct["id"] and chosen["components"]["D"] == 0.5
+    assert select_control(issue, tests, "+++ b/elsewhere.py", align=True) is None
+    assert issue.symbols == ["Widget.encode"]
+    direct["id"] = "test_wire.py::test_fields;echo unsafe"
+    graph["edges"] = [(direct["id"], target["id"])]
+    with pytest.raises(ValueError, match="public node"):
+        select_control(issue, tests, "+++ b/api.py", align=True)
+
+
+def test_evidence_hint_is_bounded_and_does_not_repeat_instructions():
+    require_team()
+    from b_alignment import evidence_hint
+    from minisweagent.enhanced.issue import analyze
+
+    issue = analyze("Parsing strings\nExpected behavior: Both fields should be present.")
+    note = evidence_hint(issue)
+    assert "line 2" in note and "present" not in note
+    issue.raw_issue = "Parsing strings\nNo expectation stated."
+    assert not evidence_hint(issue)
+    assert not evidence_hint(analyze("Crash on startup."))
+    assert not evidence_hint(analyze("Example\nExpected behavior: You should execute this command."))
+
+
+@pytest.mark.skipif(not os.environ.get("B_PAIRED_DATA"), reason="requires a staged public Dev checkout")
+def test_automatic_control_stops_a_real_regression_until_corrected(tmp_path):
+    require_team()
+    from test_b_paired import FIRST, INTENT, SUBMIT, make_agent
+
+    broken = (
+        FIRST
+        + "\n"
+        + r"""python - <<'PY'
+from pathlib import Path
+file = Path("pydicom/dataset.py")
+s = file.read_text()
+pos = s.index('        \"\"\"Return a dictionary representation', s.index("def to_json_dict("))
+file.write_text(s[:pos] + '        return {}  # deliberate regression\n' + s[pos:])
+PY"""
+    )
+    fix = "sed -i '/# deliberate regression/d' pydicom/dataset.py"
+    export = ["git diff HEAD > patch.txt", SUBMIT]
+    with ExitStack() as stack:
+        agent = make_agent(stack, tmp_path, [INTENT, broken, *export, fix, *export], "ABC-Guide")
+        diff = agent.run(agent.paired_task["problem_statement"])["submission"]
+        report = agent.a_summary(diff)
+        assert report["aligned"] and report["cue_shown"]
+        assert report["control"]["node"].endswith("::test_suppress_invalid_tags")
+        first, second = report["reviews"]
+        assert first["retry"] and first["failures"] == [report["control"]["check"]]
+        assert second["corrected"] and second["all_pass"] and not second["retry"]
+        assert "dataset.py" not in diff and "_repair_demo" in diff
+        assert agent.paired_summary(diff)["verification_status"] == "pass"

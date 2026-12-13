@@ -195,10 +195,10 @@ def build_c(
         "BC-Current": GuardC,
         "BC-Preview": PreviewC,
     }
-    if arm == "ABC-Check":
-        from b_abc import CheckedABC
+    if arm in {"ABC-Check", "ABC-Guide"}:
+        from b_abc import CheckedABC, GuidedABC
 
-        paired[arm] = CheckedABC
+        paired.update({"ABC-Check": CheckedABC, "ABC-Guide": GuidedABC})
     if arm in paired:
         agent_class = paired[arm]
         return agent_class(model, env, hints=hints, paired_task=task, paired_pin=pin, **params)

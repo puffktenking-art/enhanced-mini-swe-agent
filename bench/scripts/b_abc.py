@@ -2,6 +2,7 @@
 
 import re
 
+from b_alignment import evidence_hint, projected
 from b_bc import GuardC
 from b_paired import clean_check
 from b_replay import outcome
@@ -14,16 +15,21 @@ from minisweagent.enhanced.repair.review import Status, digest
 from minisweagent.enhanced.repository.v4.catalog import Catalog, public_node
 
 
-def select_control(issue, tests: Catalog, diff: str) -> dict | None:
-    plan = select(issue, tests.graph, diff, {}, {"candidates": tests.candidates, "max_tests": 1, "max_seconds": 30})
-    if not plan["tests"]:
-        return None
-    candidate = plan["tests"][0]
-    if candidate["score"] <= 0 or candidate["tier"] == "regression":
+def select_control(issue, tests: Catalog, diff: str, *, align: bool = False) -> dict | None:
+    if align:
+        candidate = projected(issue.model_dump(), tests.graph, diff, tests.candidates)
+    else:
+        plan = select(issue, tests.graph, diff, {}, {"candidates": tests.candidates, "max_tests": 1, "max_seconds": 30})
+        candidate = next(iter(plan["tests"]), None)
+    if not candidate or candidate["score"] <= 0 or candidate["tier"] == "regression":
         return None
     node = candidate["id"]
     path, *parts = node.split("::")
-    if not node or node != public_node(path, ".".join(parts)) or not any(c["id"] == node for c in tests.candidates):
+    if (
+        not node
+        or node != public_node(path, ".".join(parts))
+        or not any(c["id"] == node and c["path"] == path and c["symbol"] == parts[-1] for c in tests.candidates)
+    ):
         raise ValueError("Expected a public node from the original catalog")
     return candidate
 
@@ -50,6 +56,8 @@ def statuses(base: dict, draft: dict) -> dict:
 
 class CheckedABC(GuardC):
     """Add one relevant public control only when no original repository control is preserved."""
+
+    align = False
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -88,7 +96,7 @@ class CheckedABC(GuardC):
             return "existing"
         if self.a_test or not self._room():
             return "bounded"
-        item = select_control(self.issue, self.hints.tests, diff)
+        item = select_control(self.issue, self.hints.tests, diff, align=self.align)
         if not item:
             return "no_match"
         command = "python -m pytest -q -ra --tb=short --color=no -- " + item["id"]
@@ -134,6 +142,8 @@ class CheckedABC(GuardC):
             raise ValueError("A review was not performed on this export")
         return {
             "issue_sha256": digest(self.issue.raw_issue),
+            "aligned": self.align,
+            "cue_shown": bool(getattr(self, "cue_shown", False)),
             "model_calls": self.issue.model_calls,
             "expected": self.issue.expected != "unknown",
             "actual": self.issue.actual != "unknown",
@@ -144,3 +154,21 @@ class CheckedABC(GuardC):
             "reviews": self.a_reviews,
             "submitted_sha256": digest(diff),
         }
+
+
+class GuidedABC(CheckedABC):
+    """Connect A's grounded evidence to one edit and to B's catalog of visible controls."""
+
+    align = True
+    cue_shown = False
+
+    def _edit_feedback(self) -> str:
+        message = super()._edit_feedback()
+        if self.cue_shown or not self._active():
+            return message
+        cue = evidence_hint(self.issue)
+        if cue:
+            self.cue_shown = True
+            self.events.record("a_edit_hint", call=self.n_calls, snapshot=self.index)
+            message += "\n" + cue
+        return message
