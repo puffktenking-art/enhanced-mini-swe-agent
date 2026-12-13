@@ -1,6 +1,8 @@
 # B 模块在 Linux 服务器上继续开发
 
-当前分支为 `feature/b-v1-light`，从 `feature/repo-diagnosis` 的 `989398c` 继续。它包含 B 的 4.2、4.6、V1-Light 以及交给 C 的接口。C 同学的实现仍在 `feature/patch-diagnosis`。原版、其他同学的分支和本机实验数据均保持独立。
+完整智能体请从 [A + B + C 协作入口](abc-collab-zh.md) 开始。协作分支已包含新旧两版 C，可以按实验配置直接导出。
+
+下面保留 B 单独开发分支 `feature/b-v1-light` 的使用方法。该分支从 `feature/repo-diagnosis` 的 `989398c` 继续，包含 B 的 4.2、4.6、V1-Light 以及交给 C 的接口。下面的切换和推送命令只适用于独立开发 B。
 
 ## 第一次使用
 
