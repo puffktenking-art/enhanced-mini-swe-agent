@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>B 4.2 + 4.6 · SWE-bench Lite 配对评测</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#183040;background:#f5f7f7;font:15px/1.55 "Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+body{max-width:1180px;margin:0 auto;padding:32px 4vw 60px}
+h1{margin:6px 0;font-size:clamp(26px,4vw,39px);letter-spacing:-.02em}
+h2{margin:0;font-size:23px}
+header,section{margin-bottom:24px}
+p{margin:6px 0 16px;color:#4a606e}
+small,th{font-size:13px}
+header small{font-weight:700;letter-spacing:.09em;color:#096457}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+a{color:#0c514b;text-decoration:none;background:#def0ea;border-radius:5px;padding:6px 12px}
+a:hover,summary:hover{color:#042743;background:#c7e7e1}
+section{background:white;border:1px solid #d6e0e5;border-radius:12px;padding:22px;scroll-margin-top:12px}
+section:target{border-color:#408977}
+.scroller{overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+td,th{text-align:right;padding:11px 10px;border-bottom:1px solid #e5ebee}
+th{font-weight:600}
+th:first-child{text-align:left}
+thead th{color:#49606d;background:#eff4f5}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:none}
+tbody tr:hover{background:#f3faf8}
+.condensed td,.condensed th{padding:7px 10px;font-size:13px}
+.bar{display:block;background:#eaf1f0;border-radius:4px;min-width:125px;height:6px;margin-top:5px}
+.bar i{display:block;background:#08786b;height:100%;border-radius:4px}
+.cost i{background:#526aa2}
+details{border-top:1px solid #dbe6e8;margin-top:12px}
+summary{cursor:pointer;font-weight:600;color:#146457;padding:12px 0}
+.y{background:#e2f5ef;color:#125f51;font-weight:700}
+.n{color:#667984}
+.note{font-size:13px}
+@media(max-width:650px){body{padding:18px 10px}section{padding:14px}th:first-child{position:sticky;left:0;background:#f2f7f7}}
+@media print{nav{display:none}body{background:white;padding:0}section{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+<small>SWE-BENCH LITE　/　B 4.2 + 4.6</small>
+<h1>修复成功率与 API 成本</h1>
+<p>每组在相同题目上独立生成补丁。成功率按 SWE-bench 的 resolved 统计。所有金额为本地记录的美元估算。</p>
+<nav>{% for d in datasets %}<a href="#group{{ loop.index }}">{{ d.title }} · {{ d.count }} 题</a>{% endfor %}</nav>
+</header>
+{% for d in datasets %}
+<section id="group{{ loop.index }}">
+<h2>{{ d.title }}</h2>
+<p>{{ d.count }} 题 · {{ d.arms | length }} 组　绿色表示成功率，蓝色表示组内相对总费用。</p>
+<div class="scroller"><table>
+<thead><tr><th>版本</th><th>解出</th><th>成功率</th><th>总费用</th><th>每题费用</th><th>每解出一题</th><th>平均调用</th><th>空补丁</th></tr></thead>
+<tbody>
+{% for arm in d.arms %}
+{% set r=d.scores[arm] %}
+<tr>
+<th scope="row">{{ labels.get(arm, arm) }}</th>
+<td>{{ r.resolved }}/{{ d.count }}</td>
+<td>{{ "%.1f%%" | format(100*r.rate) }}<span class="bar"><i style="width:{{ 100*r.rate }}%"></i></span></td>
+<td>${{ "%.4f" | format(r.usd) }}<span class="bar cost"><i style="width:{{ 100*r.usd/d.peak }}%"></i></span></td>
+<td>${{ "%.4f" | format(r.usd_per_task) }}</td>
+<td>{% if r.usd_per_solution is not none %}${{ "%.4f" | format(r.usd_per_solution) }}{% else %}—{% endif %}</td>
+<td>{{ "%.2f" | format(r.mean_calls) }}</td>
+<td>{{ r.empty }}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+<details><summary>与两个基线逐题比较</summary>
+<p class="note">独赢表示只有该版本解出，独输表示只有基线解出。p 值来自配对的精确双侧检验。小样本结果有较大不确定性。</p>
+<div class="scroller"><table class="condensed">
+<thead><tr><th>版本</th><th>基线</th><th>成功率差</th><th>费用变化</th><th>独赢</th><th>独输</th><th>同结果</th><th>p 值</th></tr></thead>
+<tbody>
+{% for arm in d.arms if arm not in ['mini','SWE-agent'] %}
+{% for ref in ['mini','SWE-agent'] %}
+{% set a=d.scores[arm].against[ref] %}
+<tr><th scope="row">{{ labels.get(arm,arm) }}</th><td>{{ labels.get(ref,ref) }}</td>
+<td>{{ "%+.1f" | format((d.scores[arm].rate-d.scores[ref].rate)*100) }} 个百分点</td>
+<td>{{ "%+.1f%%" | format(100*(a.relative_cost-1)) }}</td>
+<td>{{ a.wins }}</td><td>{{ a.losses }}</td><td>{{ a.ties }}</td><td>{{ "%.4f" | format(a.exact_two_sided_p) }}</td></tr>
+{% endfor %}
+{% endfor %}
+</tbody></table></div>
+</details>
+<details><summary>查看每道题的结果</summary>
+<div class="scroller"><table class="condensed">
+<thead><tr><th>题号</th>{% for a in d.arms %}<th>{{ labels.get(a, a) }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for key, values in d.outcomes.items() %}
+<tr><th scope="row">{{ key }}</th>{% for ok in values %}<td class="{{ 'y' if ok else 'n' }}">{{ '解出' if ok else '未解出' }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+</details>
+</section>
+{% endfor %}
+<footer class="note">每解出一题的费用为整组费用除以成功题数，包含失败尝试。主集和扩展集合并后是同一批题，不能再次相加。Dev 用于开发选型，Test 来自本机可复核的子集。多轮开发和不同仓库构成都会影响结果。</footer>
+</body>
+</html>
