@@ -8,6 +8,7 @@ from .repository.c_context import build_c_context, render_c_context
 from .repository.retrieval import RepoContext, RepositoryIndex
 from .repository.shared_context import local_encoding
 from .repository.v3 import retrieve_v3
+from .repository.v4.catalog import Catalog
 from .repository.v4.evidence import Anchor, SourceMap
 from .repository.v4.focus import FOCUS, focus
 from .repository.v4.links import LINKED, linked_delivery
@@ -32,6 +33,7 @@ class Guidance:
     confidence: str
     follow: FollowUp | None
     links: tuple[Anchor, ...] = ()
+    tests: Catalog | None = None
 
 
 def guidance(index: RepositoryIndex, issue: str, variant: str) -> Guidance:

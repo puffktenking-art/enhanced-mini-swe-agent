@@ -21,6 +21,7 @@ from minisweagent.config import get_config_from_spec
 from minisweagent.enhanced.guidance import COMBINED, GUARDED, LINKED, TRACE, GuidedAgent, guidance
 from minisweagent.enhanced.repair.progress import CHECK_GUIDE, ProgressMixin
 from minisweagent.enhanced.repository.retrieval import RepositoryIndex
+from minisweagent.enhanced.repository.v4.catalog import catalog
 from minisweagent.enhanced.repository.v4.navigation import LIGHT
 from minisweagent.enhanced.repository.v4.policy import ADAPTIVE, DYNAMIC
 from minisweagent.enhanced.review_agent import ReviewedAgent
@@ -39,6 +40,7 @@ TEAM = {
     "BC-Recheck": TRACE,
     "BC-Compact": TRACE,
     "BC-Guard": TRACE,
+    "ABC-Check": TRACE,
 }
 MODES = {
     **TEAM,
@@ -75,7 +77,7 @@ class ProgressReview(ProgressMixin, ReviewedAgent):
     """Source-aware review and a bounded stall guard."""
 
 
-def hints_for(data: Path, task: dict, variant: str, workspace_root: Path):
+def hints_for(data: Path, task: dict, variant: str, workspace_root: Path, *, include_tests: bool = False):
     revision = task["base_commit"]
     manifest = next(t for t in read(data / "tasks.json") if t["instance_id"] == task["instance_id"])
     if any(manifest[k] != v for k, v in task.items()):
@@ -86,7 +88,11 @@ def hints_for(data: Path, task: dict, variant: str, workspace_root: Path):
     with tempfile.TemporaryDirectory(dir=workspace_root) as tmp:
         root = Path(tmp)
         extract(archive, revision, root)
-        return guidance(RepositoryIndex.create(root, revision), task["problem_statement"], variant)
+        index = RepositoryIndex.create(root, revision)
+        hints = guidance(index, task["problem_statement"], variant)
+        if include_tests:
+            hints.tests = catalog(index, task["problem_statement"], hints.ranked, hints.links)
+        return hints
 
 
 def smoke_model():
@@ -115,7 +121,7 @@ def agent_for(stack, env, model, task, config, data, dest, arm, pin):
         )
     if variant is None and arm not in TEAM:
         return DefaultAgent(model, env, **options)
-    hints = hints_for(data, task, variant, dest) if variant else None
+    hints = hints_for(data, task, variant, dest, include_tests=arm.startswith("ABC-")) if variant else None
     if hints:
         (dest / "hints.txt").write_bytes(hints.text.encode())
     if variant == TRACE:
@@ -158,6 +164,10 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
     version_file = Path(__file__).resolve().parents[2] / "team.json"
     if arm in TEAM and (not version_file.is_file() or not read(version_file).get("c")):
         raise ValueError("Build a pinned C stage with stage_team.py first")
+    if arm in TEAM and arm.startswith("ABC-") != bool(read(version_file).get("a")):
+        raise ValueError("Only the ABC arms require a pinned A stage")
+    if key_file and (version_file.parent / "local-draft.txt").exists():
+        raise ValueError("Paid runs require committed sources")
     if arm in ABLATIONS and split != "dev":
         raise ValueError("The ablations use the original development protocol only")
     data = home / "bench" / split
@@ -254,6 +264,8 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
             report["c"] = summary(agent, diff)
             if hasattr(agent, "paired_summary"):
                 report["b46"] = agent.paired_summary(diff)
+            if arm.startswith("ABC-"):
+                report["a"] = agent.a_summary(diff)
         if isinstance(getattr(agent, "judge", None), FrozenVerifier):
             plan = agent.judge.plan
             report["b46"] = agent.serialize()["info"]["b46_v7"] | {

@@ -10,7 +10,7 @@ from pathlib import Path, PureWindowsPath
 
 ROOT = Path(__file__).resolve().parents[2]
 C_REV = "043f2e05e4c250c590a60ce83d8816133516b1f4"
-A_REV = "abc19a03b0e5a0239676ed555e1175f48540c439"
+A_REV = "0c950cb2c1be3e2e9e42ef3abad1bcd2d6b96c11"
 SHARED = "src/minisweagent/enhanced/__init__.py"
 PATHS = {
     "b": ["src", "tests", "experiments", "bench/scripts", "pyproject.toml"],
@@ -21,11 +21,15 @@ PATHS = {
         "experiments/patch_diagnosis/mini_c_only.py",
     ],
     "a": [
-        "src/minisweagent/enhanced",
-        "tests/enhanced",
-        "experiments/evaluate.py",
-        "experiments/review_issues.py",
-        "experiments/visible_pair.py",
+        "src/minisweagent/enhanced/issue",
+        "src/minisweagent/enhanced/testing/__init__.py",
+        "src/minisweagent/enhanced/testing/core.py",
+        "src/minisweagent/enhanced/testing/feedback.py",
+        "experiments/v7/gate.py",
+        "tests/enhanced/test_issue.py",
+        "tests/enhanced/test_issue_real_inputs.py",
+        "tests/enhanced/test_testing.py",
+        "tests/enhanced/test_v7_gate.py",
     ],
 }
 

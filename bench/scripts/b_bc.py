@@ -156,6 +156,10 @@ def build_c(
         "BC-Compact": CompactC,
         "BC-Guard": GuardC,
     }
+    if arm == "ABC-Check":
+        from b_abc import CheckedABC
+
+        paired[arm] = CheckedABC
     if arm in paired:
         agent_class = paired[arm]
         return agent_class(model, env, hints=hints, paired_task=task, paired_pin=pin, **params)
