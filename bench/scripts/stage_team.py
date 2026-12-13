@@ -13,7 +13,7 @@ C_REV = "3acd06629145c99637f2e487546a463e322bd379"
 A_REV = "0c950cb2c1be3e2e9e42ef3abad1bcd2d6b96c11"
 LEGACY_C = "043f2e05e4c250c590a60ce83d8816133516b1f4"
 BASELINE_B = "de98f1ead79609a90f1de9c016436e458b0a1bd3"
-JOINT_B = "692589485fbe406905290d5cbdb2f936ea5a295f"
+JOINT_B = "d1ae7e260bc3a7a8befe257d3192120d6c92ad49"
 MARKER = "bench/scripts/team_sources.json"
 BUNDLES = {
     LEGACY_C: "c49ed4307e5266f1ee92fceb3878eac900419ca3",
@@ -25,7 +25,7 @@ PROFILES = {
     "BC-Guard": ("1c50fdf61e4e17a9f59d12e0a33943d6cebd3b69", LEGACY_C, None),
     "BC-Current": ("790a57a6aff031d2da033c10941b2c34e2b9a993", C_REV, None),
     "BC-Preview": ("deb6780eb95987a49598ebba74692af7b8bdaf3a", C_REV, None),
-    "BC-Context-Preview": (JOINT_B, C_REV, None),
+    "BC-Context-Preview": ("692589485fbe406905290d5cbdb2f936ea5a295f", C_REV, None),
     "ABC-Guide": (JOINT_B, LEGACY_C, A_REV),
     "ABC-Guide-Preview": (JOINT_B, C_REV, A_REV),
 }
