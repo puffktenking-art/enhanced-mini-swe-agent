@@ -6,9 +6,9 @@ from b_budget import Ledger
 from b_seal import PROTOCOL, seal
 
 
-def prepare(home, key="org__project-10"):
+def prepare(home, key="org__project-10", arm="B-Trace"):
     bench = home / "bench"
-    folder = home / "runs" / "paid" / "h01" / key / "B-Trace"
+    folder = home / "runs" / "paid" / "h01" / key / arm
     task = {"instance_id": key, "problem_statement": "example", "base_commit": "a", "image_id": "img"}
     source = bench / "holdout01" / "tasks.json"
     write(source, [task])
@@ -21,7 +21,7 @@ def prepare(home, key="org__project-10"):
     )
     header = PROTOCOL | {
         "instance_id": key,
-        "arm": "B-Trace",
+        "arm": arm,
         "group": "h01",
         "split": "holdout01",
         "pin": {"digest": "img"},
@@ -33,7 +33,7 @@ def prepare(home, key="org__project-10"):
     write(folder / "manifest.json", header)
     write(folder / "trajectory.json", {"messages": []})
     ledger = Ledger(home / "accounting")
-    ident = f"h01/{key}/B-Trace"
+    ident = f"h01/{key}/{arm}"
     ticket = ledger.reserve(ident, 100000, "hash", 100000)
     ledger.finish(ticket, {"prompt_tokens": 20, "completion_tokens": 1})
     patch = folder / "prediction.patch"
@@ -43,6 +43,36 @@ def prepare(home, key="org__project-10"):
         header | {"usage": ledger.summary(ident), "calls": 1, "patch_sha256": sha(patch), "patch_bytes": 0},
     )
     return folder
+
+
+def test_abc_requires_matching_issue_and_final_review(tmp_path):
+    folder = prepare(tmp_path, arm="ABC-Check")
+    header = read(folder / "manifest.json")
+    header["versions"].update(a="v8", c="v4")
+    write(folder / "manifest.json", header)
+    patch = folder / "prediction.patch"
+    patch.write_bytes(b"candidate")
+    report = (
+        read(folder / "result.json")
+        | header
+        | {
+            "patch_sha256": sha(patch),
+            "patch_bytes": len(patch.read_bytes()),
+            "c": {"submitted_sha256": sha(patch), "aligned": True},
+            "a": {
+                "model_calls": 0,
+                "submitted_sha256": sha(patch),
+                "issue_sha256": header["issue_sha256"],
+                "reviews": [{"candidate": sha(patch)}],
+            },
+        }
+    )
+    for error in [{"issue_sha256": "different"}, {"reviews": [{"candidate": "stale"}]}, {"model_calls": 1}]:
+        write(folder / "result.json", report | {"a": report["a"] | error})
+        with pytest.raises(ValueError, match="A review"):
+            seal(tmp_path, "ABC-Check")
+    write(folder / "result.json", report)
+    assert read(seal(tmp_path, "ABC-Check"))["versions"] == header["versions"]
 
 
 def test_empty_submission_counts_and_cannot_be_replaced(tmp_path):

@@ -53,6 +53,18 @@ def bind(folder: Path, ledger: Ledger, task: dict, control: dict) -> tuple[dict,
         c = data["c"]
         if c["aligned"] != bool(data["patch_bytes"]) or c["submitted_sha256"] != data["patch_sha256"]:
             raise ValueError(f"Wrong C snapshot for {ident}")
+    if arm.startswith("ABC-") != bool(data["versions"].get("a")):
+        raise ValueError(f"Unexpected A stage for {ident}")
+    if "a" in data["versions"]:
+        a = data["a"]
+        if (
+            not data["versions"].get("c")
+            or a["model_calls"] != 0
+            or a["issue_sha256"] != data["issue_sha256"]
+            or a["submitted_sha256"] != data["patch_sha256"]
+            or (data["patch_bytes"] and (not a["reviews"] or a["reviews"][-1]["candidate"] != data["patch_sha256"]))
+        ):
+            raise ValueError(f"Wrong A review for {ident}")
     signature = (data["versions"], data["driver_sha256"], data.get("swe", {}).get("swe_commit"))
     return files, signature
 
