@@ -1,0 +1,109 @@
+"""Bind a complete Test arm to its public inputs, settings, byte hashes and settled usage before grading."""
+
+import hashlib
+import re
+from pathlib import Path
+
+import typer
+from b42_sources import read, sha, write
+from b_budget import MODEL, Ledger
+
+PROTOCOL = {"model": MODEL, "seed": 7, "temperature": 0, "step_limit": 40, "wall_seconds": 600, "arm_usd": 0.30}
+
+
+def bind(folder: Path, ledger: Ledger, task: dict, control: dict) -> tuple[dict, tuple]:
+    key, arm = folder.parent.name, folder.name
+    ident = f"{folder.parent.parent.name}/{key}/{arm}"
+    data = read(folder / "result.json")
+    header = read(folder / "manifest.json")
+    expected = PROTOCOL | {
+        "instance_id": key,
+        "group": folder.parent.parent.name,
+        "arm": arm,
+        "split": "holdout01",
+        "issue_sha256": hashlib.sha256(task["problem_statement"].encode()).hexdigest(),
+        "revision": task["base_commit"],
+    }
+    if not expected.items() <= header.items() or not header.items() <= data.items():
+        raise ValueError(f"Manifest mismatch for {ident}")
+    if not (
+        task["instance_id"] == control["instance_id"] == key
+        and control["eligible"]
+        and task["base_commit"] == control["base"]
+        and data["pin"]["digest"] == task["image_id"] == control["image"]
+        and data["pin"].get("httpbin") == control.get("httpbin")
+    ):
+        raise ValueError(f"Uncalibrated input for {ident}")
+    usage = data["usage"]
+    if not (
+        usage == ledger.summary(ident)
+        and usage["held_usd"] == 0
+        and 0 < data["calls"] == usage["requests"].get("charged") <= data["step_limit"]
+        and 0 < usage["charged_usd"] <= data["arm_usd"]
+    ):
+        raise ValueError(f"Incomplete or mismatched usage for {ident}")
+    trajectory = key + ".traj" if arm == "SWE-agent" else "trajectory.json"
+    files = {name: sha(folder / name) for name in ("result.json", "manifest.json", "prediction.patch", trajectory)}
+    if (
+        files["prediction.patch"] != data["patch_sha256"]
+        or data["patch_bytes"] != (folder / "prediction.patch").stat().st_size
+    ):
+        raise ValueError(f"Prediction mismatch for {ident}")
+    if "c" in data["versions"]:
+        c = data["c"]
+        if c["aligned"] != bool(data["patch_bytes"]) or c["submitted_sha256"] != data["patch_sha256"]:
+            raise ValueError(f"Wrong C snapshot for {ident}")
+    signature = (data["versions"], data["driver_sha256"], data.get("swe", {}).get("swe_commit"))
+    return files, signature
+
+
+def seal(home: Path, arm: str, *, group: str = "h01") -> Path:
+    if any(not re.fullmatch(r"[A-Za-z0-9_-]+", name) for name in [arm, group]):
+        raise ValueError("Invalid group or arm")
+    bench = home / "bench"
+    source = bench / "holdout01" / "tasks.json"
+    cohort, controls = bench / "cohort01.json", bench / "eligible01.json"
+    policy = read(controls)
+    if policy["cohort_sha256"] != sha(cohort) or read(cohort)["manifest_sha256"] != sha(source):
+        raise ValueError("Changed task or cohort manifest")
+    keys = policy["primary"] + policy["extension"]
+    if (
+        not keys
+        or len(set(keys)) != len(keys)
+        or set(keys) != {k for k, v in policy["controls"].items() if v["eligible"]}
+    ):
+        raise ValueError("Incomplete or duplicate cohort")
+    tasks = {task["instance_id"]: task for task in read(source)}
+    ledger = Ledger(home / "accounting")
+    first = None
+    files = {}
+    for key in keys:
+        folder = home / "runs" / "paid" / group / key / arm
+        files[key], signature = bind(folder, ledger, tasks[key], policy["controls"][key])
+        if first is not None and first != signature:
+            raise ValueError(f"Mixed revisions in {arm}")
+        first = signature
+    record = {
+        "arm": arm,
+        "controls_sha256": sha(controls),
+        "cohort_sha256": sha(cohort),
+        "versions": first[0],
+        "files": files,
+    }
+    dest = home / "reports" / f"{group}-frozen" / (arm + ".json")
+    if dest.exists():
+        if read(dest) != record:
+            raise ValueError(f"Frozen artifacts changed for {arm}")
+    else:
+        write(dest, record)
+    return dest
+
+
+def main(home: Path, arms: list[str], group: str = "h01") -> None:
+    for arm in arms:
+        dest = seal(home, arm, group=group)
+        print(arm, len(read(dest)["files"]), sha(dest))
+
+
+if __name__ == "__main__":
+    typer.run(main)
