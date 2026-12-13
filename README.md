@@ -9,6 +9,26 @@
 - `./a7.ps1 audit` 仅用本地源码索引、快照和已有日志生成 [离线核查表](reports/offline-audit.md)。不启动模型、Docker 或正式判分。该表使用本机的 function-targets.json 作事后核对，线上模型看不到标注。
 - 代码来源为团队仓库 [A 的 Issue 解析及检查设计](https://github.com/puffktenking-art/enhanced-mini-swe-agent/tree/f6fbf7ddaaf366b04be88b60a947248d05e4f75e)、[B 的词法评分、V3-C 和 V5](https://github.com/puffktenking-art/enhanced-mini-swe-agent/tree/d0919ba6f929656188e2384bb8e6dc89e9871470/src/minisweagent/enhanced/repository)、[C 的日志解析和编辑恢复](https://github.com/puffktenking-art/enhanced-mini-swe-agent/tree/3acd06629145c99637f2e487546a463e322bd379/src/minisweagent/enhanced)。适配版调整了索引、证据和提交接口，未使用 Embedding 或额外模型。
 
+## 原版 mini 和 mini + Hybrid V2 对照
+
+本地已有一组可复用的 mini 基线 `20261213-211746-649871-mini`。使用下面的 PowerShell 命令检查这三道 Dev 题及初始提示，不调用模型。
+
+```powershell
+.\a7.ps1 mini-check -Variant hybrid-v2 -Baseline 20261213-211746-649871-mini
+```
+
+以下命令会使用 DeepSeek 和已有 Docker 镜像，仅运行增强组。沿用基线的 40 步、每题 600 秒、单题上限 1 元和批次上限 5 元。不要同时启动原版基线。模型、题目顺序、版本、模板或预算不一致时会中止。
+
+```powershell
+.\a7.ps1 mini -Variant hybrid-v2 -Baseline 20261213-211746-649871-mini
+```
+
+运行完成后复制终端最后打印的 ` .\a7.ps1 grade -RunName …` 命令。独立判分后自动生成 `runs/<增强组目录>/mini-comparison.md`。如需重新汇总，使用 `.\a7.ps1 mini-compare -RunName <增强组目录名>`。实际操作时替换尖括号及其内容。
+
+两组都使用 mini 自带的 DefaultAgent、SWE-bench 模板和相同的 DeepSeek 适配器。增强组只在首条用户消息的题面后附加一次导航提示，随对话历史保留。检索只读基准源码和题面，不接入 A7-Lite 的主循环、失败后重定位、其他验证或提交模块。可以在每道题的 `navigation.json` 核对附加内容。使用 `run -Variant hybrid-v2` 会切换到 A7-Lite 主循环，不能隔离检索模块的贡献。
+
+比较同题官方通过数与整轮模型费用。按相同的配置高峰单价重算两组费用，保留各自缓存命中情况，另列原时段估算。通过数增加且统一费率总额不增才算达到本批目标。费用比较不是支付上限。缓存状态、服务端变化和采样随机性仍会影响结果，三题仅作初步验证。
+
 ## B 4.2 的 Hybrid V2 实验
 
 原 Hybrid 保存在本地提交 `3b64558`。第二批评测前固定的 V2 为 `68ebdc7`。默认配置仍使用 Lite，`-Variant hybrid` 和 `-Variant hybrid-v2` 分别选择两版。使用 B+C 或全量配置时可单独加 `-Enable hybrid-v2`。两个 Hybrid 开关互斥。

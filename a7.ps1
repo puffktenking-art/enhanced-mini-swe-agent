@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('check','test','replay','audit','locate','locate-v2','docker','run','mini','grade','report')][string]$Action='check',
+    [ValidateSet('check','test','replay','audit','locate','locate-v2','docker','run','mini','mini-check','mini-compare','grade','report')][string]$Action='check',
     [ValidateSet('basic','search','loop','full')][string]$Profile='full',
     [ValidateSet('v0','plain','b','hybrid','hybrid-v2','bc','abc','full')][string]$Variant='full',
     [ValidateSet('dev','first30','second30')][string]$Split='dev',
@@ -11,7 +11,8 @@ param(
     [int]$MaxChecks=0,
     [int]$StepLimit=0,
     [double]$BatchCny=0,
-    [string]$RunName
+    [string]$RunName,
+    [string]$Baseline
 )
 $ErrorActionPreference = 'Stop'
 $before = Get-Location
@@ -25,7 +26,7 @@ try {
     $env:PYTHONDONTWRITEBYTECODE = '1'
     $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
     $env:LITELLM_LOCAL_MODEL_COST_MAP = 'True'
-    if ($Action -in @('grade','report') -and $RunName -notmatch '^\d{8}-\d{6}-\d{6}-(full|loop|basic|search|mini)$') {
+    if ($Action -in @('grade','report','mini-compare') -and $RunName -notmatch '^\d{8}-\d{6}-\d{6}-(full|loop|basic|search|mini)$') {
         throw 'Supply -RunName with the folder name printed by run.'
     }
     switch ($Action) {
@@ -57,8 +58,15 @@ try {
             if ($BatchCny -gt 0) { $cli += @('--batch-cny',$BatchCny) }
             & $python @cli
         }
-        'mini'   {
-            $cli = @('-B','scripts/run_mini_dev.py','--live')
+        { $_ -in @('mini','mini-check') } {
+            $cli = @('-B','scripts/run_mini_dev.py')
+            if ($Action -eq 'mini') { $cli += '--live' }
+            if ($PSBoundParameters.ContainsKey('Variant') -and $Variant -ne 'hybrid-v2') {
+                throw 'For plain mini omit -Variant. Only -Variant hybrid-v2 is supported on mini.'
+            }
+            if ($Enable -or $Disable -or $MaxChecks) { throw 'mini uses -StepLimit, not A7-Lite module flags.' }
+            if ($Variant -eq 'hybrid-v2') { $cli += '--hybrid-v2' }
+            if ($Baseline) { $cli += @('--baseline',$Baseline) }
             if ($Task) { $cli += @('--task',$Task) }
             if ($Tasks) { $cli += @('--tasks',$Tasks) }
             if ($AllDev) { $cli += @('--all-dev') }
@@ -66,9 +74,18 @@ try {
             if ($BatchCny -gt 0) { $cli += @('--batch-cny',$BatchCny) }
             & $python @cli
         }
+        'mini-compare' {
+            $cli = @('-B','scripts/mini_pair.py',$RunName)
+            if ($Baseline) { $cli += @('--baseline',$Baseline) }
+            & $python @cli
+        }
         'grade'  {
             & wsl.exe -d docker-d -- bash ./scripts/grade-dev.sh $RunName
             if ($LASTEXITCODE -eq 0) { & $python -B scripts/report.py $RunName }
+            if ($LASTEXITCODE -eq 0 -and $RunName -match '-mini$') {
+                $settings = Get-Content -LiteralPath "runs/$RunName/settings.json" -Raw -Encoding utf8 | ConvertFrom-Json
+                if ($settings.baseline) { & $python -B scripts/mini_pair.py $RunName }
+            }
         }
         'report' { & $python -B scripts/report.py $RunName }
     }

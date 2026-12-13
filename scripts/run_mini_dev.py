@@ -19,6 +19,8 @@ sys.path.insert(0, str(MINI_SRC))
 
 from a7lite.deepseek import fee, rate_period, read_key
 from a7lite.workspace import digest, load_task
+from mini_pair import PLAIN, ENHANCED, HEADER, check_task, compatible, folder as run_folder, read
+from minisweagent import __version__
 from minisweagent.agents.default import DefaultAgent
 from minisweagent.config import builtin_config_dir, get_config_from_spec
 from minisweagent.environments.docker import DockerEnvironment
@@ -148,9 +150,31 @@ def dump(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def prepare_navigation(files, issue):
+    from a7lite.navigation.context import Navigation
+    from a7lite.navigation.hybrid_v2 import initial
+    start = time.monotonic()
+    hits, extra, text = initial(Navigation(files), issue)
+    return dict(text=text, hits=hits[:3], supplemental=extra, local_candidates=hits,
+                seconds=round(time.monotonic()-start, 3))
+
+
+def configure_prompt(agent_cfg, navigation):
+    if not navigation or not navigation["text"]:
+        return {}
+    marker = "</pr_description>"
+    template = agent_cfg["instance_template"]
+    if template.count(marker) != 1:
+        raise ValueError("Unknown mini instance template")
+    agent_cfg["instance_template"] = template.replace(marker, marker+"{{navigation}}")
+    return {"navigation": HEADER+navigation["text"]}
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--live", action="store_true", help="bill DeepSeek for mini-SWE baseline")
+    p.add_argument("--hybrid-v2", action="store_true", help="only add offline initial hints to mini")
+    p.add_argument("--baseline", help="match settings and inputs of this prior plain mini run")
     p.add_argument("--task", help="one Dev instance id")
     p.add_argument("--tasks", default="", help="comma-separated Dev instance ids")
     p.add_argument("--all-dev", action="store_true", help="use all tasks present in --data")
@@ -164,23 +188,37 @@ def main():
         cfg["batch_cny"] = args.batch_cny
     step_limit = args.step_limit if args.step_limit > 0 else cfg["max_steps"]
     ids = resolve_ids(cfg, args.data, args.task, args.tasks, args.all_dev)
+    specs = get_config_from_spec(str(builtin_config_dir / "benchmarks/swebench.yaml"))
+    variant = ENHANCED if args.hybrid_v2 else PLAIN
+    settings = dict(profile="mini", variant=variant, step_limit=step_limit, ids=ids, config=cfg)
+    if not ids or len(ids) != len(set(ids)):
+        p.error("Supply unique task IDs")
+    if args.baseline:
+        if not args.hybrid_v2:
+            p.error("--baseline requires --hybrid-v2")
+        base = run_folder(args.baseline)
+        compatible(read(base/"settings.json"), settings)
+        for name in ids:
+            task, _ = load_task(args.data, name)
+            check_task(base, task, specs["agent"], __version__)
+        settings["baseline"] = args.baseline
+        print("Matched mini settings, templates and task trees:", args.baseline)
     if not args.live:
-        print("Offline preflight (mini-SWE-agent baseline). Use --live for paid inference.")
+        print("Offline mini preflight:", variant)
         print("Model:", cfg["model"], "step_limit:", step_limit, "tasks:", len(ids), "batch_cny:", cfg["batch_cny"])
         for name in ids:
             task, files = load_task(args.data, name)
             print(name, len(files), "files", task["tree"])
+            if args.hybrid_v2:
+                hints = prepare_navigation(files, task["problem_statement"])
+                print(hints["text"])
         return 0
 
     key = read_key(ROOT)
-    specs = get_config_from_spec(str(builtin_config_dir / "benchmarks/swebench.yaml"))
     folder = ROOT / "runs" / (datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "-mini")
     folder.mkdir(parents=True, exist_ok=False)
     print("Run:", folder, flush=True)
-    dump(folder / "settings.json", {
-        "profile": "mini", "variant": "mini-swe-agent", "step_limit": step_limit,
-        "ids": ids, "config": cfg,
-    })
+    dump(folder / "settings.json", settings)
 
     used = total = 0.0
     summaries = []
@@ -188,7 +226,7 @@ def main():
         cap = min(cfg["per_issue_cny"], cfg["batch_cny"] - used)
         if cap <= 0:
             break
-        task, _ = load_task(args.data, name)
+        task, files = load_task(args.data, name)
         dest = folder / name
         dest.mkdir()
         dump(dest / "task.json", task)
@@ -200,6 +238,10 @@ def main():
                 f.write(json.dumps(row, ensure_ascii=False).replace(key, "[redacted]") + "\n")
 
         agent_cfg = dict(specs["agent"])
+        hints = prepare_navigation(files, task["problem_statement"]) if args.hybrid_v2 else None
+        kwargs = configure_prompt(agent_cfg, hints)
+        if hints is not None:
+            dump(dest/"navigation.json", hints)
         agent_cfg.update(
             step_limit=step_limit,
             cost_limit=cap,
@@ -232,7 +274,7 @@ def main():
             if check["returncode"]:
                 raise RuntimeError("Container checkout mismatch: " + check["output"][-300:])
             agent = DefaultAgent(model, env, **agent_cfg)
-            result = agent.run(task["problem_statement"])
+            result = agent.run(task["problem_statement"], **kwargs)
             exit_status = result.get("exit_status", "Unknown")
             patch = result.get("submission", "")
             if not patch.strip():
@@ -247,7 +289,7 @@ def main():
         total += model.cost
         summary = {
             "instance_id": name,
-            "variant": "mini-swe-agent",
+            "variant": variant,
             "exit": exit_status,
             "verification": "NONE",
             "selected": "container",
@@ -265,11 +307,16 @@ def main():
         summaries.append(summary)
         dump(folder / "summary.json", dict(results=summaries, estimated_cny=total, peak_reserved_cny=used))
         (dest / "final.diff").write_text(patch, encoding="utf-8", newline="\n")
-        pred = {"instance_id": name, "model_name_or_path": "mini-swe-flash", "model_patch": patch}
+        model_tag = "mini-swe-flash-hybrid-v2" if args.hybrid_v2 else "mini-swe-flash"
+        pred = {"instance_id": name, "model_name_or_path": model_tag, "model_patch": patch}
         with (folder / "predictions.jsonl").open("a", encoding="utf-8") as f:
             f.write(json.dumps(pred) + "\n")
         print(json.dumps(summary), flush=True)
-    return 0 if len(summaries) == len(ids) else 2
+    if len(summaries) != len(ids):
+        print("Incomplete run. Do not compare partial results.")
+        return 2
+    print(f"Next: .\\a7.ps1 grade -RunName {folder.name}", flush=True)
+    return 0
 
 
 if __name__ == "__main__":
