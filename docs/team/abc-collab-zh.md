@@ -49,6 +49,8 @@ for ARM in ABC-Guide ABC-Guide-Preview B-Trace mini SWE-agent; do
 done
 ~~~
 
+本次 Windows 实验使用 Git 的 `core.autocrlf=true`。在全新 Windows 目录采用同样设置后，五组和旧 B+C 的导出文件与实测快照逐字节一致。Git 的换行设置会影响 `git archive` 的输出。Linux 和 Windows 导出的文本或 `team.json` 可能因换行符而有不同的摘要。请在一次比较中始终采用同一导出环境，保留每组在该环境实际生成的校验值。
+
 ## Windows 工作区
 
 本机协作目录为 `E:\course files\NLP_B\abc-integration`。在这里新开 PowerShell，下例从 Git 导出一份新的快照并运行无模型的提交检查。选旧版时把第一行改成 `$Arm = 'ABC-Guide'`。历史测试树名分别是 `abc14-final`、`abc14p-final`。数据、日志和环境变量的位置见 [本机实验和复核](b-local-zh.md)。
