@@ -1,7 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from b_budget import DEFAULT_LIMIT, MAX_RUN, Ledger, LimitReached, body_for, price
+from b_budget import DEFAULT_LIMIT, MAX_FINAL_LIMIT, MAX_RUN, Ledger, LimitReached, body_for, price
 
 
 def test_charge_and_reservation_survive_restart(tmp_path):
@@ -80,3 +80,29 @@ def test_action_and_review_share_one_call_limit(tmp_path):
     with pytest.raises(LimitReached, match="calls"):
         db.reserve("one", 100000, "review", MAX_RUN, call_limit=2)
     db.reserve("two", 100000, "independent", MAX_RUN, call_limit=2)
+
+
+def test_final_allowance_is_global_explicit_and_limited_to_the_authorized_tasks(tmp_path):
+    ledger = Ledger(tmp_path)
+    keys = [f"org__repo-{n}" for n in range(20)]
+    for index in range(27):
+        ledger.reserve(str(index), 500_000_000, "uncertain", MAX_RUN)
+    assert ledger.summary()["held_usd"] == 13.5
+    with pytest.raises(LimitReached):
+        ledger.reserve("h01/org__repo-1/ABC-Guide", 1, "no approval", MAX_RUN)
+    with pytest.raises(ValueError, match="distinct"):
+        ledger.authorize_final([keys[0]] * 20, ceiling=MAX_FINAL_LIMIT)
+    with pytest.raises(ValueError, match="ceiling"):
+        ledger.authorize_final(keys, ceiling=MAX_FINAL_LIMIT + 1)
+    ledger.authorize_final(keys, ceiling=MAX_FINAL_LIMIT)
+    ledger = Ledger(tmp_path)
+    with pytest.raises(ValueError, match="already"):
+        ledger.authorize_final(keys, ceiling=MAX_FINAL_LIMIT)
+    for ident in ["dev/org__repo-1/ABC-Guide", "h01/org__repo-20/ABC-Guide", "h01/org__repo-1/mini"]:
+        with pytest.raises(LimitReached):
+            ledger.reserve(ident, 1, "outside", MAX_RUN)
+    for n in range(4):
+        ledger.reserve(f"h01/org__repo-{n}/ABC-Guide", 250_000_000, "final", 300_000_000)
+    with pytest.raises(LimitReached):
+        ledger.reserve("h01i/org__repo-1/ABC-Guide-Preview", 1, "same ceiling", MAX_RUN)
+    assert ledger.summary()["held_usd"] == 14.5

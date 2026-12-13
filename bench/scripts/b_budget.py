@@ -13,6 +13,7 @@ import requests
 MODEL = "gpt-5.4-mini-2026-03-17"
 USD = 1_000_000_000
 DEFAULT_LIMIT = 13_500_000_000
+MAX_FINAL_LIMIT = 14_500_000_000
 MAX_RUN = 600_000_000
 MAX_OUTPUT = 1536
 URL = "https://api.openai.com/v1/chat/completions"
@@ -58,9 +59,31 @@ class Ledger:
             db.execute("INSERT OR IGNORE INTO settings VALUES(1,?,?)", (limit, MODEL))
             if db.execute("SELECT cap,model FROM settings WHERE id=1").fetchone() != (limit, MODEL):
                 raise ValueError("Model or cap changed for this ledger")
+            db.execute("""CREATE TABLE IF NOT EXISTS final_budget(
+                arm TEXT PRIMARY KEY, cap INTEGER NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP)""")
 
     def connect(self):
         return sqlite3.connect(self.path, timeout=30)
+
+    def authorize_final(self, keys: list[str], *, ceiling: int) -> None:
+        """Explicitly allocate a single higher project ceiling to the two frozen joint Test arms only."""
+        if self.limit != DEFAULT_LIMIT or not self.limit < ceiling <= MAX_FINAL_LIMIT:
+            raise ValueError("Invalid final ceiling")
+        if len(keys) != 20 or len(set(keys)) != 20 or any(not re.fullmatch(r"[\w.-]+__[\w.-]+-\d+", k) for k in keys):
+            raise ValueError("Expected the 20 distinct final instances")
+        with closing(self.connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("SELECT 1 FROM final_budget LIMIT 1").fetchone():
+                raise ValueError("Final allocation already recorded")
+            db.executemany(
+                "INSERT INTO final_budget(arm,cap) VALUES(?,?)",
+                [
+                    (f"{group}/{key}/{variant}", ceiling)
+                    for group in ("h01", "h01i")
+                    for key in keys
+                    for variant in ("ABC-Guide", "ABC-Guide-Preview")
+                ],
+            )
 
     def reserve(self, arm: str, amount: int, request_hash: str, run_limit: int, *, call_limit: int = 0) -> int:
         if not (arm and amount > 0 and 0 < run_limit <= MAX_RUN):
@@ -71,7 +94,12 @@ class Ledger:
                 "SELECT COALESCE(sum(amount),0),COALESCE(sum(CASE WHEN arm=? THEN amount END),0) FROM calls",
                 (arm,),
             ).fetchone()
-            if total + amount > self.limit or used + amount > run_limit:
+            bound = self.limit
+            if total + amount > bound and bound == DEFAULT_LIMIT:
+                allocation = db.execute("SELECT cap FROM final_budget WHERE arm=?", (arm,)).fetchone()
+                if allocation and bound < allocation[0] <= MAX_FINAL_LIMIT:
+                    bound = allocation[0]
+            if total + amount > bound or used + amount > run_limit:
                 raise LimitReached("Cost reservation would exceed the arm or shared budget")
             if call_limit:
                 calls = db.execute("SELECT count(*) FROM calls WHERE arm=? AND state!='rejected'", (arm,)).fetchone()[0]
