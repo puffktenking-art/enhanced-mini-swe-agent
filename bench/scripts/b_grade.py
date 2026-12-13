@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 from b42_sources import read, write
+from b_grade_retry import build_retry
 from b_runtime import image_for, pipe, workspace
 from swebench.harness.grading import get_eval_report
 from swebench.types import TestSpec
@@ -35,7 +36,9 @@ def spec_for(row: dict) -> TestSpec:
     )
 
 
-def grade(row: dict, pin: dict, diff: str, folder: Path, *, base: bool = False) -> dict:
+def grade(
+    row: dict, pin: dict, diff: str, folder: Path, *, base: bool = False, retry_build: Path | None = None
+) -> dict:
     key = row["instance_id"]
     fingerprint = hashlib.sha256(diff.encode()).hexdigest()
     spec = spec_for(row)
@@ -54,8 +57,10 @@ def grade(row: dict, pin: dict, diff: str, folder: Path, *, base: bool = False) 
         if any(result.get(k) != v for k, v in identity.items()) or result.get("httpbin") != pin.get("httpbin"):
             raise ValueError("Frozen grade inputs changed")
         return result
-    folder.mkdir(exist_ok=True, parents=True)
     result = identity | {"status": "empty", "resolved": False}
+    if retry_build is not None:
+        result["build_retry"] = build_retry(retry_build, identity, evaluation_script(row))
+    folder.mkdir(exist_ok=True, parents=True)
     if diff.strip() or base:
         with workspace(row, pin) as env:
             if not base:
@@ -65,7 +70,8 @@ def grade(row: dict, pin: dict, diff: str, folder: Path, *, base: bool = False) 
                     write(dest, result)
                     return result
             command = ["bash", "-c", "exec 2>&1; export PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1; bash -s"]
-            run = pipe(env, command, evaluation_script(row).encode(), timeout=360)
+            timeout = result["build_retry"]["timeout_seconds"] if retry_build is not None else 360
+            run = pipe(env, command, evaluation_script(row).encode(), timeout=timeout)
         log = folder / "evaluation.log"
         log.write_bytes(run["output"].encode())
         prediction = {"instance_id": key, "model_name_or_path": "paired", "model_patch": diff}
@@ -90,10 +96,13 @@ def main():
     parser.add_argument("parquet", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--test-images", action="store_true", help="Calibrate stock Lite test images")
+    parser.add_argument("--retry-build-from", type=Path, help="Prior grades for pre-test build failures only")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--calibrate", nargs="+")
     group.add_argument("--predictions", type=Path, nargs="+")
     args = parser.parse_args()
+    if args.retry_build_from and (args.calibrate or args.retry_build_from.resolve() == args.out.resolve()):
+        parser.error("A build retry requires frozen predictions and a distinct output directory")
     logging.disable(logging.INFO)
     if args.calibrate:
         rows = {
@@ -131,7 +140,9 @@ def main():
         ).to_pylist()
         if row["base_commit"] != result["revision"]:
             raise ValueError("Wrong revision")
-        report = grade(row, result["pin"], diff.decode(), args.out / key / result["arm"])
+        relative = Path(key) / result["arm"]
+        prior = args.retry_build_from / relative if args.retry_build_from else None
+        report = grade(row, result["pin"], diff.decode(), args.out / relative, retry_build=prior)
         print(key, result["arm"], report["status"], flush=True)
 
 

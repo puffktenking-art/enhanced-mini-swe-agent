@@ -1,6 +1,6 @@
 import pytest
 from b42_sources import read, sha, write
-from b_grade_retry import reconcile
+from b_grade_retry import build_retry, reconcile
 
 
 def record(folder, status, **overrides):
@@ -76,3 +76,37 @@ def test_inconclusive_retries_and_contradictory_official_reports_are_rejected(tm
     with pytest.raises(ValueError, match="Inconsistent"):
         reconcile(original, retry, out)
     assert not out.exists()
+
+
+def test_extra_build_time_requires_matched_inputs_and_no_test_start(tmp_path):
+    folder = tmp_path / "first" / "p__lib-3" / "arm"
+    record(folder, "infra")
+    script = ": '>>>>> Start Test Output'"
+    identity = read(folder / "grade.json")
+    log = folder / "evaluation.log"
+    log.write_text("compiling extensions", encoding="utf-8")
+    info = build_retry(folder, identity, script)
+    assert info == {"previous_sha256": sha(folder / "grade.json"), "timeout_seconds": 900}
+    with pytest.raises(ValueError, match="identical"):
+        build_retry(folder, identity | {"image": "other"}, script)
+    with pytest.raises(ValueError, match="identical"):
+        build_retry(folder, identity, "unknown boundaries")
+    for value in ("", ">>>>> Start Test Output\nFAILED"):
+        log.write_text(value, encoding="utf-8")
+        with pytest.raises(ValueError, match="evidence"):
+            build_retry(folder, identity, script)
+    record(folder, "unresolved")
+    with pytest.raises(ValueError, match="identical"):
+        build_retry(folder, identity, script)
+
+
+def test_reconciliation_binds_the_original_build_failure(tmp_path):
+    first, retry, out = (tmp_path / name for name in ("first", "repeat", "final"))
+    name = "p__lib-4/arm"
+    record(first / name, "infra")
+    record(retry / name, "unresolved", build_retry={"previous_sha256": "wrong"})
+    with pytest.raises(ValueError, match="provenance"):
+        reconcile(first, retry, out)
+    record(retry / name, "unresolved", build_retry={"previous_sha256": sha(first / name / "grade.json")})
+    reconcile(first, retry, out)
+    assert not read(out / name / "grade.json")["resolved"]

@@ -10,6 +10,24 @@ IDENTITY = ("instance_id", "base", "image", "patch_sha256", "script_sha256")
 FINAL = {"resolved", "unresolved", "empty", "invalid"}
 
 
+def build_retry(folder: Path, identity: dict, script: str) -> dict:
+    """Allow extra wall time only when the same evaluation never reached its test section."""
+    prior = read(folder / "grade.json")
+    marker = "Start Test Output"
+    if (
+        prior["status"] != "infra"
+        or prior["resolved"]
+        or marker not in script
+        or any(prior[k] != identity[k] for k in IDENTITY)
+        or prior.get("httpbin") != identity.get("httpbin")
+    ):
+        raise ValueError("Expected identical inputs and a pre-test infrastructure failure")
+    log = folder / "evaluation.log"
+    if not log.stat().st_size or marker.encode() in log.read_bytes():
+        raise ValueError("Missing build evidence or tests already started")
+    return {"previous_sha256": sha(folder / "grade.json"), "timeout_seconds": 900}
+
+
 def index(root: Path) -> dict[Path, dict]:
     return {p.parent.relative_to(root): read(p) for p in root.glob("*/*/grade.json")}
 
@@ -40,6 +58,8 @@ def reconcile(primary: Path, retries: Path, output: Path) -> None:
         ):
             raise ValueError(f"Incomplete grade for {name}")
         folder = (retries if name in failures else primary) / name
+        if "build_retry" in result and result["build_retry"]["previous_sha256"] != sha(primary / name / "grade.json"):
+            raise ValueError(f"Retry provenance changed for {name}")
         if result["status"] in {"resolved", "unresolved"}:
             report = read(folder / "official.json")
             if (
