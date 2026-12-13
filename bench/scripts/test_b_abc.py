@@ -67,7 +67,8 @@ def test_missing_or_failed_probe_is_not_a_success():
 
 
 @pytest.mark.skipif(not os.environ.get("B_PAIRED_DATA"), reason="requires a staged public Dev checkout")
-def test_public_control_covers_actual_export(tmp_path):
+@pytest.mark.parametrize("arm", ["ABC-Check", "ABC-Check-Preview"])
+def test_public_control_covers_actual_export(tmp_path, arm):
     require_team()
     from b_bc import summary
     from test_b_paired import FIRST, INTENT, SUBMIT, make_agent
@@ -75,11 +76,14 @@ def test_public_control_covers_actual_export(tmp_path):
     from minisweagent.enhanced.repair.review import digest
 
     with ExitStack() as stack:
-        agent = make_agent(stack, tmp_path, [INTENT, FIRST, "git diff HEAD > patch.txt", SUBMIT], "ABC-Check")
+        export = ["C_SUBMIT 1"] if arm.endswith("-Preview") else ["git diff HEAD > patch.txt", SUBMIT]
+        agent = make_agent(stack, tmp_path, [INTENT, FIRST, *export], arm)
         diff = agent.run(agent.paired_task["problem_statement"])["submission"]
         report = agent.a_summary(diff)
         review = report["reviews"][-1]
         assert report["model_calls"] == 0 and report["public_nodes"] > 0
+        assert not report["aligned"] and not report["cue_shown"]
+        assert agent.feedback.preview == arm.endswith("-Preview")
         assert report["control"]["node"].startswith("pydicom/tests/")
         assert review["reason"] == "selected" and review["clean_controls"]
         assert review["counts"]["pass_to_pass"] == review["counts"]["fail_to_pass"] == 1
@@ -128,7 +132,8 @@ def test_evidence_hint_is_bounded_and_does_not_repeat_instructions():
 
 
 @pytest.mark.skipif(not os.environ.get("B_PAIRED_DATA"), reason="requires a staged public Dev checkout")
-def test_automatic_control_stops_a_real_regression_until_corrected(tmp_path):
+@pytest.mark.parametrize("arm", ["ABC-Guide", "ABC-Guide-Preview"])
+def test_automatic_control_stops_a_real_regression_until_corrected(tmp_path, arm):
     require_team()
     from test_b_paired import FIRST, INTENT, SUBMIT, make_agent
 
@@ -145,11 +150,13 @@ PY"""
     )
     fix = "sed -i '/# deliberate regression/d' pydicom/dataset.py"
     export = ["git diff HEAD > patch.txt", SUBMIT]
+    revise = ["C_SUBMIT 1", fix, "C_SUBMIT 2"] if arm.endswith("-Preview") else [*export, fix, *export]
     with ExitStack() as stack:
-        agent = make_agent(stack, tmp_path, [INTENT, broken, *export, fix, *export], "ABC-Guide")
+        agent = make_agent(stack, tmp_path, [INTENT, broken, *revise], arm)
         diff = agent.run(agent.paired_task["problem_statement"])["submission"]
         report = agent.a_summary(diff)
         assert report["aligned"] and report["cue_shown"]
+        assert agent.feedback.preview == arm.endswith("-Preview")
         assert report["control"]["node"].endswith("::test_suppress_invalid_tags")
         first, second = report["reviews"]
         assert first["retry"] and first["failures"] == [report["control"]["check"]]

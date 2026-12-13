@@ -3,7 +3,7 @@
 import re
 
 from b_alignment import evidence_hint, projected
-from b_bc import GuardC
+from b_bc import GuardC, PreviewC
 from b_paired import clean_check
 from b_replay import outcome
 from experiments.v7.gate import accept, clean_controls, failures
@@ -58,6 +58,7 @@ class CheckedABC(GuardC):
     """Add one relevant public control only when no original repository control is preserved."""
 
     align = False
+    cue_shown = False
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -143,7 +144,7 @@ class CheckedABC(GuardC):
         return {
             "issue_sha256": digest(self.issue.raw_issue),
             "aligned": self.align,
-            "cue_shown": bool(getattr(self, "cue_shown", False)),
+            "cue_shown": self.cue_shown,
             "model_calls": self.issue.model_calls,
             "expected": self.issue.expected != "unknown",
             "actual": self.issue.actual != "unknown",
@@ -160,7 +161,6 @@ class GuidedABC(CheckedABC):
     """Connect A's grounded evidence to one edit and to B's catalog of visible controls."""
 
     align = True
-    cue_shown = False
 
     def _edit_feedback(self) -> str:
         message = super()._edit_feedback()
@@ -172,3 +172,11 @@ class GuidedABC(CheckedABC):
             self.events.record("a_edit_hint", call=self.n_calls, snapshot=self.index)
             message += "\n" + cue
         return message
+
+
+class CheckedPreview(CheckedABC, PreviewC):
+    """Preserve the selected B+C preview protocol when adding A's regression review."""
+
+
+class GuidedPreview(GuidedABC, PreviewC):
+    """Use the same numbered previews for A's aligned controls and one behavior cue."""

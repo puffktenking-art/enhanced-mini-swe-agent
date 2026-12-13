@@ -44,6 +44,8 @@ TEAM = {
     "BC-Preview": TRACE,
     "ABC-Check": TRACE,
     "ABC-Guide": TRACE,
+    "ABC-Check-Preview": TRACE,
+    "ABC-Guide-Preview": TRACE,
 }
 MODES = {
     **TEAM,
@@ -234,7 +236,7 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
     if arm == "SWE-agent":
         model = client
     else:
-        model = MeteredMini(client, config["model"]) if client else smoke_model(preview=arm == "BC-Preview")
+        model = MeteredMini(client, config["model"]) if client else smoke_model(preview=arm.endswith("-Preview"))
     started = time.monotonic()
     print("start", ident, mode, flush=True)
     with ExitStack() as stack:

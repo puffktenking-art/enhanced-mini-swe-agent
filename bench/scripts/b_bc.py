@@ -195,10 +195,19 @@ def build_c(
         "BC-Current": GuardC,
         "BC-Preview": PreviewC,
     }
-    if arm in {"ABC-Check", "ABC-Guide"}:
-        from b_abc import CheckedABC, GuidedABC
+    if arm.startswith("ABC-"):
+        from b_abc import CheckedABC, CheckedPreview, GuidedABC, GuidedPreview
 
-        paired.update({"ABC-Check": CheckedABC, "ABC-Guide": GuidedABC})
+        paired.update(
+            {
+                "ABC-Check": CheckedABC,
+                "ABC-Guide": GuidedABC,
+                "ABC-Check-Preview": CheckedPreview,
+                "ABC-Guide-Preview": GuidedPreview,
+            }
+        )
+        if arm not in paired:
+            raise ValueError("Unsupported A integration")
     if arm in paired:
         agent_class = paired[arm]
         return agent_class(model, env, hints=hints, paired_task=task, paired_pin=pin, **params)
