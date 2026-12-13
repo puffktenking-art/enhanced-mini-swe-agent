@@ -11,6 +11,27 @@ from b_budget import MODEL, Ledger
 PROTOCOL = {"model": MODEL, "seed": 7, "temperature": 0, "step_limit": 40, "wall_seconds": 600, "arm_usd": 0.30}
 
 
+def validate_review(data: dict) -> None:
+    arm = data["arm"]
+    ident = f"{data['group']}/{data['instance_id']}/{arm}"
+    if arm.startswith("ABC-") != bool(data["versions"].get("a")):
+        raise ValueError(f"Unexpected A stage for {ident}")
+    if "a" in data["versions"]:
+        a = data["a"]
+        if (
+            not data["versions"].get("c")
+            or a["model_calls"] != 0
+            or a["issue_sha256"] != data["issue_sha256"]
+            or a["submitted_sha256"] != data["patch_sha256"]
+            or (data["patch_bytes"] and (not a["reviews"] or a["reviews"][-1]["candidate"] != data["patch_sha256"]))
+        ):
+            raise ValueError(f"Wrong A review for {ident}")
+    if arm in ("BC-Current", "BC-Preview"):
+        modes = data["c"]["feedback"]
+        if any(modes[k] != (arm == "BC-Preview") for k in ("preview", "review", "separate_checks")):
+            raise ValueError(f"Wrong C settings for {ident}")
+
+
 def bind(folder: Path, ledger: Ledger, task: dict, control: dict) -> tuple[dict, tuple]:
     key, arm = folder.parent.name, folder.name
     ident = f"{folder.parent.parent.name}/{key}/{arm}"
@@ -53,19 +74,13 @@ def bind(folder: Path, ledger: Ledger, task: dict, control: dict) -> tuple[dict,
         c = data["c"]
         if c["aligned"] != bool(data["patch_bytes"]) or c["submitted_sha256"] != data["patch_sha256"]:
             raise ValueError(f"Wrong C snapshot for {ident}")
-    if arm.startswith("ABC-") != bool(data["versions"].get("a")):
-        raise ValueError(f"Unexpected A stage for {ident}")
-    if "a" in data["versions"]:
-        a = data["a"]
-        if (
-            not data["versions"].get("c")
-            or a["model_calls"] != 0
-            or a["issue_sha256"] != data["issue_sha256"]
-            or a["submitted_sha256"] != data["patch_sha256"]
-            or (data["patch_bytes"] and (not a["reviews"] or a["reviews"][-1]["candidate"] != data["patch_sha256"]))
-        ):
-            raise ValueError(f"Wrong A review for {ident}")
-    signature = (data["versions"], data["driver_sha256"], data.get("swe", {}).get("swe_commit"))
+    validate_review(data)
+    signature = (
+        data["versions"],
+        data["driver_sha256"],
+        data.get("swe", {}).get("swe_commit"),
+        data.get("c", {}).get("feedback"),
+    )
     return files, signature
 
 

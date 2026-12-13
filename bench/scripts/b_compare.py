@@ -10,6 +10,7 @@ from statistics import mean, median
 import pyarrow.parquet as pq
 from b42_scoring import csv_table, targets
 from b42_sources import extract, read, sha, write
+from b_seal import validate_review
 
 
 def turns(folder: Path, arm: str):
@@ -76,8 +77,14 @@ def frozen(home: Path, groups: list[str], key: str, arm: str, scores: Path) -> t
 def measure(result: dict, grade: dict) -> dict:
     b42, b46 = result.get("b42") or {}, result.get("b46") or {}
     c = result.get("c") or {}
+    a = result.get("a") or {}
+    options = c.get("feedback", {})
+    control = c.get("checks", {}).get("a_control", {})
+    if control and a.get("control", {}).get("check") != control["id"]:
+        raise ValueError("The A test was not run with the selected control")
     if c and (c["submitted_sha256"] != result["patch_sha256"] or c["aligned"] != bool(result["patch_bytes"])):
         raise ValueError("The active C snapshot is not bound to the scored patch")
+    validate_review(result)
     sources = [result["usage"], b46.get("probe_usage") or {}]
     counts = {
         k: sum(s.get(k, 0) for s in sources)
@@ -108,6 +115,16 @@ def measure(result: dict, grade: dict) -> dict:
         "regressed": int(bool(c.get("regressed"))),
         "untested": int(bool(c.get("untested"))),
         "no_checks": int(bool(c) and not c.get("checks")),
+        "preview_enabled": int(bool(options.get("preview"))),
+        "separate_checks": int(bool(options.get("separate_checks"))),
+        "review_shown": int(bool(b46.get("reviewed"))),
+        "retried": int(bool(b46.get("retry"))),
+        "restored": int(bool(b46.get("restored"))),
+        "a_analyzed": int(bool(a)),
+        "a_selected": int(bool(a.get("control"))),
+        "a_original_passed": int(bool(a.get("original_passed"))),
+        "a_paired": int(control.get("original") == "PASSED" and control.get("current") in ("PASSED", "FAILED")),
+        "a_corrected": int(bool(a.get("reviews") and a["reviews"][-1]["corrected"])),
         "patch_sha256": result["patch_sha256"],
         "base": result["revision"],
         "image": result["pin"]["digest"],
@@ -143,6 +160,21 @@ def summarize(rows: list[dict], arms: list[str]) -> dict:
                 for k in ("aligned", "improved", "preserved", "regressed", "untested", "no_checks")
             },
             "improved_unsolved": sum(r["improved"] and not r["resolved"] for r in selected),
+            "joint": {
+                k: sum(r[k] for r in selected)
+                for k in (
+                    "preview_enabled",
+                    "separate_checks",
+                    "review_shown",
+                    "retried",
+                    "restored",
+                    "a_analyzed",
+                    "a_selected",
+                    "a_original_passed",
+                    "a_paired",
+                    "a_corrected",
+                )
+            },
         }
         fields.update(
             {

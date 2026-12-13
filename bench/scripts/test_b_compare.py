@@ -52,6 +52,54 @@ def test_usage_is_inclusive_and_real_outcomes_are_paired():
     }
 
 
+def test_c_options_and_a_controls_are_bound_to_the_observed_revision():
+    run = dict(
+        instance_id="example",
+        group="dev",
+        arm="BC-Preview",
+        revision="r",
+        versions={"b": "b", "c": "c"},
+        calls=1,
+        elapsed=3,
+        exit="submitted",
+        patch_sha256="p",
+        patch_bytes=5,
+        pin={"digest": "img"},
+        issue_sha256="i",
+        usage={"charged_usd": 0.01},
+        c={
+            "submitted_sha256": "p",
+            "aligned": True,
+            "feedback": {"preview": True, "separate_checks": True, "review": False},
+        },
+    )
+    grade = {"status": "resolved"}
+    with pytest.raises(ValueError, match="C settings"):
+        measure(run, grade)
+    run["c"]["feedback"]["review"] = True
+    assert measure(run, grade)["preview_enabled"] == 1
+    run.update(
+        arm="ABC-Check",
+        versions={"a": "a", "b": "b", "c": "c"},
+        a={
+            "issue_sha256": "i",
+            "submitted_sha256": "p",
+            "model_calls": 0,
+            "original_passed": 1,
+            "control": {"check": "selected"},
+            "reviews": [{"candidate": "p", "corrected": False}],
+        },
+    )
+    run["c"]["checks"] = {"a_control": {"id": "other", "original": "PASSED", "current": "PASSED"}}
+    with pytest.raises(ValueError, match="selected control"):
+        measure(run, grade)
+    run["c"]["checks"]["a_control"]["id"] = "selected"
+    assert summarize([measure(run, grade)], ["ABC-Check"])["ABC-Check"]["joint"]["a_paired"] == 1
+    run["c"]["checks"]["a_control"]["current"] = "UNAVAILABLE"
+    row = measure(run, grade)
+    assert row["a_selected"] and not row["a_paired"]
+
+
 def test_reject_a_cherry_picked_or_mismatched_grade():
     controls = {
         "primary": ["one", "two"],
