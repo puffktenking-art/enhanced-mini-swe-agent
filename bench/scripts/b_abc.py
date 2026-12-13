@@ -13,6 +13,7 @@ from minisweagent.enhanced.testing import compare, select
 
 from minisweagent.enhanced.repair.review import Status, digest
 from minisweagent.enhanced.repository.v4.catalog import Catalog, public_node
+from minisweagent.enhanced.repository.v4.contrast import contrast_note, iterator_note
 
 
 def select_control(issue, tests: Catalog, diff: str, *, align: bool = False) -> dict | None:
@@ -59,6 +60,7 @@ class CheckedABC(GuardC):
 
     align = False
     cue_shown = False
+    contrast_shown = False
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -145,6 +147,7 @@ class CheckedABC(GuardC):
             "issue_sha256": digest(self.issue.raw_issue),
             "aligned": self.align,
             "cue_shown": self.cue_shown,
+            "contrast_shown": self.contrast_shown,
             "model_calls": self.issue.model_calls,
             "expected": self.issue.expected != "unknown",
             "actual": self.issue.actual != "unknown",
@@ -162,11 +165,23 @@ class GuidedABC(CheckedABC):
 
     align = True
 
+    def query(self) -> dict:
+        if self._initial_pending and self.hints.follow:
+            evidence = [e.text for e in self.issue.evidence if e.kind in {"actual", "expected", "expected_inferred"}]
+            note = contrast_note(self.hints.follow.sources, evidence)
+            if note:
+                self._pending.append(note)
+                self.contrast_shown = True
+                self.events.record("a_contrast", digest=digest(note), revision=self.hints.tests.revision)
+        return super().query()
+
     def _edit_feedback(self) -> str:
         message = super()._edit_feedback()
         if self.cue_shown or not self._active():
             return message
         cue = evidence_hint(self.issue)
+        if not cue and self.issue.actual != "unknown" and self.hints.follow:
+            cue = iterator_note(self.hints.follow.sources, self.last_diff)
         if cue:
             self.cue_shown = True
             self.events.record("a_edit_hint", call=self.n_calls, snapshot=self.index)
