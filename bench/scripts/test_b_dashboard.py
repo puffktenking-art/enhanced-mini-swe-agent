@@ -1,7 +1,19 @@
 import pytest
 from b42_sources import write
 from b_compare import csv_table, measure, summarize
-from b_dashboard import cohort, render
+from b_dashboard import cohort, frontier, render
+
+
+def test_tradeoffs_keep_ties_and_change_when_cache_discount_is_removed():
+    scores = {
+        "low": {"resolved": 2, "usd": 0.05, "uncached_usd": 0.18},
+        "tie": {"resolved": 2, "usd": 0.05, "uncached_usd": 0.19},
+        "best": {"resolved": 3, "usd": 0.08, "uncached_usd": 0.16},
+        "same_price": {"resolved": 1, "usd": 0.05, "uncached_usd": 0.11},
+        "same_score": {"resolved": 3, "usd": 0.10, "uncached_usd": 0.17},
+    }
+    assert frontier(scores, "usd") == ["low", "tie", "best"]
+    assert frontier(scores, "uncached_usd") == ["same_price", "best"]
 
 
 def test_paired_report_escapes_names_and_rejects_mixed_inputs(tmp_path):
@@ -32,6 +44,7 @@ def test_paired_report_escapes_names_and_rejects_mixed_inputs(tmp_path):
     assert "+100.0 个百分点" in html and "100.0%" in html and "$0.0400" in html
     assert "<script" not in html and "https://" not in html
     assert "无缓存估价" in html
+    assert "本次计费</strong>B 单独" in html and "不计缓存折扣" in html
     before = rows[0]["uncached_usd"]
     rows[0]["uncached_usd"] = before + 0.7
     csv_table(table, rows)

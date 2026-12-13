@@ -16,6 +16,16 @@ LABELS = {
 }
 
 
+def frontier(scores: dict, cost: str) -> list[str]:
+    """Keep ties, dropping an arm only when another is at least as good on both measures and better on one."""
+    points = {name: (row[cost], row["resolved"]) for name, row in scores.items()}
+    return [
+        arm
+        for arm, (price, solved) in sorted(points.items(), key=lambda item: item[1])
+        if not any(p <= price and n >= solved and (p < price or n > solved) for p, n in points.values())
+    ]
+
+
 def cohort(title: str, folder: Path) -> dict:
     summary = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
     with (folder / "paired.csv").open(encoding="utf-8-sig", newline="") as stream:
@@ -34,11 +44,13 @@ def cohort(title: str, folder: Path) -> dict:
     matrix = {key: [int(pairs[key, arm]["resolved"]) for arm in arms] for key in keys}
     for index, arm in enumerate(arms):
         data = summary[arm]
+        solved = sum(values[index] for values in matrix.values())
         costs = sum(float(pairs[k, arm]["charged_usd"]) for k in keys)
         uncached = sum(float(pairs[k, arm]["uncached_usd"]) for k in keys)
         if (
             data["n"] != len(keys)
-            or data["resolved"] != sum(values[index] for values in matrix.values())
+            or data["resolved"] != solved
+            or data["usd_per_solution"] != (round(costs / solved, 6) if solved else None)
             or any(values[index] not in {0, 1} for values in matrix.values())
             or not math.isclose(data["usd"], costs, abs_tol=1e-9)
             or not math.isclose(data["uncached_usd"], uncached, abs_tol=1e-9)
@@ -53,6 +65,7 @@ def cohort(title: str, folder: Path) -> dict:
         "arms": arms,
         "scores": summary,
         "outcomes": matrix,
+        "tradeoffs": {"本次计费": frontier(summary, "usd"), "不计缓存折扣": frontier(summary, "uncached_usd")},
         "peak": max(data["usd"] for data in summary.values()),
     }
 

@@ -37,6 +37,9 @@ summary{cursor:pointer;font-weight:600;color:#146457;padding:12px 0}
 .y{background:#e2f5ef;color:#125f51;font-weight:700}
 .n{color:#667984}
 .note{font-size:13px}
+.tradeoffs{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 6px}
+.tradeoffs p{flex:1 1 260px;margin:0;padding:10px 14px;background:#eff7f5;border-radius:6px;color:#155548}
+.tradeoffs strong{display:block;font-size:13px;margin-bottom:3px}
 @media(max-width:650px){body{padding:18px 10px}section{padding:14px}th:first-child{position:sticky;left:0;background:#f2f7f7}}
 @media print{nav{display:none}body{background:white;padding:0}section{break-inside:avoid}*{print-color-adjust:exact}}
 </style>
@@ -70,6 +73,12 @@ summary{cursor:pointer;font-weight:600;color:#146457;padding:12px 0}
 </tr>
 {% endfor %}
 </tbody></table></div>
+<div class="tradeoffs">
+{% for basis, names in d.tradeoffs.items() %}
+<p><strong>{{ basis }}</strong>{% for name in names %}{{ labels.get(name,name) }}{% if not loop.last %}　/　{% endif %}{% endfor %}</p>
+{% endfor %}
+</div>
+<p class="note">按总费用从低到高列出可选方案。如果另一组花费更低且解出数不少，或花费相同且解出更多，就从上面的候选中排除该组。并列保留。此比较仅适用于本批题。</p>
 <details><summary>逐题配对比较</summary>
 <p class="note">独赢表示只有该版本解出，独输表示只有对照组解出。p 值来自配对的精确双侧检验。小样本结果有较大不确定性。</p>
 <div class="scroller"><table class="condensed">
@@ -77,6 +86,7 @@ summary{cursor:pointer;font-weight:600;color:#146457;padding:12px 0}
 <tbody>
 {% for arm in d.arms if arm not in ['mini','SWE-agent'] %}
 {% set refs = ['mini', 'SWE-agent'] + (['ABC-Guide'] if arm == 'ABC-Guide-Preview' and 'ABC-Guide' in d.arms else []) %}
+{% if arm.startswith('ABC-') and 'B-Trace' in d.arms %}{% set refs = refs + ['B-Trace'] %}{% endif %}
 {% for ref in refs %}
 {% set a=d.scores[arm].against[ref] %}
 <tr><th scope="row">{{ labels.get(arm,arm) }}</th><td>{{ labels.get(ref,ref) }}</td>
