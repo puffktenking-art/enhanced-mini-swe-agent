@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 root="$PWD"
 run="${1:?Usage: bash scripts/grade-dev.sh RUN_DIRECTORY_NAME}"
-[[ "$run" =~ ^[0-9]{8}-[0-9]{6}-[0-9]{6}-(full|basic|loop|search)$ ]] || exit 2
+[[ "$run" =~ ^[0-9]{8}-[0-9]{6}-[0-9]{6}-(full|basic|loop|search|mini)$ ]] || exit 2
 py="${HARNESS_PY:-$root/../A7_runtime/.venv/bin/python}"
 data="${DEV_DATA:-$root/../bench/data/swe-bench-lite-dev.jsonl}"
 export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1

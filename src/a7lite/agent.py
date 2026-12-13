@@ -1,10 +1,15 @@
-"""One controller. Retrieval, editing and public checks expose tools, not sub-agents."""
+"""One controller. Retrieval, editing, diagnosis and evidence-guided verification expose tools, not sub-agents."""
 import json
 import time
 from .workspace import Workspace, digest
 from .retrieval import Index, grep, clues
-from .verification import Checks
+from .verification import Checks, verdict
 from .deepseek import StopRun
+from .features import resolve as resolve_features
+from .issue.parser import parse as parse_issue
+from .issue.quality import coverage_gap, packages, recommend as recommend_tests, validate_probe
+from .navigation.context import FollowUp, Navigation
+from .evidence import ProgressTracker, diagnose_check, frontier_score, select_frontier
 
 
 def tools_for(profile):
@@ -56,25 +61,83 @@ def clip(text, n=5500):
     return text if len(text) <= n else text[:n//2] + "\n...[clipped]...\n" + text[-n//2:]
 
 
+def format_issue_summary(parsed):
+    summary = {}
+    if parsed.actual != "unknown":
+        summary["actual"] = parsed.actual[:240]
+    if parsed.expected != "unknown":
+        summary["expected"] = parsed.expected[:240]
+    if parsed.symbols:
+        summary["symbols"] = parsed.symbols[:6]
+    if parsed.paths:
+        summary["paths"] = parsed.paths[:6]
+    if parsed.constraints:
+        summary["constraints"] = [c[:140] for c in parsed.constraints[:3]]
+    return summary
+
+
 class Agent:
-    def __init__(self, task, files, cfg, profile, model, out, event, runner=None):
+    def __init__(self, task, files, cfg, profile, model, out, event, runner=None, *,
+                 variant="full", enable="", disable=""):
         self.start = time.monotonic()
         self.deadline = self.start + cfg["seconds"]
-        self.ws, self.cfg, self.profile = Workspace(files), cfg, profile
+        self.variant = variant
+        self.enabled = resolve_features(variant, profile, enable, disable)
+        self.ws = Workspace(
+            files,
+            validate_edit=("validate" in self.enabled),
+            recover_edit=("recover" in self.enabled),
+        )
+        self.cfg, self.profile = cfg, profile
         self.model, self.out, self.event = model, out, event
-        self.checks = Checks(task, cfg["max_checks"], self.deadline, event, **({"runner": runner} if runner else {}))
+        self.allowed_packages = packages(files) if "probe" in self.enabled else set()
+        self.checks = Checks(
+            task,
+            cfg["max_checks"],
+            self.deadline,
+            event,
+            **({"runner": runner} if runner else {}),
+            validate_probes=("probe" in self.enabled),
+            qualify_evidence=("evidence" in self.enabled),
+            allowed_packages=self.allowed_packages,
+        )
         self.index = None
+        self.followup = None
+        self.progress = ProgressTracker() if "review" in self.enabled else None
+        self.coverage_warned = False
+        event("config", profile=profile, variant=variant, enabled=sorted(self.enabled))
+
         issue = task["problem_statement"]
         context = ""
         if profile != "basic":
-            first = self.get_index().find(issue, k=3)
-            context = "\nNavigation clues (verify by reading): " + json.dumps([clues(issue), first])
-            event("retrieval", hits=first)
+            rec_tests = []
+            if "parse" in self.enabled:
+                parsed = parse_issue(issue)
+                summary = format_issue_summary(parsed)
+                if summary:
+                    context += "\nIssue clues: " + json.dumps(summary, ensure_ascii=False)
+                event("issue", **summary)
+            if "rank" in self.enabled:
+                first, nav_text = self.get_index().initial(issue, trace=("trace" in self.enabled))
+                if nav_text:
+                    context += "\nNavigation clues (verify by reading):\n" + nav_text
+                if "followup" in self.enabled:
+                    self.followup = FollowUp(first)
+            else:
+                first = self.get_index().find(issue, k=3)
+                context += "\nNavigation clues (verify by reading): " + json.dumps([clues(issue), first])
+            if "tests" in self.enabled:
+                rec_tests = recommend_tests(self.get_index(), issue, first)
+                if rec_tests:
+                    context += "\nRecommended public tests (good control candidates): " + json.dumps(rec_tests)
+            event("retrieval", hits=first, recommended_tests=rec_tests)
         system = SYSTEM
         if profile in ("full", "loop"):
             system += CHECKS
         if profile == "full":
             system += PAIRED
+            if "probe" in self.enabled or "evidence" in self.enabled:
+                system += "\nProbes must import and assert repository APIs; invalid base checks are rejected."
         self.messages = [{"role": "system", "content": system},
                          {"role": "user", "content": task["repo"] + "\n" + clip(issue, 11000) + context}]
         self.tools = tools_for(profile)
@@ -86,11 +149,93 @@ class Agent:
 
     def get_index(self):
         if self.index is None:
-            self.index = Index(self.ws.files)
+            if "rank" in self.enabled:
+                self.index = Navigation(
+                    self.ws.files,
+                    focus=("focus" in self.enabled),
+                    links=("links" in self.enabled),
+                )
+            else:
+                self.index = Index(self.ws.files)
         return self.index
 
     def status(self):
         return self.checks.status(self.ws.diff()) if self.profile == "full" else "UNKNOWN"
+
+    def _attach_diagnosis(self, payload, result, patch, before_result=None):
+        if "diagnose" not in self.enabled:
+            return
+        diag = diagnose_check(result, patch, before_result)
+        payload["diagnosis"] = {k: v for k, v in diag.items() if k != "raw_locations"}
+        if self.followup is not None and diag["raw_locations"]:
+            sug = self.followup.suggest(self.get_index(), diag["raw_locations"])
+            if sug:
+                payload["followup_locations"] = sug
+                self.event("followup", suggestions=sug)
+
+    def _better_snapshot(self):
+        if "frontier" not in self.enabled:
+            return None
+        current_diff = self.ws.diff()
+        cur_score = frontier_score(self.checks.pairs(current_diff), verdict) if current_diff else (0, 0, 0, 0, 0, 0, 0)
+        best = None
+        original = self.ws.active
+        try:
+            for version in self.ws.history:
+                if version == original:
+                    continue
+                self.ws.restore(version)
+                diff = self.ws.diff()
+                if not diff:
+                    continue
+                score = frontier_score(self.checks.pairs(diff), verdict)
+                if score[0] == 1 and score[4] > 0 and (cur_score[0] == 0 or score > cur_score):
+                    if best is None or score > best[0]:
+                        best = (score, version)
+        finally:
+            self.ws.restore(original)
+        return best[1] if best else None
+
+    def _review_submit(self):
+        w = self.ws
+        try:
+            self.checks.refresh(w.diff())
+        except ValueError:
+            pass
+        state = self.status()
+        self.event("review", version=w.active, status=state)
+        missing = not self.checks.specs or len(set(self.checks.specs.values())) < 2
+        gap = ""
+        if "coverage" in self.enabled and state == "VERIFIED" and not self.coverage_warned:
+            gap = coverage_gap(w.diff(), self.checks.passing_bodies(w.diff(), "issue"))
+        better = self._better_snapshot()
+        # V0 keeps its built-in retry gate; in modular arms, "review" controls the submission gate.
+        use_gate = ("review" in self.enabled) or (not self.enabled)
+        if not use_gate:
+            return None
+        need_retry = (state in {"FAILED", "REGRESSION"} or missing or bool(gap) or bool(better))
+        if need_retry and self.retry < 1 and self.model.calls + 2 < self.cfg["max_steps"]:
+            self.retry += 1
+            if gap:
+                self.coverage_warned = True
+            pairs = []
+            for (kind, body), role in self.checks.specs.items():
+                cand = self.checks.cache.get((digest(w.diff()), kind, body))
+                entry = {"check": body, "role": role, "candidate": cand}
+                if "diagnose" in self.enabled and cand and cand.get("status") == "fail":
+                    diag = diagnose_check(cand, w.diff(), self.checks.cache.get((digest(""), kind, body)))
+                    entry["diagnosis"] = {k: v for k, v in diag.items() if k != "raw_locations"}
+                pairs.append(entry)
+            out = {"review": state, "evidence": pairs,
+                   "next": "Fix confirmed failures. Add a missing focused issue/control check if feasible. Then submit again."}
+            if gap:
+                out["coverage_gap"] = gap
+                out["next"] = gap + " Run that check and submit again."
+            if better:
+                out["better_snapshot"] = better
+                out["next"] = f"Earlier snapshot {better} has stronger check evidence; restore it or fix current failures before submitting."
+            return out
+        return None
 
     def dispatch(self, name, arg):
         if name not in self.allowed:
@@ -102,7 +247,10 @@ class Agent:
                 return grep(w.files, arg["query"], tests)
             return self.get_index().find(arg["query"], tests)
         if name == "read":
-            return w.read(**arg)
+            res = w.read(**arg)
+            if self.followup is not None:
+                self.followup.mark_read(arg["path"], int(arg["start"]), int(arg["count"]))
+            return res
         if name == "related":
             return self.get_index().related(**arg)
         if name in ("restore", "edit"):
@@ -119,43 +267,39 @@ class Agent:
             return dict(diff=w.diff(), status=self.status(), snapshot=w.active)
         if name == "check":
             if self.profile == "full":
-                return self.checks.run(w.diff(), **arg)
-            return self.checks.observe(w.diff(), arg["kind"], arg["body"])
+                res = self.checks.run(w.diff(), **arg)
+                cand = res.get("candidate")
+                if self.progress is not None and cand:
+                    warn = self.progress.record(digest(w.diff()), arg["kind"], arg["body"], cand.get("status", "unknown"))
+                    if warn:
+                        res["progress_warning"] = warn
+                if res.get("qualified") is False:
+                    self._attach_diagnosis(res, res["original"], "")
+                elif cand and cand.get("status") == "fail":
+                    self._attach_diagnosis(res, cand, w.diff(), res.get("original"))
+                return res
+            if "probe" in self.enabled and arg["kind"] == "probe" and self.allowed_packages:
+                validate_probe(arg["body"], self.allowed_packages)
+            res = dict(self.checks.observe(w.diff(), arg["kind"], arg["body"]))
+            if res.get("status") == "fail":
+                self._attach_diagnosis(res, res, w.diff())
+            return res
         if not w.diff():
             raise ValueError("No patch yet. Edit source before submitting.")
         if self.profile == "full":
-            try:
-                self.checks.refresh(w.diff())
-            except ValueError:
-                pass
-            state = self.status()
-            self.event("review", version=w.active, status=state)
-            missing = not self.checks.specs or len(set(self.checks.specs.values())) < 2
-            if (state in {"FAILED", "REGRESSION"} or missing) and self.retry < 1 and self.model.calls + 2 < self.cfg["max_steps"]:
-                self.retry += 1
-                pairs = [{"check": body, "role": role,
-                          "candidate": self.checks.cache.get((digest(w.diff()), kind, body))}
-                         for (kind, body), role in self.checks.specs.items()]
-                return {"review": state, "evidence": pairs,
-                        "next": "Fix confirmed failures. Add a missing focused issue/control check if feasible. Then submit again."}
+            blocked = self._review_submit()
+            if blocked is not None:
+                return blocked
         self.done = True
         return "Submitted"
 
     def select(self):
-        original = self.ws.active
-        if self.profile != "full" or self.status() == "VERIFIED":
+        if self.profile != "full":
             return
-        candidates = []
-        for version in self.ws.history:
-            self.ws.restore(version)
-            if self.ws.diff():
-                status = self.status()
-                priority = {"VERIFIED": 3, "UNKNOWN": 2, "FAILED": 1, "REGRESSION": 0}[status]
-                if priority:
-                    candidates.append((priority, version == original, int(version[1:]), version))
-        self.ws.restore(max(candidates)[-1] if candidates else "base")
-        if original != self.ws.active:
-            self.event("fallback", previous=original, selected=self.ws.active, status=self.status())
+        previous = self.ws.active
+        chosen, reason = select_frontier(self.ws, self.checks, verdict, use_frontier=("frontier" in self.enabled))
+        if previous != chosen or reason:
+            self.event("fallback", previous=previous, selected=chosen, status=self.status(), reason=reason)
 
     def step(self, msg):
         calls = msg.get("tool_calls", [])
@@ -204,6 +348,7 @@ class Agent:
         self.select()
         patch = self.ws.diff()
         state = self.status()
-        return patch, dict(exit=reason, verification=state, selected=self.ws.active, sha256=digest(patch),
+        return patch, dict(exit=reason, variant=self.variant, enabled=sorted(self.enabled),
+                           verification=state, selected=self.ws.active, sha256=digest(patch),
                            patch_bytes=len(patch.encode()), calls=self.model.calls, tool_calls=self.tool_calls,
                            test_executions=self.checks.runs, seconds=round(time.monotonic()-self.start, 2))

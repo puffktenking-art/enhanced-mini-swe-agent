@@ -56,11 +56,12 @@ def main():
             graded += 1
         else:
             verdict = "待判分"
-        rows.append(f"|[{name}]({name}/final.diff)|{r['verification']}|{verdict}|{'|'.join(labels)}|"
-                    f"{r['calls']}|{r['tool_calls']}|{r['test_executions']}|{r['seconds']:.1f}|{r['estimated_cny']:.5f}|")
+        rows.append(f"|[{name}]({name}/final.diff)|{r.get('verification', 'NONE')}|{verdict}|{'|'.join(labels)}|"
+                    f"{r['calls']}|{r['tool_calls']}|{r.get('test_executions', 0)}|{r['seconds']:.1f}|{r['estimated_cny']:.5f}|")
     total = len(cfg["ids"])
     price = summary["estimated_cny"]
-    header = [f"# A7-Lite · {cfg['profile']} · {cfg['config']['model']}", "",
+    variant = cfg.get("variant", "v0")
+    header = [f"# A7-Lite · {cfg['profile']} · {variant} · {cfg['config']['model']}", "",
               f"计划 {total} 题，已生成 {len(predictions)} 份预测，已判分 {graded} 题，解出 {solved} 题。"
               f"模型费用估算 ¥{price:.5f}。", ""]
     footer = ["", "内部自检只使用公开检查。独立判分以 SWE-bench 的 resolved 为准。"

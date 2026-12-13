@@ -62,11 +62,13 @@ def digest(patch):
 
 
 class Workspace:
-    def __init__(self, files):
+    def __init__(self, files, validate_edit=False, recover_edit=False):
         self.base = files
         self.files = files.copy()
         self.history = {"base": {}}
         self.active = "base"
+        self.validate_edit = validate_edit
+        self.recover_edit = recover_edit
 
     def diff(self):
         lines = []
@@ -80,15 +82,27 @@ class Workspace:
         if path not in self.base or not path.endswith(".py") or is_test(path):
             raise ValueError("Edit an existing production .py file only")
         text = self.files[path]
-        if not old.strip() or text.count(old) != 1 or old == new:
+        if not old.strip() or old == new:
             raise ValueError("old must match exactly once, and new must differ")
+        if text.count(old) != 1:
+            if self.recover_edit:
+                from .patch.validator import recover as recover_edit_fn
+                recovered = recover_edit_fn(text, old, new)
+                if recovered is not None:
+                    old, new = recovered
+            if text.count(old) != 1:
+                raise ValueError("old must match exactly once, and new must differ")
         changed = text.replace(old, new, 1)
         if not changed.strip() or "\x00" in changed:
             raise ValueError("Empty or binary file")
-        try:
-            ast.parse(changed)
-        except SyntaxError as exc:
-            raise ValueError(f"Rejected syntax at line {exc.lineno}: {exc.msg}") from None
+        if self.validate_edit:
+            from .patch.validator import validate as validate_edit_fn
+            validate_edit_fn(text, old, new)
+        else:
+            try:
+                ast.parse(changed)
+            except SyntaxError as exc:
+                raise ValueError(f"Rejected syntax at line {exc.lineno}: {exc.msg}") from None
         edits = dict(self.history[self.active])
         if changed != self.base[path]:
             edits[path] = changed

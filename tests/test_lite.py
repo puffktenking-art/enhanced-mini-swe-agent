@@ -83,14 +83,14 @@ def test_loop_repair(tmp_path):
                     tool("check", kind="probe", body="assert answer", role="issue"),
                     tool("check", kind="probe", body="assert control", role="control"), tool("submit"),
                     tool("edit", path="pkg.py", old="return 2", new="return 1"), tool("submit")])
-    agent = Agent(TASK, SOURCE, CFG, "full", model, tmp_path, ignore, runner)
+    agent = Agent(TASK, SOURCE, CFG, "full", model, tmp_path, ignore, runner, variant="v0")
     patch, summary = agent.run()
     assert summary["verification"] == "VERIFIED" and agent.retry == 1
     assert digest(patch) == summary["sha256"] and summary["selected"] == "v2"
 
 
 def test_fallback(tmp_path):
-    agent = Agent(TASK, SOURCE, CFG, "full", Script([]), tmp_path, ignore, runner)
+    agent = Agent(TASK, SOURCE, CFG, "full", Script([]), tmp_path, ignore, runner, variant="v0")
     agent.dispatch("edit", dict(path="pkg.py", old="return 0", new="return 1"))
     for role in ["issue", "control"]:
         agent.dispatch("check", dict(kind="probe", body="assert " + role, role=role))

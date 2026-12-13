@@ -16,19 +16,44 @@
 ```powershell
 .\a7.ps1 check
 .\a7.ps1 test
+.\a7.ps1 replay
 .\a7.ps1 docker
 .\a7.ps1 report -RunName 20261213-170926-575222-full
 ```
 
-分别为校验本地 Git 数据、离线单元测试、容器导入与定位检查、查看已有结果。这些操作无需 API。若系统限制脚本执行，可以单次启动 `powershell -NoProfile -ExecutionPolicy Bypass -File .\a7.ps1 test`。
+分别为校验本地 Git 数据、离线单元测试、历史轨迹离线回放校验、容器导入与定位检查、查看已有结果。这些操作无需 API。若系统限制脚本执行，可以单次启动 `powershell -NoProfile -ExecutionPolicy Bypass -File .\a7.ps1 test`。
 
-**只有 run 命令会调用付费模型。** 将一行密钥存入 secrets/deepseek.txt 或在进程中设置 DEEPSEEK_API_KEY，环境变量优先。配置文件和日志不需要密钥。不要提交密钥、历史轨迹或运行目录。
+**只有 run 和 mini 命令会调用付费模型。** 将一行密钥存入 secrets/deepseek.txt 或在进程中设置 DEEPSEEK_API_KEY，环境变量优先。配置文件和日志不需要密钥。不要提交密钥、历史轨迹或运行目录。
 
-单题和三题命令二选一。每次 run 创建新的目录，前一轮不会覆盖。每轮有独立预算，重跑会重新计费。
+单题、默认三题或全量 Dev 命令按需选择。每次 run/mini 创建新的目录，前一轮不会覆盖。每轮有独立预算，重跑会重新计费。
 
 ```powershell
-.\a7.ps1 run -Profile full -Task pydicom__pydicom-1694
-.\a7.ps1 run -Profile full
+.\a7.ps1 run -Profile full -Variant full -Task pydicom__pydicom-1694
+.\a7.ps1 run -Profile full -Variant full
+.\a7.ps1 run -Profile full -Variant full -AllDev
+.\a7.ps1 mini
+.\a7.ps1 mini -AllDev
+```
+
+其中 `-AllDev` 会运行上级目录 `benchmark-dev` 中的全部 Dev 题（目前共 10 题，也可直接修改 `configs/dev.toml` 的 `dev` 列表，或用 `-Tasks "id1,id2"` 指定多题，用 `-MaxChecks 12` 调整检查上限）。`mini` 使用未修改的原版 `mini-swe-agent`（`DefaultAgent` + `swebench.yaml` + `docker-d`）配合相同的 `deepseek-flash` 模型与步数/费用上限做同条件对照，跑出的目录同样支持 `.\a7.ps1 grade -RunName RUN_NAME` 与 `.\a7.ps1 report -RunName RUN_NAME`。
+
+## 消融开关（A / B4.2 / C / B4.6）
+
+默认在 `feature/lite-v1` 使用 `-Variant full`（V1 全量模块）；冻结的 V0 保存在 `a7-lite-v0` 标签，也可用 `-Variant v0` 直接跑 V0 对照。支持通过 `-Variant`、`-Enable`、`-Disable` 做细粒度消融：
+
+|参数|含义|
+|---|---|
+|`-Variant v0`|原版 V0 轻量基线（关闭全部扩展模块）|
+|`-Variant b`|V0 + B 4.2（`rank`, `focus`, `links`, `trace`, `followup`）|
+|`-Variant bc`|B 4.2 + C（`validate`, `recover`, `diagnose`）|
+|`-Variant abc`|B 4.2 + C + A（`parse`, `tests`, `probe`, `coverage`）|
+|`-Variant full`|完整 V1（A + B 4.2 + C + B 4.6 `evidence`, `frontier`, `review`）|
+|`-Enable / -Disable`|按组名（`a,b42,c,b46`）或单模块开关逗号拼接覆盖|
+
+先离线确认生效开关（不花钱）：
+
+```powershell
+.\a7.ps1 check -Profile full -Variant bc -Disable diagnose
 ```
 
 以终端 Run 行最后一段目录名替换下面的 RUN_NAME。grade 使用已有 WSL docker-d 里的 SWE-bench 环境，对 Dev 预测独立判分并输出 Markdown。若已经判过，只用 report。

@@ -1,7 +1,15 @@
 param(
-    [ValidateSet('check','test','docker','run','grade','report')][string]$Action='check',
+    [ValidateSet('check','test','replay','docker','run','mini','grade','report')][string]$Action='check',
     [ValidateSet('basic','search','loop','full')][string]$Profile='full',
+    [ValidateSet('v0','b','bc','abc','full')][string]$Variant='full',
+    [string]$Enable='',
+    [string]$Disable='',
     [string]$Task,
+    [string]$Tasks='',
+    [switch]$AllDev,
+    [int]$MaxChecks=0,
+    [int]$StepLimit=0,
+    [double]$BatchCny=0,
     [string]$RunName
 )
 $ErrorActionPreference = 'Stop'
@@ -15,16 +23,42 @@ try {
     $env:PYTHONUTF8 = '1'
     $env:PYTHONDONTWRITEBYTECODE = '1'
     $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
-    if ($Action -in @('grade','report') -and $RunName -notmatch '^\d{8}-\d{6}-\d{6}-(full|loop|basic|search)$') {
+    if ($Action -in @('grade','report') -and $RunName -notmatch '^\d{8}-\d{6}-\d{6}-(full|loop|basic|search|mini)$') {
         throw 'Supply -RunName with the folder name printed by run.'
     }
     switch ($Action) {
-        'check'  { & $python -B run.py }
+        'check'  {
+            $cli = @('-B','run.py','--profile',$Profile,'--variant',$Variant)
+            if ($Enable) { $cli += @('--enable',$Enable) }
+            if ($Disable) { $cli += @('--disable',$Disable) }
+            if ($Task) { $cli += @('--task',$Task) }
+            if ($Tasks) { $cli += @('--tasks',$Tasks) }
+            if ($AllDev) { $cli += @('--all-dev') }
+            if ($MaxChecks -gt 0) { $cli += @('--max-checks',$MaxChecks) }
+            if ($BatchCny -gt 0) { $cli += @('--batch-cny',$BatchCny) }
+            & $python @cli
+        }
         'test'   { & $python -B -m pytest -q --basetemp (Join-Path $env:TEMP ('pytest-'+[guid]::NewGuid().ToString('N'))) }
+        'replay' { & $python -B scripts/replay_verify.py }
         'docker' { & $python -B scripts/check_env.py --docker }
         'run'    {
-            $cli = @('-B','run.py','--live','--profile',$Profile)
+            $cli = @('-B','run.py','--live','--profile',$Profile,'--variant',$Variant)
+            if ($Enable) { $cli += @('--enable',$Enable) }
+            if ($Disable) { $cli += @('--disable',$Disable) }
             if ($Task) { $cli += @('--task',$Task) }
+            if ($Tasks) { $cli += @('--tasks',$Tasks) }
+            if ($AllDev) { $cli += @('--all-dev') }
+            if ($MaxChecks -gt 0) { $cli += @('--max-checks',$MaxChecks) }
+            if ($BatchCny -gt 0) { $cli += @('--batch-cny',$BatchCny) }
+            & $python @cli
+        }
+        'mini'   {
+            $cli = @('-B','scripts/run_mini_dev.py','--live')
+            if ($Task) { $cli += @('--task',$Task) }
+            if ($Tasks) { $cli += @('--tasks',$Tasks) }
+            if ($AllDev) { $cli += @('--all-dev') }
+            if ($StepLimit -gt 0) { $cli += @('--step-limit',$StepLimit) }
+            if ($BatchCny -gt 0) { $cli += @('--batch-cny',$BatchCny) }
             & $python @cli
         }
         'grade'  {

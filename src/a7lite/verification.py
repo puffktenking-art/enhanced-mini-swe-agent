@@ -7,6 +7,8 @@ import shlex
 import subprocess
 import time
 import uuid
+from .evidence import qualify_check
+from .issue.quality import validate_probe
 from .workspace import digest
 
 
@@ -78,10 +80,14 @@ def verdict(pairs):
 
 
 class Checks:
-    def __init__(self, task, limit, deadline, event, runner=docker_run):
+    def __init__(self, task, limit, deadline, event, runner=docker_run, *,
+                 validate_probes=False, qualify_evidence=False, allowed_packages=None):
         self.task, self.limit, self.deadline = task, limit, deadline
         self.event, self.runner = event, runner
-        self.cache, self.specs = {}, {}
+        self.validate_probes = validate_probes
+        self.qualify_evidence = qualify_evidence
+        self.allowed_packages = set(allowed_packages or ())
+        self.cache, self.specs, self.rejected = {}, {}, []
         self.runs = 0
 
     def observe(self, patch, kind, body):
@@ -100,20 +106,40 @@ class Checks:
         command(kind, body)
         if role not in ("issue", "control"):
             raise ValueError("Use issue or control")
-        key = (kind, body)
-        if self.specs.setdefault(key, role) != role:
+        if self.validate_probes and kind == "probe" and self.allowed_packages:
+            validate_probe(body, self.allowed_packages)
+        if self.specs.get((kind, body)) not in (None, role):
             raise ValueError("Check role is fixed")
         base = self.observe("", kind, body)
+        if self.qualify_evidence:
+            ok, reason = qualify_check(role, kind, base)
+            if not ok:
+                self.rejected.append({"kind": kind, "role": role, "reason": reason, "base": base})
+                self.event("check_rejected", kind=kind, role=role, reason=reason, base_status=base.get("status"))
+                return {"original": base, "candidate": None, "verdict": self.status(patch),
+                        "qualified": False, "rejected_reason": reason}
+        self.specs[(kind, body)] = role
         now = self.observe(patch, kind, body)
-        return {"original": base, "candidate": now, "verdict": self.status(patch)}
+        out = {"original": base, "candidate": now, "verdict": self.status(patch)}
+        if self.qualify_evidence:
+            out["qualified"] = True
+        return out
+
+    def pairs(self, patch):
+        rows = []
+        for (kind, body), role in self.specs.items():
+            def check_status(diff):
+                return self.cache.get((digest(diff), kind, body), {}).get("status", "unknown")
+            rows.append({"before": check_status(""), "after": check_status(patch), "role": role})
+        return rows
 
     def status(self, patch):
-        pairs = []
-        for (kind, body), role in self.specs.items():
-            def status(diff):
-                return self.cache.get((digest(diff), kind, body), {}).get("status", "unknown")
-            pairs.append({"before": status(""), "after": status(patch), "role": role})
-        return verdict(pairs) if patch else "UNKNOWN"
+        return verdict(self.pairs(patch)) if patch else "UNKNOWN"
+
+    def passing_bodies(self, patch, role="issue"):
+        sha = digest(patch)
+        return [body for (kind, body), r in self.specs.items()
+                if r == role and self.cache.get((sha, kind, body), {}).get("status") == "pass"]
 
     def refresh(self, patch):
         for kind, body in self.specs:

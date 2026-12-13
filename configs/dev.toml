@@ -4,8 +4,8 @@ max_steps = 40
 seconds = 600
 max_output = 1536
 per_issue_cny = 1.0
-batch_cny = 3.0
-max_checks = 8
+batch_cny = 5.0
+max_checks = 12
 # Off-peak / peak CNY per million tokens: uncached, cached, output.
 off_peak = [1.0, 0.02, 4.0]
 peak = [2.0, 0.04, 8.0]
