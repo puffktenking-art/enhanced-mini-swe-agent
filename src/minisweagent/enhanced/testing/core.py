@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import re
 import shlex
 import time
@@ -11,6 +12,8 @@ from collections import deque
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
+
+from minisweagent.environments.local import LocalEnvironment
 
 _RUNNER = r"""
 import importlib.util, json, pathlib, sys, traceback, unittest
@@ -112,7 +115,9 @@ print("\n" + p["marker"] + json.dumps(out))
 def _invoke(env: Any, payload: dict, python: str, timeout: float) -> tuple[dict, dict, float]:
     marker = "A7_TEST_" + uuid.uuid4().hex + ":"
     payload = payload | {"marker": marker}
-    command = shlex.join([python, "-c", _RUNNER, json.dumps(payload)])
+    argv = [python, "-c", _RUNNER, json.dumps(payload)]
+    # cmd.exe cannot parse a POSIX-quoted multiline Python command.
+    command = argv if os.name == "nt" and isinstance(env, LocalEnvironment) else shlex.join(argv)
     start = time.monotonic()
     try:
         raw = env.execute({"command": command}, timeout=timeout)
@@ -229,8 +234,10 @@ def select(issue: dict, graph: Any, patch: str | dict, history: dict, budget: di
         symbols.update(patch.get("symbols", []))
     paths.update(changed_paths)
     modules = {
-        Path(path).stem for path in changed_paths
-        if Path(path).suffix == ".py" and Path(path).stem != "__init__"
+        Path(path).stem
+        for path in changed_paths
+        if Path(path).suffix == ".py"
+        and Path(path).stem != "__init__"
         and not {"test", "tests"}.intersection(Path(path).parts)
     }
     raw = issue.get("raw_issue", "")
@@ -298,8 +305,10 @@ def select(issue: dict, graph: Any, patch: str | dict, history: dict, budget: di
         nonlocal estimated
         family = item["id"].split("[", 1)[0]
         if (
-            item in chosen or (distinct and family in families)
-            or len(chosen) >= max_tests or estimated + item["estimated_seconds"] > max_seconds
+            item in chosen
+            or (distinct and family in families)
+            or len(chosen) >= max_tests
+            or estimated + item["estimated_seconds"] > max_seconds
         ):
             return False
         chosen.append(item)

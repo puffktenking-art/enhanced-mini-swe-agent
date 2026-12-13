@@ -1,0 +1,325 @@
+{
+  "blind_plan_sha256": "38b0e42d2f59b0080497cfbfd58acba3ad9c5b1111569309c0129f18a5134175",
+  "metric_scope": "Assisted development-set outcomes. Not an evaluation on unseen SWE-bench problems.",
+  "metrics": {
+    "blind_all": {
+      "base": {
+        "all_checks_passed": 0,
+        "failed": 53,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 24,
+        "total": 77,
+        "uncertain": 0
+      },
+      "draft": {
+        "all_checks_passed": 11,
+        "failed": 21,
+        "issues": 23,
+        "no_patch": 3,
+        "pass": 53,
+        "total": 77,
+        "uncertain": 0
+      },
+      "v7": {
+        "all_checks_passed": 17,
+        "failed": 5,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 71,
+        "total": 77,
+        "uncertain": 1
+      },
+      "v8": {
+        "all_checks_passed": 18,
+        "failed": 5,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 71,
+        "total": 77,
+        "uncertain": 1
+      },
+      "v81": {
+        "all_checks_passed": 18,
+        "failed": 5,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 71,
+        "total": 77,
+        "uncertain": 1
+      }
+    },
+    "blind_changed_nine": {
+      "base": {
+        "all_checks_passed": 0,
+        "failed": 18,
+        "issues": 9,
+        "no_patch": 0,
+        "pass": 9,
+        "total": 27,
+        "uncertain": 0
+      },
+      "draft": {
+        "all_checks_passed": 4,
+        "failed": 8,
+        "issues": 9,
+        "no_patch": 3,
+        "pass": 16,
+        "total": 27,
+        "uncertain": 0
+      },
+      "v7": {
+        "all_checks_passed": 7,
+        "failed": 2,
+        "issues": 9,
+        "no_patch": 0,
+        "pass": 25,
+        "total": 27,
+        "uncertain": 0
+      },
+      "v8": {
+        "all_checks_passed": 8,
+        "failed": 2,
+        "issues": 9,
+        "no_patch": 0,
+        "pass": 25,
+        "total": 27,
+        "uncertain": 0
+      },
+      "v81": {
+        "all_checks_passed": 8,
+        "failed": 2,
+        "issues": 9,
+        "no_patch": 0,
+        "pass": 25,
+        "total": 27,
+        "uncertain": 0
+      }
+    },
+    "blind_excluding_auxiliary": {
+      "base": {
+        "all_checks_passed": 0,
+        "failed": 51,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 24,
+        "total": 75,
+        "uncertain": 0
+      },
+      "draft": {
+        "all_checks_passed": 11,
+        "failed": 19,
+        "issues": 23,
+        "no_patch": 3,
+        "pass": 53,
+        "total": 75,
+        "uncertain": 0
+      },
+      "v7": {
+        "all_checks_passed": 18,
+        "failed": 4,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 70,
+        "total": 75,
+        "uncertain": 1
+      },
+      "v8": {
+        "all_checks_passed": 19,
+        "failed": 4,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 70,
+        "total": 75,
+        "uncertain": 1
+      },
+      "v81": {
+        "all_checks_passed": 19,
+        "failed": 4,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 70,
+        "total": 75,
+        "uncertain": 1
+      }
+    },
+    "blind_existing_passes": {
+      "base": {
+        "all_checks_passed": 23,
+        "failed": 0,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 24,
+        "total": 24,
+        "uncertain": 0
+      },
+      "draft": {
+        "all_checks_passed": 19,
+        "failed": 3,
+        "issues": 23,
+        "no_patch": 1,
+        "pass": 20,
+        "total": 24,
+        "uncertain": 0
+      },
+      "v7": {
+        "all_checks_passed": 22,
+        "failed": 1,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 23,
+        "total": 24,
+        "uncertain": 0
+      },
+      "v8": {
+        "all_checks_passed": 23,
+        "failed": 0,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 24,
+        "total": 24,
+        "uncertain": 0
+      },
+      "v81": {
+        "all_checks_passed": 23,
+        "failed": 0,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 24,
+        "total": 24,
+        "uncertain": 0
+      }
+    },
+    "blind_original_failures": {
+      "base": {
+        "all_checks_passed": 0,
+        "failed": 53,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 0,
+        "total": 53,
+        "uncertain": 0
+      },
+      "draft": {
+        "all_checks_passed": 12,
+        "failed": 18,
+        "issues": 23,
+        "no_patch": 2,
+        "pass": 33,
+        "total": 53,
+        "uncertain": 0
+      },
+      "v7": {
+        "all_checks_passed": 18,
+        "failed": 4,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 48,
+        "total": 53,
+        "uncertain": 1
+      },
+      "v8": {
+        "all_checks_passed": 18,
+        "failed": 5,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 47,
+        "total": 53,
+        "uncertain": 1
+      },
+      "v81": {
+        "all_checks_passed": 18,
+        "failed": 5,
+        "issues": 23,
+        "no_patch": 0,
+        "pass": 47,
+        "total": 53,
+        "uncertain": 1
+      }
+    },
+    "draft_detection": {
+      "combined_detected": 11,
+      "nonempty_unresolved": 15,
+      "repository_detected": 6,
+      "resolved_flagged": 2
+    },
+    "official_dev": {
+      "draft": {
+        "empty_patch": 1,
+        "resolved": 7,
+        "unresolved": 15
+      },
+      "v7": {
+        "resolved": 14,
+        "unresolved": 9
+      },
+      "v8": {
+        "resolved": 22,
+        "unresolved": 1
+      },
+      "v81": {
+        "resolved": 23
+      }
+    },
+    "transfer": {
+      "base": {
+        "all_checks_passed": 0,
+        "failed": 18,
+        "issues": 9,
+        "no_patch": 0,
+        "pass": 0,
+        "total": 18,
+        "uncertain": 0
+      },
+      "v7": {
+        "all_checks_passed": 0,
+        "failed": 16,
+        "issues": 9,
+        "no_patch": 0,
+        "pass": 2,
+        "total": 18,
+        "uncertain": 0
+      },
+      "v8": {
+        "all_checks_passed": 8,
+        "failed": 1,
+        "issues": 9,
+        "no_patch": 0,
+        "pass": 17,
+        "total": 18,
+        "uncertain": 0
+      },
+      "v81": {
+        "all_checks_passed": 9,
+        "failed": 0,
+        "issues": 9,
+        "no_patch": 0,
+        "pass": 18,
+        "total": 18,
+        "uncertain": 0
+      }
+    }
+  },
+  "model_requests_during_validation": 0,
+  "official_prediction_sha256": {
+    "draft": "033fc83277ed8b298cf582db5c0d25d5d47b2e0e3aab958314fe34d01cf7d840",
+    "v7": "265c25b9ed7edf644a7acff71c7d040a9fafa07415e10b6e9bfdec7c8cd30f4f",
+    "v8": "b0dc47d11a50e94727668be9a283723fed4b82a5fce4b68efd67ca6c562030a0",
+    "v81": "20f77113a40727168f4e46efee11f1e632da3690517c7d8bebc41d99dabdb0db"
+  },
+  "official_report_sha256": {
+    "draft": "1740ec29c03afc61958358c58d8e2ac9898b7376aee2447755abb94cdcf65189",
+    "v7": "e3f0ec5dfef31894245d4c4b5b9a0f6fba8fc164cea271f9072f8144bb369403",
+    "v8": "381ca000555a3e5f855322b489b8291ea51005ba684fc59ceceafb2319c6208a",
+    "v81": "816894e380ae37e23128fc5ad4656a77950fbd60d49f52bb318c0fa297b9d599"
+  },
+  "public_projection_sha256": "ab8556ee6cf43dd248b40cfb63f70935f45a26a481ca578e76f685641e262859",
+  "source_commit": "eb6ae5f36c4bb1701d4f4cf3f8619985a8921f15",
+  "split": "dev",
+  "study": "A7 member A, SWE-bench Lite development",
+  "tables_sha256": {
+    "cases.csv": "812840084168f891a34b8757cc16a78ba961c6d684515280e01273a2f70728c0",
+    "checks.csv": "6d0ffe3507b2fefe7be96ec8ebd85a50c867e1c489120bbde34e0570827375a1"
+  },
+  "transfer_plan_sha256": "5e3cd20f1be383e754ea6e66f68f9c73791d8809f72b1ed9881999794132a564"
+}

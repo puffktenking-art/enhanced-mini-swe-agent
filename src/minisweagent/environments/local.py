@@ -69,11 +69,13 @@ class LocalEnvironment:
         }
 
 
-def _run(command: str, cwd: str, env: dict[str, str], timeout: int) -> subprocess.CompletedProcess[str]:
+def _run(command: str | list[str], cwd: str, env: dict[str, str], timeout: int) -> subprocess.CompletedProcess[str]:
     """Like subprocess.run, but kills the whole process group on timeout so no children are orphaned."""
+    if os.name == "nt" and isinstance(command, str) and env.get("MSWEA_BASH"):
+        command = [env["MSWEA_BASH"], "-c", command]
     process = subprocess.Popen(
         command,
-        shell=True,
+        shell=isinstance(command, str),
         text=True,
         cwd=cwd,
         env=env,
