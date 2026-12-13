@@ -1,6 +1,8 @@
 # B 的本机实验和复核
 
-代码仓库位于 `E:\course files\NLP_B\enhanced-mini-swe-agent`。环境、数据、临时检出、评测日志和账本在 `E:\DockerData\NLP_B`。镜像由现有 Docker Desktop 管理。下列命令适用于已准备好的本机环境。Linux 环境另见 [服务器说明](b-server-zh.md)。
+本机的代码仓库位于 `E:\course files\NLP_B\enhanced-mini-swe-agent`。环境、数据和测试快照在 `E:\DockerData\NLP_B`。镜像由该盘的 Docker Desktop 管理。下列命令适用于已准备好的本机环境。Linux 环境另见 [服务器说明](b-server-zh.md)。
+
+日志、轨迹、评测报告、账本和临时文件分别保存在 `E:\course files\NLP_B\artifacts` 下的 `logs`、`runs`、`reports`、`accounting`、`tmp`。本机 `$BData` 下的这五个同名入口是指向工作区的目录联接，两条路径指向同一份数据。其他机器可直接使用自己的数据目录。环境脚本不创建联接，也不移动已有数据。不要将 artifacts、私有配置或密钥加入 Git。
 
 ## 不调用模型的检查
 
@@ -15,7 +17,7 @@ $TempRun = Join-Path "$BData\tmp" ([guid]::NewGuid().ToString("N"))
 纯 B 目录没有 C 的 patch、contracts 和版本管理实现。可选依赖缺失产生的 skip 不计作通过。复核组合代码时先用 `stage_team.py` 将已提交的源码组合到一个**新**目录，或用 `-Snapshot` 读取已有快照。脚本只读指定提交，遇到不同内容的同名文件即中止。每份组合根目录有 `team.json`，包含完整提交号。
 
 ~~~powershell
-. .\bench\scripts\b-env.ps1 -Snapshot bc08
+. .\bench\scripts\b-env.ps1 -Snapshot bc09
 Get-Content -LiteralPath "$BStage\team.json"
 $env:B_PAIRED_DATA = "$BData\bench\dev"
 $TempRun = Join-Path "$BData\tmp" ([guid]::NewGuid().ToString("N"))
@@ -26,7 +28,7 @@ $TempRun = Join-Path "$BData\tmp" ([guid]::NewGuid().ToString("N"))
 
 ~~~powershell
 $Group = "smoke-" + [guid]::NewGuid().ToString("N")
-& $BRunner -B "$BScripts\b_trial.py" $BData pydicom__pydicom-1694 BC-Compact $Group
+& $BRunner -B "$BScripts\b_trial.py" $BData pydicom__pydicom-1694 BC-Guard $Group
 ~~~
 
 ## 4.2 的独立检索评测
