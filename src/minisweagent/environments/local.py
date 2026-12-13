@@ -69,12 +69,12 @@ class LocalEnvironment:
         }
 
 
-def _run(command: str, cwd: str, env: dict[str, str], timeout: int) -> subprocess.CompletedProcess[str]:
+def _run(command: str | list[str], cwd: str, env: dict[str, str], timeout: int) -> subprocess.CompletedProcess[str]:
     """Like subprocess.run, but kills the whole process group on timeout so no children are orphaned."""
-    bash_path = env.get("MSWEA_BASH_PATH") if os.name == "nt" else None
+    bash_path = env.get("MSWEA_BASH_PATH") if os.name == "nt" and isinstance(command, str) else None
     process = subprocess.Popen(
         [bash_path, "--noprofile", "--norc", "-c", command] if bash_path else command,
-        shell=not bool(bash_path),
+        shell=isinstance(command, str) and not bash_path,
         text=True,
         cwd=cwd,
         env=env,
