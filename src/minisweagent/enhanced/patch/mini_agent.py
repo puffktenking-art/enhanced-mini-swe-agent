@@ -20,7 +20,7 @@ from .adaptive import TEST_NAMES, related_tests, stalled_after_rollback
 from .generator import PatchService, parse_plan
 from .planner import clipped
 from .preview import NATIVE_COMMAND as SUBMIT_COMMAND
-from .preview import Preview, empty_inspection, preview_template, submit_request
+from .preview import Preview, RejectedEdit, empty_inspection, preview_template, restore_request, submit_request
 from .review import change_review
 from .validator import PatchError, PatchPolicy
 from .visible_check import CHECK, PYTHON_RUN, TESTBED, check_id, probe_kind, probe_line, replayable_check, separate_checks
@@ -109,11 +109,16 @@ class MemberCAgent(DefaultAgent):
         self.suggested_tests = False
         self.progress_call = 0
         self.format_errors: list[int] = []
+        self.blocked_edit: RejectedEdit | None = None
 
     def _awaiting_first_edit(self) -> bool:
         return self.preview is not None and not self.history and self.last_diff == ""
 
     def step(self) -> list[dict]:
+        if self.blocked_edit and self.blocked_edit.stalled(self.n_calls):
+            self.events.record("stalled_rejected_edit", call=self.n_calls, progress=self.blocked_edit.progress)
+            return self.add_messages({"role": "exit", "content": "StalledRejectedEdit",
+                                      "extra": {"exit_status": "StalledRejectedEdit", "submission": ""}})
         if self._awaiting_first_edit() and self.preview.stalled(self.n_calls):
             self.events.record("stalled_before_edit", call=self.n_calls, idle_steps=self.preview.idle_steps)
             return self.add_messages({"role": "exit", "content": "StalledBeforeEdit",
@@ -178,7 +183,9 @@ class MemberCAgent(DefaultAgent):
             self.format_errors.append(self.n_calls)
             hint = "Run git diff HEAD to inspect the workspace and continue the repair."
             paths = shlex.join(dict.fromkeys(path for path, _, _ in changed_regions(self.last_diff or "")))
-            if self._awaiting_first_edit():
+            if self.blocked_edit:
+                hint = self.blocked_edit.hint()
+            elif self._awaiting_first_edit():
                 hint = self.preview.missing(self.n_calls)
             elif self.preview and self.preview.permits(self.index, self.index, self.n_calls):
                 hint = f"Continue checking or call C_SUBMIT {self.index} alone if the preview is ready."
@@ -195,6 +202,7 @@ class MemberCAgent(DefaultAgent):
     def _capture(self, diff: str, command: str) -> int:
         for number, (previous, snapshot) in enumerate(self.saved):
             if diff == previous:
+                self.blocked_edit = None
                 if number != self.index:
                     self.stages.rollback(snapshot.snapshot_id)
                     self.index = number
@@ -213,6 +221,7 @@ class MemberCAgent(DefaultAgent):
         proposal = PatchCandidate.create(self.versions.base_revision, diff, reason="mini-SWE-agent edit",
                                          symbols=plan.target_symbols if plan else (), plan=plan)
         snapshot = self.versions.apply(proposal)
+        self.blocked_edit = None
         self.history.append(proposal)
         self.saved.append((diff, snapshot))
         self.progress_call = self.n_calls
@@ -222,9 +231,15 @@ class MemberCAgent(DefaultAgent):
                            plan=asdict(plan) if plan else None, diff_ref=self.events.retain(diff, ".patch"))
         return self.index
 
-    def _restore(self, number: int, *, event: str = "agent_restore") -> dict:
+    def _restore(self, number: int, inspection: str = "", *, event: str = "agent_restore") -> dict:
         if number >= len(self.saved):
             return {"returncode": 1, "output": "Unknown C snapshot number.", "exception_info": ""}
+        prior = ""
+        if inspection:
+            result = self.env.execute({"command": inspection}, timeout=15)
+            if result["returncode"] != 0 or result.get("exception_info"):
+                return result | {"output": result["output"] + "\nInspection failed. No snapshot was restored."}
+            prior = "Before restore:\n" + clipped(result["output"], 1200) + "\n"
         diff, _ = self.saved[number]
         base = self.versions.base_revision
         args = [self.env.config.executable, "exec", "-i", "-w", "/testbed", self.env.container_id]
@@ -236,7 +251,7 @@ class MemberCAgent(DefaultAgent):
         self._capture(diff, "")
         self.last_diff = diff
         self.events.record(event, call=self.n_calls, number=number)
-        return {"returncode": 0, "output": f"Restored C snapshot {number}.", "exception_info": ""}
+        return {"returncode": 0, "output": prior + f"Restored C snapshot {number}.", "exception_info": ""}
 
     def _diff(self) -> str:
         limit = PatchPolicy().max_bytes
@@ -442,16 +457,20 @@ class MemberCAgent(DefaultAgent):
                 return self._run_check(diff, "register", literal, origin)
             except PatchError as exc:
                 return {"returncode": 1, "output": f"C could not check this checkout: {exc}", "exception_info": ""}
-        restore = re.fullmatch(r"C_RESTORE\s+([0-9]{1,4})", command.strip())
+        restore = restore_request(command)
         before = self.last_diff
         try:
-            out = self._restore(int(restore[1])) if restore else self.env.execute(action)
+            out = self._restore(*restore) if restore else self.env.execute(action)
         except Submitted as submission:
             patch = submission.messages[-1]["extra"]["submission"]
             try:
                 if not patch.strip():
                     raise PatchError("Empty submission. Check patch.txt and the paths you selected.")
+                if self.blocked_edit and self._diff() != patch:
+                    raise PatchError(self.blocked_edit.hint())
                 number = self._capture(patch, "")
+                if feedback := self._submission_feedback(number):
+                    return feedback
                 exported = self.stages.finalize(self.saved[number][1].snapshot_id)
             except PatchError as exc:
                 self.last_diff = None
@@ -463,6 +482,7 @@ class MemberCAgent(DefaultAgent):
             submission.messages[-1]["content"] = exported
             raise
         note = ""
+        previous, diff = self.index, ""
         try:
             diff = self._diff()
             if diff != self.last_diff:
@@ -499,8 +519,13 @@ class MemberCAgent(DefaultAgent):
         except PatchError as exc:
             self.rejected += 1
             self.events.record("proposal_error", call=self.n_calls, reason=str(exc))
-            self.last_diff = None
             note = "\nC could not snapshot this edit: " + clipped(str(exc), 600)
+            if self.preview and diff and diff != self.last_diff:
+                if not self.blocked_edit or self.blocked_edit.diff != diff:
+                    self.blocked_edit = RejectedEdit(diff, clipped(str(exc), 250), previous, self.n_calls)
+                self.blocked_edit.observe(self.n_calls, (check_id(command), out["returncode"], check_id(out["output"])))
+                note = "\n" + self.blocked_edit.hint()
+            self.last_diff = None
         return out | {"output": out["output"] + note}
 
     def _edit_feedback(self) -> str:
@@ -525,9 +550,15 @@ class MemberCAgent(DefaultAgent):
             return "" if states.get("regression") == "PASSED" else self._test_hint()
         return "\nCompare the failing path with this change before preparing the patch:\n" + clipped(self.last_diff, 900)
 
+    def _submission_feedback(self, number: int) -> dict | None:
+        """Optional review of an already validated snapshot before its terminal export."""
+        return None
+
     def _submit_preview(self, number: int, prefix: str) -> dict:
         self.tools += 1
         try:
+            if self.blocked_edit:
+                raise PatchError(self.blocked_edit.hint())
             if self._awaiting_first_edit():
                 raise PatchError(self.preview.missing(self.n_calls))
             if not self.preview or not self.preview.permits(number, self.index, self.n_calls):
@@ -545,6 +576,8 @@ class MemberCAgent(DefaultAgent):
                     return out | {"output": out["output"] + "\nInspection failed. No patch was submitted."}
                 if self._diff() != self.saved[number][0]:
                     raise PatchError("Working tree changed during inspection. Review the new diff.")
+            if feedback := self._submission_feedback(number):
+                return feedback
             patch = self.stages.finalize(self.saved[number][1].snapshot_id)
         except PatchError as exc:
             self.rejected += 1

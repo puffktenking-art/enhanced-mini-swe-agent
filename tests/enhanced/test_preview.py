@@ -6,7 +6,9 @@ import pytest
 
 from experiments.patch_diagnosis.mini_c_only import configuration, session
 from minisweagent.enhanced.patch.mini_agent import FeedbackOptions
-from minisweagent.enhanced.patch.preview import NATIVE_COMMAND, PREVIEW_LIMIT, Preview, empty_inspection, preview_template, submit_request
+from minisweagent.enhanced.patch.preview import (
+    NATIVE_COMMAND, PREVIEW_LIMIT, Preview, empty_inspection, preview_template, restore_request, submit_request,
+)
 from minisweagent.enhanced.patch.validator import PatchError
 from minisweagent.exceptions import Submitted
 from minisweagent.models.test_models import DeterministicModel, DeterministicToolcallModel, make_output
@@ -34,6 +36,17 @@ def test_preview_is_exact_and_requires_a_later_turn_with_the_current_snapshot():
     assert not state.permits(1, 2, 4) and not state.permits(2, 2, 4)
     assert not state.show(0, 4, "")
     assert not state.permits(0, 0, 5)
+
+
+def test_restore_directive_accepts_only_an_explicit_request_after_safe_inspection():
+    assert restore_request("C_RESTORE 0") == (0, "")
+    assert restore_request("cd '/testbed'\nC_RESTORE 12") == (12, "")
+    prefix = "git diff HEAD -- pkg/source.py tests/test_source.py"
+    assert restore_request(f"cd /testbed && {prefix} && C_RESTORE 7") == (7, prefix)
+    for command in ("echo C_RESTORE 1", "C_RESTORE 1 && C_SUBMIT 1", "git diff --output=save && C_RESTORE 1",
+                    "git diff && echo x && C_RESTORE 1", "cd /elsewhere && C_RESTORE 2", "C_RESTORE -1",
+                    "git diff\n&& C_RESTORE 1", "git diff -- $(pwd) && C_RESTORE 1", "&& C_RESTORE 1"):
+        assert restore_request(command) is None
 
 
 def test_agent_directive_is_not_passed_to_the_shell_in_a_batch():

@@ -23,6 +23,40 @@ finally:
     sys.path.pop(0)
 
 
+@pytest.mark.skipif(os.getenv("MSWEA_HYBRID_DOCKER_TESTS") != "1", reason="uses a cached development image")
+@pytest.mark.parametrize(("restore",), [
+    ("C_RESTORE 1",), ("cd /testbed && git diff -- src/marshmallow/schema.py test_example.py && C_RESTORE 1",), ("",),
+])
+def test_rejected_edits_need_progress_or_an_explicit_recovery(tmp_path: Path, restore: str):
+    task = {"instance_id": "marshmallow-code__marshmallow-1359",
+            "base_commit": "b40a0f4e33823e6d0f341f7e8684e359a99060d1"}
+    commands = [
+        "echo 'FLAG = 1' >> src/marshmallow/schema.py",
+        "echo 'assert True' > test_example.py && git add test_example.py",
+        "C_SUBMIT 1",
+    ] + ["echo checked"] * 7
+    recover = bool(restore)
+    if recover:
+        commands += ["git status --short"] * 3 + ["git diff -- ../outside.py && C_RESTORE 1", restore, "C_SUBMIT 1"]
+    else:
+        commands += ["echo checked"] * 2
+    model = DeterministicModel(outputs=[make_output("", [{"command": c}], cost=0.001) for c in commands])
+    with session(task, tmp_path, configuration(feedback=FeedbackOptions(preview=True)), model) as agent:
+        result = agent.run("Add FLAG to the module.")
+        assert agent.n_calls == len(commands)
+        assert any("C_RESTORE 1 alone" in (m.get("content") or "") for m in agent.messages)
+        if recover:
+            assert any("Inspection failed. No snapshot was restored." in (m.get("content") or "") for m in agent.messages)
+            assert result["exit_status"] == "Submitted" and "+FLAG = 1" in result["submission"]
+            assert "test_example.py" not in result["submission"] and agent.blocked_edit is None
+        else:
+            assert result["exit_status"] == "StalledRejectedEdit" and not result["submission"]
+            assert agent.blocked_edit and agent.blocked_edit.progress == 4
+    log = list(map(json.loads, (tmp_path / "trace/events.jsonl").read_text().splitlines()))
+    assert sum(e["event"] == "export" for e in log) == int(recover)
+    assert sum(e["event"] == "agent_restore" for e in log) == int(recover)
+
+
 def test_b4_config_preserves_feedback_and_limits_when_frozen():
     config = json.loads(json.dumps(configuration()))
     agent = config["agent"]

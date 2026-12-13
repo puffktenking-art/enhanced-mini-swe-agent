@@ -1,6 +1,6 @@
 """Let the model explicitly submit a tracked patch it has already seen."""
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from minisweagent.config import builtin_config_dir, get_config_from_spec
 
@@ -38,6 +38,18 @@ def preview_template(template: str) -> str:
 REQUEST = re.compile(r"C_SUBMIT[ \t]+([0-9]{1,4})")
 
 
+def restore_request(command: str) -> tuple[int, str] | None:
+    """Recognize explicit snapshot recovery after an optional workspace prefix and literal inspection."""
+    command = TESTBED.sub("", command.strip(), count=1)
+    prefix, joiner, directive = command.rpartition("&&")
+    prefix = prefix.rstrip(" \t")
+    if joiner and not GIT_DIFF.fullmatch(prefix):
+        return None
+    if match := re.fullmatch(r"C_RESTORE[ \t]+([0-9]{1,4})", directive.lstrip(" \t")):
+        return int(match[1]), prefix
+    return None
+
+
 def submit_request(actions: list[dict]) -> tuple[int, str] | None:
     """Only a literal git diff may be chained to a terminal request. Return probes for review."""
     for action in actions:
@@ -66,6 +78,30 @@ def empty_inspection(command: str, result: dict) -> bool:
     parts = TESTBED.sub("", command.strip(), count=1).split("&&")
     return all(GIT_DIFF.fullmatch(s.strip()) or s.strip() in {"git status --short", "git status --porcelain"}
                for s in parts)
+
+
+@dataclass
+class RejectedEdit:
+    diff: str
+    reason: str
+    previous: int
+    progress: int
+    seen: set[tuple[str, int, str]] = field(default_factory=set)
+
+    def observe(self, call: int, signature: tuple[str, int, str]) -> None:
+        if signature not in self.seen:
+            self.seen.add(signature)
+            self.progress = call
+
+    def stalled(self, call: int) -> bool:
+        return call - self.progress >= EMPTY_LIMIT
+
+    def hint(self) -> str:
+        restore = (f" To discard all tracked edits since the previous snapshot, send C_RESTORE {self.previous} alone."
+                   if self.previous else "")
+        return (f"Tracked edits were rejected ({self.reason}). Inspect git diff HEAD. Fix the rejected changes "
+                "and undo any edits to protected files before rechecking. Repeating the check cannot save a patch."
+                + restore)
 
 
 @dataclass
