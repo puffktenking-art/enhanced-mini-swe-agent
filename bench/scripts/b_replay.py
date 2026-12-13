@@ -3,12 +3,13 @@
 import argparse
 import re
 from dataclasses import asdict
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 from b42_sources import read, sha, write
 from b_runtime import apply_source, pipe, public_task, workspace
 
 from minisweagent.enhanced.repair.review import Check, EvidenceController, Kind, Status, digest
+from minisweagent.enhanced.repository.v4.catalog import public_node
 from minisweagent.enhanced.review_agent import Assessment
 
 ADDRESS = re.compile(r"(?m)^(?:#\d+|Related public test \(verify\):) ([\w./-]+\.py):\d+(?:-\d+)? ([\w.]+)\s*$")
@@ -17,21 +18,8 @@ ADDRESS = re.compile(r"(?m)^(?:#\d+|Related public test \(verify\):) ([\w./-]+\.
 def public_nodes(text: str) -> tuple[str, ...]:
     names = []
     for path, symbol in ADDRESS.findall(text):
-        p = PurePosixPath(path)
-        parts = symbol.split(".")
-        if (
-            path.startswith(("/", "-", "."))
-            or ".." in p.parts
-            or p.as_posix() != path
-            or not (
-                p.stem.startswith("test_") or p.stem.endswith("_test") or {"tests", "test", "testing"} & set(p.parts)
-            )
-            or not parts[-1].startswith("test_")
-            or not all(name.isidentifier() for name in parts)
-        ):
-            continue
-        node = "::".join([path, *parts])
-        if node not in names:
+        node = public_node(path, symbol)
+        if node and node not in names:
             names.append(node)
     return tuple(names[:2])
 
