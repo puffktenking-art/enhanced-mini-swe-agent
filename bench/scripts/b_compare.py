@@ -234,6 +234,31 @@ def calibrated(report: dict, keys: list[str], key: str, grade: dict) -> None:
         raise ValueError(f"Uncalibrated grade on {key}")
 
 
+def score_root(folders: list[Path], key: str, arm: str) -> Path:
+    matches = [folder for folder in folders if (folder / key / arm / "grade.json").is_file()]
+    if len(matches) != 1:
+        raise ValueError(f"Expected exactly one grade for {key} {arm}, found {len(matches)}")
+    return matches[0]
+
+
+def split_extension(report: dict, previous: dict) -> dict:
+    """Preserve all old cases and controls, then expose only the newly calibrated suffix as a separate wave."""
+    prior = previous["primary"] + previous["extension"]
+    keys = report["primary"] + report["extension"]
+    if (
+        not prior
+        or len(keys) <= len(prior)
+        or keys[: len(prior)] != prior
+        or len(set(keys)) != len(keys)
+        or any(report["controls"].get(k) != v for k, v in previous["controls"].items())
+        or set(prior) != {k for k, v in previous["controls"].items() if v["eligible"]}
+        or set(keys) != {k for k, v in report["controls"].items() if v["eligible"]}
+        or set(keys[len(prior) :]).intersection(previous["controls"])
+    ):
+        raise ValueError("Extension changed a previous control or did not append a complete new cohort")
+    return report | {"primary": prior, "extension": keys[len(prior) :]}
+
+
 def compare(
     home: Path,
     groups: list[str],
@@ -244,11 +269,18 @@ def compare(
     data: Path | None,
     labels: Path | None,
     controls: Path | None = None,
+    extra_scores: list[Path] | None = None,
+    prior_controls: Path | None = None,
 ):
     if not arms or len(set(arms)) != len(arms) or not keys or len(set(keys)) != len(keys):
         raise ValueError("Expected unique arms and instances")
-    cohort = {(key, arm): frozen(home, groups, key, arm, scores) for key in keys for arm in arms}
+    folders = [scores, *(extra_scores or [])]
+    cohort = {(key, arm): frozen(home, groups, key, arm, score_root(folders, key, arm)) for key in keys for arm in arms}
     eligibility = read(controls) if controls else None
+    if prior_controls:
+        if eligibility is None:
+            raise ValueError("Prior controls require the complete new controls")
+        eligibility = split_extension(eligibility, read(prior_controls))
     out.mkdir(exist_ok=True, parents=True)
     refs = tasks = {}
     if labels:
@@ -329,6 +361,10 @@ if __name__ == "__main__":
     parser.add_argument("--data", type=Path)
     parser.add_argument("--labels", type=Path)
     parser.add_argument("--controls", type=Path, help="Frozen b_calibration report for complete evaluation waves")
+    parser.add_argument(
+        "--extra-scores", type=Path, nargs="+", help="Additional disjoint directories of verified grades"
+    )
+    parser.add_argument("--prior-controls", type=Path, help="Bind an extended cohort to all of its previous controls")
     args = parser.parse_args()
     if bool(args.labels) != bool(args.data):
         parser.error("Pair --labels with --data for post-hoc evidence timing")

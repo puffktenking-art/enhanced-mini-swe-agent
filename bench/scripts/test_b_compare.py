@@ -1,5 +1,46 @@
 import pytest
-from b_compare import calibrated, first_evidence, measure, summarize
+from b42_sources import write
+from b_compare import calibrated, first_evidence, measure, score_root, split_extension, summarize
+
+
+def test_disjoint_scores_require_one_original_grade_per_pair(tmp_path):
+    first, later = tmp_path / "old", tmp_path / "new"
+    for folder, arm in [(first, "mini"), (later, "BC-Guard")]:
+        write(folder / "case" / arm / "grade.json", {"status": "unresolved"})
+    assert score_root([first, later], "case", "BC-Guard") == later
+    assert score_root([first, later], "case", "mini") == first
+    with pytest.raises(ValueError, match="found 0"):
+        score_root([first, later], "case", "missing")
+    write(later / "case/mini/grade.json", {"status": "resolved"})
+    with pytest.raises(ValueError, match="found 2"):
+        score_root([first, later], "case", "mini")
+
+
+def test_extension_preserves_even_excluded_previous_controls():
+    old = {
+        "primary": ["a"],
+        "extension": ["b"],
+        "controls": {"a": {"eligible": True}, "b": {"eligible": True}, "bad": {"eligible": False}},
+    }
+    report = {
+        "primary": ["a"],
+        "extension": ["b", "x", "y"],
+        "controls": old["controls"] | {"x": {"eligible": True}, "y": {"eligible": True}},
+    }
+    split = split_extension(report, old)
+    assert split["primary"] == ["a", "b"] and split["extension"] == ["x", "y"]
+    assert report["extension"] == ["b", "x", "y"]
+    with pytest.raises(ValueError, match="complete preselected"):
+        calibrated(split, ["x"], "x", {})
+    for change in (
+        {"extension": ["b", "x"]},
+        {"extension": ["b", "x", "y", "y"]},
+        {"extension": ["x", "b", "y"]},
+        {"controls": report["controls"] | {"a": {"eligible": True, "base": "changed"}}},
+        {"controls": {k: v for k, v in report["controls"].items() if k != "bad"}},
+    ):
+        with pytest.raises(ValueError, match="Extension changed"):
+            split_extension(report | change, old)
 
 
 def test_tool_observation_is_distinct_from_the_issued_search():
