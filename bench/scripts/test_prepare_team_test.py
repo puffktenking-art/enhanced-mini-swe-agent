@@ -17,6 +17,20 @@ def test_roster_has_only_pins_for_the_twenty_unique_test_revisions():
         assert row["image_id"].startswith("sha256:") and len(row["image_id"]) == 71
 
 
+def test_fifty_task_roster_preserves_all_original_pins_and_uses_only_public_fields():
+    original = read(ROSTER)
+    larger = read(ROSTER.with_name("team_test50.json"))
+    assert set(larger) == {"seed", "primary", "extension"}
+    assert larger["seed"] == original["seed"]
+    assert larger["primary"] == original["primary"] + original["extension"]
+    rows = larger["primary"] + larger["extension"]
+    assert len(rows) == len({r["instance_id"] for r in rows}) == len({r["base_commit"] for r in rows}) == 50
+    for row in larger["extension"]:
+        assert set(row) == set(larger["primary"][0])
+        assert len(row["sha256"]) == len(row["issue_sha256"]) == 64
+        assert row["image_id"].startswith("sha256:") and len(row["image_id"]) == 71
+
+
 def test_public_input_ignores_labels_and_preserves_fixed_order(tmp_path):
     parquet = tmp_path / "public.parquet"
     row = {"instance_id": "org__lib-1", "repo": "org/lib", "base_commit": "a" * 40, "problem_statement": "an issue"}

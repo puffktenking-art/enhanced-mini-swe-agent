@@ -39,14 +39,14 @@ def match_public(parquet: Path, plan: dict) -> list[dict]:
     return result
 
 
-def prepare(parquet: Path, home: Path, cache: Path | None = None) -> None:
+def prepare(parquet: Path, home: Path, cache: Path | None = None, roster: Path = ROSTER) -> None:
     """Build holdout01 and a stand-alone cohort01 for independent two-control calibration."""
     bench = home / "bench"
     data = bench / "holdout01"
     cohort = bench / "cohort01.json"
     if any(p.exists() for p in [data / "tasks.json", cohort, bench / "eligible01.json"]):
         raise ValueError("Use a new comparison directory")
-    plan = read(ROSTER)
+    plan = read(roster)
     tasks = match_public(parquet, plan)
     pins = plan["primary"] + plan["extension"]
     for task, pin in zip(tasks, pins, strict=True):
@@ -76,7 +76,7 @@ def prepare(parquet: Path, home: Path, cache: Path | None = None) -> None:
         {
             "seed": plan["seed"],
             "manifest_sha256": sha(data / "tasks.json"),
-            "roster_sha256": sha(ROSTER),
+            "roster_sha256": sha(roster),
             "primary": records[:split],
             "extension": records[split:],
         },

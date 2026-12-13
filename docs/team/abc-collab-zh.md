@@ -37,13 +37,13 @@ python -m pytest -q -ra -o "cache_dir=$LAB/cache/pytest" \
 | 独立 B | `B-Trace` | `de98f1e` | — | — |
 | 原始 mini | `mini` | `de98f1e` | — | — |
 | 上游 SWE-agent | `SWE-agent` | `de98f1e` | — | — |
-| 旧 B+C 的开发记录 | `BC-Guard` | `1c50fdf` | `043f2e0` | — |
+| 旧 B+C（Dev 与 Test 20 题） | `BC-Guard` | `1c50fdf` | `043f2e0` | — |
 
 每次用新目录导出。已存在目录会被拒绝。两套完整体共用 A 和 B。新版 C 开启编号预览、复合检查拆分和提交复查，旧版走原有的提交方式。封存输入时保留了三组参考方案当时的真实代码版本。
 
 ~~~bash
 RUN="$(mktemp -d "$LAB/run.XXXXXX")"
-for ARM in ABC-Guide ABC-Guide-Preview B-Trace mini SWE-agent; do
+for ARM in ABC-Guide ABC-Guide-Preview B-Trace BC-Guard mini SWE-agent; do
     python bench/scripts/stage_team.py "$RUN/$ARM" --profile "$ARM" || exit 1
     cat "$RUN/$ARM/team.json"
 done
@@ -188,6 +188,73 @@ PY
 `b_grade_retry.py` 要求复核集合恰好覆盖全部环境异常，逐项核对题号、基础提交、镜像、补丁、脚本摘要及判分报告。若仍有异常，应先解决评测环境问题。工具只向新目录写入索引和结果副本，日志用同一文件系统的硬链接保留，请勿编辑。用 `sources.json` 可以查到原始及采用的记录摘要。
 
 若全部异常都发生在构建期间，日志尚无 `Start Test Output` 标记，可给上面的 `b_grade.py` 命令额外加 `--retry-build-from "$FIRST"`。这会先验证上一轮的题目、提交、补丁、评测脚本、环境及日志，再把容器执行评测命令的等待上限从 360 秒调到 900 秒。它不改变测试内容、判分函数或模型的推理预算。新记录保存上一轮的判分文件摘要和本次等待上限。如果异常类型不同，只给确认未到测试阶段的那部分使用这个选项。
+
+## 复现旧 B+C 与三组扩测
+
+原 20 题的追加组使用 `BC-Guard`。该版本来自旧 B+C 开发集实验，未接入 A。三组扩测使用 `mini`、`SWE-agent`、`ABC-Guide-Preview`。扩测复用前 20 道题的原预测，新生成 30 题。前 20 题用于选择两套完整体中的较优方案，报告会单列后 30 题。
+
+[50 题清单](../../bench/scripts/team_test50.json) 的 `primary` 完整保留原 20 题，`extension` 是新增 30 题。用上一节相同的 Parquet、离线镜像和校准方式，在独立目录中检查这两批公开输入。下例继承前面设置的 `LAB`、`LITE_TEST` 与 Python 环境，不发起模型调用。
+
+~~~bash
+(
+    set -eu
+    EXT="$(mktemp -d "$LAB/test50.XXXXXX")"
+    python bench/scripts/prepare_team_test.py "$LITE_TEST" "$EXT" --roster bench/scripts/team_test50.json
+    mapfile -t ALL < <(python -c 'import json,sys; print(*(x["instance_id"] for x in json.load(open(sys.argv[1]))), sep="\n")' "$EXT/bench/holdout01/tasks.json")
+    test "${#ALL[@]}" -eq 50
+    python bench/scripts/b_grade.py "$LITE_TEST" "$EXT/reports/controls" --test-images --calibrate "${ALL[@]}"
+    python bench/scripts/b_calibration.py "$EXT/bench/cohort01.json" "$EXT/bench/eligible01.json" "$EXT/reports/controls"
+    printf '%s\n' "$EXT"
+)
+~~~
+
+如从头复现，保留上例打印的 `EXT` 路径。为三组分别导出固定快照，用同一份 50 题数据、模型、限额和账本逐题推理。三组完成后，按上节方法校验 50 题，分别用全部题目和 `extension` 的 30 题生成对照表。旧 B+C 只用 `team_test20.json` 的清单。历史五组也不扩展为六组各 50 题。已有历史记录时，请复用原预测，避免重新付费。
+
+在一份全新生成的 50 题记录上，可以用下面的命令分别计算 50 题和新增 30 题。把 `EXT` 指向上一步查看过的目录。示例假定三组都使用 `h01`，每个任务有且只有一份预测，不包含网络中断恢复或待复核的判分。全部操作均在本地进行，不生成新预测。
+
+~~~bash
+(
+    set -eu
+    ARMS=(mini SWE-agent ABC-Guide-Preview)
+    CTL="$EXT/bench/eligible01.json"
+    mapfile -t ALL < <(python -c 'import json,sys; p=json.load(open(sys.argv[1])); print(*(p["primary"]+p["extension"]),sep="\n")' "$CTL")
+    mapfile -t EXTRA < <(python -c 'import json,sys; print(*json.load(open(sys.argv[1]))["extension"],sep="\n")' "$CTL")
+    test "${#ALL[@]}" -eq 50 && test "${#EXTRA[@]}" -eq 30 || exit 1
+    python bench/scripts/b_seal.py "$EXT" "${ARMS[@]}" --group h01
+    for ARM in "${ARMS[@]}"; do
+        PRED=()
+        for ID in "${ALL[@]}"; do
+            PRED+=("$EXT/runs/paid/h01/$ID/$ARM")
+        done
+        python bench/scripts/b_grade.py "$LITE_TEST" "$EXT/reports/h01" --predictions "${PRED[@]}"
+    done
+    python bench/scripts/b_seal.py "$EXT" "${ARMS[@]}" --group h01
+    OPTS=(--groups h01 --arms "${ARMS[@]}" --controls "$CTL" --data "$EXT/bench/holdout01" --labels "$LITE_TEST")
+    python bench/scripts/b_compare.py "$EXT" "$EXT/reports/h01" "$EXT/reports/test50" "${OPTS[@]}" --keys "${ALL[@]}"
+    python bench/scripts/b_compare.py "$EXT" "$EXT/reports/h01" "$EXT/reports/test30" "${OPTS[@]}" --keys "${EXTRA[@]}"
+    python bench/scripts/b_dashboard.py "$EXT/reports/test50.html" "累计=$EXT/reports/test50" "新增=$EXT/reports/test30"
+)
+~~~
+
+对于追加的旧版 B+C，在原 20 题的流程中把 `BC-Guard` 加入 `ARMS`。若已有五组的有效判分，先封存新增组，只对新增的 20 份预测做独立判分，最后把这个目录作为 `--extra-scores` 的参数传给六组比较。离线页面可展开逐题结果和 token 用量，也可以查看两组各自独赢、都解出和都未解出时的 token 差额。
+
+`b_compare.py` 支持 `--extra-scores` 读取独立的追加判分目录。一个题目、一个版本只能找到一个有效判分文件，重复记录一律报错。因此不要把原始失败目录和复核后的目录同时传入。使用本机的逐次扩展记录时，加 `--prior-controls` 指向前 20 题的完整校准文件，`--controls` 指向扩展后的完整校准文件，即可验证原有题目和校准结论没有变化，再按整批或新增题目计算成绩。一次全新准备的 50 题输入已经按 20 + 30 分组，直接使用新校准文件即可。
+
+累计限额由同一账本控制。追加实验只把 `4d17391` 中的 `bench/scripts/b_budget.py` 单独导出到计费目录，并将该目录放在快照模块之前，以 `python -m b_trial` 启动。这样各版本保留自己的 Agent、提示和生成驱动，可以共同使用一次性登记的扩测限额。登记授权仅用于本次历史实验。其他团队成员使用自己的密钥、账本和预算。覆盖历史账本或套用他人的授权会破坏核对依据。
+
+## 保留 SWE-agent 超时前的自动提交
+
+SWE-agent 的命令超时后可能已经在上游轨迹中保存了最终提交，但本机在关闭外壳或检查可选依赖时退出。只有轨迹明确标记为 `submitted (exit_command_timeout)`、原来没有预测文件、没有已完成结果且账本已结清时，才可以用 `b_swe_recover.py` 原样导出。先独立记录原始 `manifest.json` 和 `<题号>.traj` 的 SHA-256，再传给导出工具。
+
+~~~bash
+python bench/scripts/b_swe_recover.py "$TRIAL" "$ID" "$MANIFEST_SHA256" "$TRAJECTORY_SHA256"
+~~~
+
+导出工具核对模型设置、基础提交、镜像、题面、上游版本、轨迹步数、token 计数和实际费用，不调用模型。只使用轨迹中已写入的提交，不提取中间编辑。工具保留原退出状态。只在缺少计时终点时，按运行清单和最终轨迹文件的原始修改时间估算耗时。无法确认的文件映射状态保留为空。之后按常规步骤重新校验封存与判分。
+
+## A 的后续版本与固定对照
+
+比较两套完整体时使用 A 的 `0c950cb`。扩测期间另行检查了 A 的 [V13.2 源码](https://github.com/puffktenking-art/enhanced-mini-swe-agent/tree/f6fbf7ddaaf366b04be88b60a947248d05e4f75e)。在协作分支导出的通用接口中，变化仅涉及 `testing/core.py` 里的外部命令计时和超时处理。完整体实际调用的 `select`、`compare` 以及题面分析、通用验证逻辑没有变化。A 自身的 V13.2 恢复实验采用不同的控制流程，本轮不替换已固定的 Agent，也不合并两份实验的分数。
 
 ## 在同一分支继续开发
 
