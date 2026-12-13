@@ -11,6 +11,7 @@ from jinja2 import Environment, StrictUndefined
 LABELS = {
     "mini": "mini-SWE-agent",
     "B-Trace": "B 单独",
+    "BC-Guard": "旧 B+C · 未接 A",
     "ABC-Guide": "完整体 · 旧 C",
     "ABC-Guide-Preview": "完整体 · 新 C",
 }
@@ -42,8 +43,18 @@ def cohort(title: str, folder: Path) -> dict:
     ):
         raise ValueError("Incomplete or duplicate comparison")
     matrix = {key: [int(pairs[key, arm]["resolved"]) for arm in arms] for key in keys}
+    tokens = {}
     for index, arm in enumerate(arms):
         data = summary[arm]
+        totals = {}
+        for field in ("input_tokens", "cached_tokens", "output_tokens", "calls"):
+            values = [int(pairs[k, arm][field]) for k in keys]
+            totals[field] = sum(values)
+            if min(values) < 0 or round(totals[field] / len(keys), 2) != data["mean_" + field]:
+                raise ValueError(f"Inconsistent {field} for {arm}")
+        if any(int(pairs[k, arm]["cached_tokens"]) > int(pairs[k, arm]["input_tokens"]) for k in keys):
+            raise ValueError(f"Cached tokens exceed input for {arm}")
+        tokens[arm] = totals | {"total": totals["input_tokens"] + totals["output_tokens"]}
         solved = sum(values[index] for values in matrix.values())
         costs = sum(float(pairs[k, arm]["charged_usd"]) for k in keys)
         uncached = sum(float(pairs[k, arm]["uncached_usd"]) for k in keys)
@@ -64,6 +75,8 @@ def cohort(title: str, folder: Path) -> dict:
         "count": len(keys),
         "arms": arms,
         "scores": summary,
+        "tokens": tokens,
+        "max_tokens": max(1, max(t["total"] for t in tokens.values())),
         "outcomes": matrix,
         "tradeoffs": {"本次计费": frontier(summary, "usd"), "不计缓存折扣": frontier(summary, "uncached_usd")},
         "peak": max(data["usd"] for data in summary.values()),

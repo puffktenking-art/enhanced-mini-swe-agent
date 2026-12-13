@@ -31,7 +31,13 @@ def test_paired_report_escapes_names_and_rejects_mixed_inputs(tmp_path):
             pin={"digest": "img"},
             revision="r",
             versions={"b": "b"},
-            usage={"requests": {"charged": 2}, "charged_usd": 0.04},
+            usage={
+                "requests": {"charged": 2},
+                "charged_usd": 0.04,
+                "input_tokens": 1400,
+                "cached_tokens": 840,
+                "output_tokens": 110,
+            },
         )
         rows.append(measure(result, {"status": "resolved" if arm == "B-Trace" else "unresolved"}))
     table = tmp_path / "paired.csv"
@@ -44,6 +50,12 @@ def test_paired_report_escapes_names_and_rejects_mixed_inputs(tmp_path):
     assert "+100.0 个百分点" in html and "100.0%" in html and "$0.0400" in html
     assert "<script" not in html and "https://" not in html
     assert "无缓存估价" in html
+    assert "Token 用量" in html and "1,510" in html and "1,400" in html and "840" in html
+    rows[0]["output_tokens"] += 1
+    csv_table(table, rows)
+    with pytest.raises(ValueError, match="Inconsistent output_tokens"):
+        cohort("changed tokens", tmp_path)
+    rows[0]["output_tokens"] -= 1
     assert "本次计费</strong>B 单独" in html and "不计缓存折扣" in html
     before = rows[0]["uncached_usd"]
     rows[0]["uncached_usd"] = before + 0.7

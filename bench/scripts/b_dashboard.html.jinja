@@ -47,7 +47,7 @@ summary{cursor:pointer;font-weight:600;color:#146457;padding:12px 0}
 <body>
 <header>
 <small>SWE-BENCH LITE　/　A + B + C</small>
-<h1>修复成功率与 API 成本</h1>
+<h1>修复成功率、Token 与 API 成本</h1>
 <p>每组在相同题目上独立生成补丁。成功率按 SWE-bench 的 resolved 统计。总费用按实际响应的 token 和缓存计价，金额为美元。无缓存估价将同一批输入按全价重算。</p>
 <nav>{% for d in datasets %}<a href="#group{{ loop.index }}">{{ d.title }} · {{ d.count }} 题</a>{% endfor %}</nav>
 </header>
@@ -79,6 +79,28 @@ summary{cursor:pointer;font-weight:600;color:#146457;padding:12px 0}
 {% endfor %}
 </div>
 <p class="note">按总费用从低到高列出可选方案。如果另一组花费更低且解出数不少，或花费相同且解出更多，就从上面的候选中排除该组。并列保留。此比较仅适用于本批题。</p>
+<details open><summary>Token 用量与调用次数</summary>
+<p class="note">总量包含所有轮次的输入和输出。缓存命中已算在输入内。每解一题的用量包含未通过题目的消耗。</p>
+<div class="scroller"><table class="condensed">
+<thead><tr><th>版本</th><th>解出</th><th>调用</th><th>输入</th><th>其中缓存</th><th>输出</th><th>总量</th><th>平均每题</th><th>每解一题</th></tr></thead>
+<tbody>
+{% for arm in d.arms %}
+{% set t=d.tokens[arm] %}
+{% set solved=d.scores[arm].resolved %}
+<tr>
+<th scope="row">{{ labels.get(arm, arm) }}</th>
+<td>{{ solved }}/{{ d.count }}</td>
+<td>{{ "{:,}".format(t.calls) }}</td>
+<td>{{ "{:,}".format(t.input_tokens) }}</td>
+<td>{{ "{:,}".format(t.cached_tokens) }}</td>
+<td>{{ "{:,}".format(t.output_tokens) }}</td>
+<td>{{ "{:,}".format(t.total) }}<span class="bar cost"><i style="width:{{ 100*t.total/d.max_tokens }}%"></i></span></td>
+<td>{{ "{:,.0f}".format(t.total / d.count) }}</td>
+<td>{% if solved %}{{ "{:,.0f}".format(t.total / solved) }}{% else %}—{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+</details>
 <details><summary>逐题配对比较</summary>
 <p class="note">独赢表示只有该版本解出，独输表示只有对照组解出。p 值来自配对的精确双侧检验。小样本结果有较大不确定性。</p>
 <div class="scroller"><table class="condensed">
