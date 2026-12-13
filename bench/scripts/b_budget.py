@@ -14,6 +14,8 @@ MODEL = "gpt-5.4-mini-2026-03-17"
 USD = 1_000_000_000
 DEFAULT_LIMIT = 13_500_000_000
 MAX_FINAL_LIMIT = 14_500_000_000
+MAX_EXTENSION_LIMIT = 19_000_000_000
+EXTENSION_ARMS = ("mini", "SWE-agent", "ABC-Guide-Preview")
 MAX_RUN = 600_000_000
 MAX_OUTPUT = 1536
 URL = "https://api.openai.com/v1/chat/completions"
@@ -61,6 +63,8 @@ class Ledger:
                 raise ValueError("Model or cap changed for this ledger")
             db.execute("""CREATE TABLE IF NOT EXISTS final_budget(
                 arm TEXT PRIMARY KEY, cap INTEGER NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS extension_budget(
+                arm TEXT PRIMARY KEY, cap INTEGER NOT NULL, phase TEXT NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP)""")
 
     def connect(self):
         return sqlite3.connect(self.path, timeout=30)
@@ -85,6 +89,38 @@ class Ledger:
                 ],
             )
 
+    def authorize_extension(self, keys: list[str], *, ceiling: int, legacy_bc: bool = False) -> None:
+        """Authorize one additional roster on the same ledger, including prior costs and open reservations."""
+        if self.limit != DEFAULT_LIMIT or not MAX_FINAL_LIMIT < ceiling <= MAX_EXTENSION_LIMIT:
+            raise ValueError("Invalid extension ceiling")
+        phase, size, variants = ("legacy", 20, ("BC-Guard",)) if legacy_bc else ("supplement", 30, EXTENSION_ARMS)
+        if (
+            len(keys) != size
+            or len(set(keys)) != size
+            or any(not re.fullmatch(r"[\w.-]+__[\w.-]+-\d+", k) for k in keys)
+        ):
+            raise ValueError(f"Expected {size} distinct instances")
+        with closing(self.connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("SELECT 1 FROM extension_budget WHERE phase=? LIMIT 1", (phase,)).fetchone():
+                raise ValueError("Extension allocation already recorded")
+            if db.execute("SELECT 1 FROM extension_budget WHERE cap<>? LIMIT 1", (ceiling,)).fetchone():
+                raise ValueError("Inconsistent extension ceiling")
+            previous = {row[0].split("/")[1] for row in db.execute("SELECT arm FROM final_budget")}
+            if legacy_bc and previous != set(keys):
+                raise ValueError("Use the same 20 original keys for the BC comparison")
+            if not legacy_bc and previous.intersection(keys):
+                raise ValueError("Extension overlaps the previous Test cohort")
+            db.executemany(
+                "INSERT INTO extension_budget(arm,cap,phase) VALUES(?,?,?)",
+                [
+                    (f"{group}/{key}/{variant}", ceiling, phase)
+                    for group in ("h01", "h01i")
+                    for key in keys
+                    for variant in variants
+                ],
+            )
+
     def reserve(self, arm: str, amount: int, request_hash: str, run_limit: int, *, call_limit: int = 0) -> int:
         if not (arm and amount > 0 and 0 < run_limit <= MAX_RUN):
             raise ValueError("Invalid reservation")
@@ -99,6 +135,10 @@ class Ledger:
                 allocation = db.execute("SELECT cap FROM final_budget WHERE arm=?", (arm,)).fetchone()
                 if allocation and bound < allocation[0] <= MAX_FINAL_LIMIT:
                     bound = allocation[0]
+                if not allocation:
+                    extension = db.execute("SELECT cap FROM extension_budget WHERE arm=?", (arm,)).fetchone()
+                    if extension and MAX_FINAL_LIMIT < extension[0] <= MAX_EXTENSION_LIMIT:
+                        bound = extension[0]
             if total + amount > bound or used + amount > run_limit:
                 raise LimitReached("Cost reservation would exceed the arm or shared budget")
             if call_limit:

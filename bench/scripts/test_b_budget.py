@@ -1,7 +1,17 @@
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from b_budget import DEFAULT_LIMIT, MAX_FINAL_LIMIT, MAX_RUN, Ledger, LimitReached, body_for, price
+from b_budget import (
+    DEFAULT_LIMIT,
+    EXTENSION_ARMS,
+    MAX_EXTENSION_LIMIT,
+    MAX_FINAL_LIMIT,
+    MAX_RUN,
+    Ledger,
+    LimitReached,
+    body_for,
+    price,
+)
 
 
 def test_charge_and_reservation_survive_restart(tmp_path):
@@ -106,3 +116,58 @@ def test_final_allowance_is_global_explicit_and_limited_to_the_authorized_tasks(
     with pytest.raises(LimitReached):
         ledger.reserve("h01i/org__repo-1/ABC-Guide-Preview", 1, "same ceiling", MAX_RUN)
     assert ledger.summary()["held_usd"] == 14.5
+
+
+def test_authorized_extension_includes_open_reservations_and_only_three_chosen_arms(tmp_path):
+    ledger = Ledger(tmp_path)
+    first = [f"org__repo-{n}" for n in range(20)]
+    extra = [f"org__repo-{n}" for n in range(20, 50)]
+    ledger.authorize_final(first, ceiling=MAX_FINAL_LIMIT)
+    for index in range(27):
+        ledger.reserve(str(index), 500_000_000, "uncertain", MAX_RUN)
+    for key in first[:4]:
+        ledger.reserve(f"h01/{key}/ABC-Guide", 250_000_000, "original", 300_000_000)
+    with pytest.raises(LimitReached):
+        ledger.reserve("h01/org__repo-20/mini", 1, "not approved", MAX_RUN)
+    with pytest.raises(ValueError, match="overlap"):
+        ledger.authorize_extension(first[:1] + extra[1:], ceiling=MAX_EXTENSION_LIMIT)
+    for bad in (extra[:-1], extra[:1] * 30, extra[:-1] + ["bad/id"]):
+        with pytest.raises(ValueError, match="distinct"):
+            ledger.authorize_extension(bad, ceiling=MAX_EXTENSION_LIMIT)
+    with pytest.raises(ValueError, match="ceiling"):
+        ledger.authorize_extension(extra, ceiling=MAX_EXTENSION_LIMIT + 1)
+    with pytest.raises(ValueError, match="same 20"):
+        ledger.authorize_extension(extra[:20], ceiling=MAX_EXTENSION_LIMIT, legacy_bc=True)
+    ledger.authorize_extension(first, ceiling=MAX_EXTENSION_LIMIT, legacy_bc=True)
+    with pytest.raises(ValueError, match="already"):
+        ledger.authorize_extension(first, ceiling=MAX_EXTENSION_LIMIT, legacy_bc=True)
+    with pytest.raises(ValueError, match="ceiling"):
+        ledger.authorize_extension(extra, ceiling=MAX_EXTENSION_LIMIT - 1)
+    ledger.authorize_extension(extra, ceiling=MAX_EXTENSION_LIMIT)
+    for key in first[:4]:
+        ledger.reserve(f"h01/{key}/BC-Guard", 250_000_000, "legacy", 300_000_000)
+    ledger = Ledger(tmp_path)
+    with pytest.raises(ValueError, match="already"):
+        ledger.authorize_extension(extra, ceiling=MAX_EXTENSION_LIMIT)
+    for name in (
+        "h01/org__repo-1/mini",
+        "h01/org__repo-20/BC-Guard",
+        "h01/org__repo-20/ABC-Guide",
+        "h01/org__repo-20/B-Trace",
+        "dev/org__repo-20/mini",
+    ):
+        with pytest.raises(LimitReached):
+            ledger.reserve(name, 1, "unauthorized", MAX_RUN)
+
+    def try_extend(n):
+        group = "h01i" if n % 2 else "h01"
+        try:
+            return ledger.reserve(f"{group}/{extra[n]}/{EXTENSION_ARMS[n % 3]}", 250_000_000, "new", 300_000_000)
+        except LimitReached:
+            return None
+
+    with ThreadPoolExecutor(4) as pool:
+        assert sum(bool(ticket) for ticket in pool.map(try_extend, range(30))) == 14
+    assert ledger.summary()["held_usd"] == 19
+    with pytest.raises(LimitReached):
+        ledger.reserve(f"h01/{extra[-1]}/SWE-agent", 1, "past cap", 300_000_000)
