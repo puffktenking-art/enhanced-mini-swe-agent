@@ -35,12 +35,33 @@ $env:TIKTOKEN_CACHE_DIR = "$BData\tiktoken"
 $env:TEMP = "$BData\tmp"
 $env:TMP = $env:TEMP
 $env:TMPDIR = $env:TEMP
+$env:PYTEST_DEBUG_TEMPROOT = $env:TEMP
+$env:PYTHON_HISTORY = "$BData\tmp\.python_history"
+$env:PIP_CACHE_DIR = "$BData\pip"
+$env:UV_CACHE_DIR = "$BData\cache\uv"
+$env:RUFF_CACHE_DIR = "$BData\cache\ruff"
+$env:MPLCONFIGDIR = "$BData\cache\matplotlib"
+$env:IPYTHONDIR = "$BData\config\ipython"
+$env:JUPYTER_CONFIG_DIR = "$BData\config\jupyter"
+$env:JOBLIB_TEMP_FOLDER = $env:TEMP
+if ((Test-Path -LiteralPath "$BData\config\docker" -PathType Container) -and
+    (Get-Command docker -ErrorAction SilentlyContinue) -and -not $env:DOCKER_CONTEXT) {
+    $pipe = if ($env:DOCKER_HOST) { $env:DOCKER_HOST } else { docker context inspect --format '{{.Endpoints.docker.Host}}' }
+    if ($pipe -match '^npipe://[./]+/pipe/[\w.-]+$') {
+        $env:DOCKER_HOST = $pipe
+        $env:DOCKER_CONFIG = "$BData\config\docker"
+        $env:BUILDX_CONFIG = "$BData\config\buildx"
+    }
+}
 $env:LITELLM_LOCAL_MODEL_COST_MAP = 'True'
 $env:LITELLM_TELEMETRY = 'False'
 $env:SWE_AGENT_LOG_DIR = "$BData\logs\sweagent"
 $env:SWE_AGENT_CONFIG_DIR = "$BExternal\SWE-agent\config"
 $env:SWE_AGENT_TOOLS_DIR = "$BExternal\SWE-agent\tools"
-$env:SWE_AGENT_TRAJECTORY_DIR = "$BExternal\SWE-agent\trajectories"
+$env:SWE_AGENT_TRAJECTORY_DIR = "$BData\logs\sweagent\trajectories"
+if (-not (Test-Path -LiteralPath $env:SWE_AGENT_TRAJECTORY_DIR -PathType Container)) {
+    New-Item -ItemType Directory -Path $env:SWE_AGENT_TRAJECTORY_DIR -Force | Out-Null
+}
 $env:DISABLE_TELEMETRY = '1'
 $env:DO_NOT_TRACK = '1'
 $env:GIT_TERMINAL_PROMPT = '0'
