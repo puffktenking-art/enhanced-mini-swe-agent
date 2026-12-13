@@ -8,6 +8,7 @@ import typer
 from b42_sources import read, sha, write
 from b_budget import MODEL, Ledger
 
+LEGACY_C = "043f2e05e4c250c590a60ce83d8816133516b1f4"
 PROTOCOL = {"model": MODEL, "seed": 7, "temperature": 0, "step_limit": 40, "wall_seconds": 600, "arm_usd": 0.30}
 
 
@@ -28,9 +29,13 @@ def validate_review(data: dict) -> None:
             raise ValueError(f"Wrong A review for {ident}")
         if a.get("aligned", False) != arm.startswith("ABC-Guide") or (a.get("cue_shown") and not a.get("aligned")):
             raise ValueError(f"Wrong A mode for {ident}")
-    if arm in ("BC-Current", "BC-Preview") or arm.startswith("ABC-"):
+    if arm in ("BC-Current", "BC-Preview", "BC-Context-Preview") or arm.startswith("ABC-"):
         modes = data["c"]["feedback"]
-        if any(modes[k] != arm.endswith("-Preview") for k in ("preview", "review", "separate_checks")):
+        flags = {"preview", "review", "separate_checks"}
+        if data["versions"]["c"] == LEGACY_C:
+            if arm not in ("ABC-Check", "ABC-Guide") or flags & modes.keys():
+                raise ValueError(f"Wrong legacy C settings for {ident}")
+        elif any(modes.get(k) is not arm.endswith("-Preview") for k in flags):
             raise ValueError(f"Wrong C settings for {ident}")
 
 

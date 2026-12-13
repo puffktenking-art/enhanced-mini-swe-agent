@@ -42,6 +42,7 @@ TEAM = {
     "BC-Guard": TRACE,
     "BC-Current": TRACE,
     "BC-Preview": TRACE,
+    "BC-Context-Preview": TRACE,
     "ABC-Check": TRACE,
     "ABC-Guide": TRACE,
     "ABC-Check-Preview": TRACE,
@@ -174,6 +175,11 @@ def run(home: Path, key: str, arm: str, group: str, key_file: Path | None, *, sp
         raise ValueError("Build a pinned C stage with stage_team.py first")
     if arm in TEAM and arm.startswith("ABC-") != bool(read(version_file).get("a")):
         raise ValueError("Only the ABC arms require a pinned A stage")
+    if arm.endswith("-Preview"):
+        from minisweagent.enhanced.patch.mini_agent import FeedbackOptions
+
+        if not hasattr(FeedbackOptions, "preview"):
+            raise ValueError("This C revision cannot issue numbered previews")
     if key_file and (version_file.parent / "local-draft.txt").exists():
         raise ValueError("Paid runs require committed sources")
     if arm in ABLATIONS and split != "dev":

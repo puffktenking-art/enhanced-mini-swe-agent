@@ -83,7 +83,7 @@ def test_public_control_covers_actual_export(tmp_path, arm):
         review = report["reviews"][-1]
         assert report["model_calls"] == 0 and report["public_nodes"] > 0
         assert not report["aligned"] and not report["cue_shown"]
-        assert agent.feedback.preview == arm.endswith("-Preview")
+        assert getattr(agent.feedback, "preview", False) == arm.endswith("-Preview")
         assert report["control"]["node"].startswith("pydicom/tests/")
         assert review["reason"] == "selected" and review["clean_controls"]
         assert review["counts"]["pass_to_pass"] == review["counts"]["fail_to_pass"] == 1
@@ -156,7 +156,7 @@ PY"""
         diff = agent.run(agent.paired_task["problem_statement"])["submission"]
         report = agent.a_summary(diff)
         assert report["aligned"] and report["cue_shown"]
-        assert agent.feedback.preview == arm.endswith("-Preview")
+        assert getattr(agent.feedback, "preview", False) == arm.endswith("-Preview")
         assert report["control"]["node"].endswith("::test_suppress_invalid_tags")
         first, second = report["reviews"]
         assert first["retry"] and first["failures"] == [report["control"]["check"]]

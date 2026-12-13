@@ -107,6 +107,17 @@ def test_c_options_and_a_controls_are_bound_to_the_observed_revision():
         measure(run, grade)
     run["a"].update(aligned=True, cue_shown=True)
     assert measure(run, grade)["a_cue"] == 1
+    from b_seal import LEGACY_C
+
+    run["versions"]["c"] = LEGACY_C
+    with pytest.raises(ValueError, match="legacy C"):
+        measure(run, grade)
+    run["c"]["feedback"] = {"automatic_checks": True}
+    run["arm"] = "ABC-Guide"
+    assert measure(run, grade)["a_cue"] and not measure(run, grade)["preview_enabled"]
+    run["versions"]["c"] = "newer"
+    with pytest.raises(ValueError, match="C settings"):
+        measure(run, grade)
 
 
 def test_reject_a_cherry_picked_or_mismatched_grade():

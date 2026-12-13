@@ -1,6 +1,7 @@
 """Pair B navigation with member C's pinned patch and version service in a staged tree."""
 
 import subprocess
+import time
 from contextlib import ExitStack
 from dataclasses import asdict
 from pathlib import Path
@@ -19,6 +20,7 @@ from minisweagent.enhanced.guidance import Guidance, HintMixin
 from minisweagent.enhanced.mini_bc import BCStages
 from minisweagent.enhanced.repair.progress import ProgressMixin
 from minisweagent.enhanced.repair.review import digest
+from minisweagent.enhanced.repository.v4.contrast import contrast_note, iterator_note
 from minisweagent.enhanced.repository.v4.returns import return_note
 from minisweagent.exceptions import Submitted
 
@@ -158,6 +160,66 @@ class PreviewC(GuardC):
         return super().paired_summary(diff) | {"previewed": self.preview.number, "reviewed": self.reviewed}
 
 
+class SourceHints:
+    """Offer only grounded, bounded guidance before a call or after a change."""
+
+    contrast_shown = False
+    cue_shown = False
+    deadline_shown = False
+
+    def _evidence_lines(self) -> list[str]:
+        return self.paired_task["problem_statement"].splitlines()
+
+    def _source_cue(self) -> str:
+        return iterator_note(self.hints.follow.sources, self.last_diff) if self.hints.follow else ""
+
+    def query(self) -> dict:
+        if self._initial_pending and self.hints.follow:
+            note = contrast_note(self.hints.follow.sources, self._evidence_lines())
+            if (
+                not note
+                and "reads base state:" in self.hints.text
+                and "AttributeError:" in self.paired_task["problem_statement"]
+            ):
+                note = (
+                    "Check which object owns the missing attribute before adding a fallback. "
+                    "An intermediate container and its parent may have different settings. "
+                    "Compare direct and nested calls under a custom setting."
+                )
+            if note:
+                self._pending.append(note)
+                self.contrast_shown = True
+                self.events.record("b42_contrast", digest=digest(note), revision=self.hints.ranked.revision)
+        seconds = self.config.wall_time_limit_seconds
+        if seconds and self._active() and not self.deadline_shown and time.time() - self._start_time + 110 >= seconds:
+            self.deadline_shown = True
+            self._pending.append(
+                "Little time remains. Avoid a broad test run. Address any confirmed failure, otherwise finish "
+                "the current production change. " + self._submission_hint(prepare=True)
+            )
+            self.events.record("b46_deadline", call=self.n_calls, snapshot=self.index)
+        return super().query()
+
+    def _edit_feedback(self) -> str:
+        message = super()._edit_feedback()
+        if not self.cue_shown and self._active() and (cue := self._source_cue()):
+            self.cue_shown = True
+            self.events.record("b42_edit_hint", call=self.n_calls, snapshot=self.index)
+            message += "\n" + cue
+        return message
+
+    def paired_summary(self, diff: str) -> dict:
+        return super().paired_summary(diff) | {
+            "contrast_shown": self.contrast_shown,
+            "cue_shown": self.cue_shown,
+            "deadline_shown": self.deadline_shown,
+        }
+
+
+class ContextPreview(SourceHints, PreviewC):
+    """Use B's source evidence and deadline reminder with C's numbered submissions."""
+
+
 def check_original(task: dict, pin: dict, command: str) -> dict:
     invalid = {"returncode": -1, "output": "", "exception_info": "Original check unavailable"}
     try:
@@ -194,6 +256,7 @@ def build_c(
         "BC-Guard": GuardC,
         "BC-Current": GuardC,
         "BC-Preview": PreviewC,
+        "BC-Context-Preview": ContextPreview,
     }
     if arm.startswith("ABC-"):
         from b_abc import CheckedABC, CheckedPreview, GuidedABC, GuidedPreview

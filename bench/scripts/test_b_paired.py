@@ -14,7 +14,10 @@ pytestmark = pytest.mark.skipif(
 def make_agent(stack: ExitStack, tmp_path: Path, commands: list[str], arm: str = "BC-Paired"):
     from b_runtime import image_for, public_task, workspace
     from b_trial import agent_for
+    from minisweagent.enhanced.patch.mini_agent import FeedbackOptions
 
+    if arm.endswith("-Preview") and not hasattr(FeedbackOptions, "preview"):
+        pytest.skip("The pinned C version predates numbered previews")
     from minisweagent.config import get_config_from_spec
     from minisweagent.models.test_models import DeterministicModel, make_output
     from minisweagent.run.benchmarks.swebench import DEFAULT_CONFIG_FILE
@@ -205,6 +208,17 @@ def test_correct_default_with_failing_custom_setting_is_rechecked(tmp_path, arm,
         assert agent.reviews[0]["decision"]["status"] == "fail"
         assert "_custom_result = 17" in final["submission"]
         assert agent.paired_summary(final["submission"])["verification_status"] == "pass"
+
+
+def test_short_budget_guidance_respects_the_current_numbered_export(tmp_path):
+    with ExitStack() as stack:
+        agent = make_agent(stack, tmp_path, [FIRST, "C_SUBMIT 1"], "BC-Context-Preview")
+        agent.config.wall_time_limit_seconds = 105
+        final = agent.run(agent.paired_task["problem_statement"])
+        report = agent.paired_summary(final["submission"])
+        assert report["deadline_shown"] and report["previewed"] == 1
+        assert report["verification_status"] != "pass" and not report["cue_shown"]
+        assert "_repair_demo" in final["submission"] and agent.n_calls == 2
 
 
 def test_real_timeout_has_no_verdict_or_baseline_and_only_skips_on_same_snapshot(tmp_path):
