@@ -1,7 +1,36 @@
 import pytest
 from b42_sources import write
 from b_compare import csv_table, measure, summarize
-from b_dashboard import cohort, frontier, render
+from b_dashboard import cohort, frontier, render, token_gaps
+
+
+def test_token_gaps_count_both_directions_and_both_kinds_of_ties():
+    arms = ["mini", "SWE-agent", "B-Trace", "BC-Guard", "ABC-Guide", "ABC-Guide-Preview"]
+    keys = ["win", "loss", "both", "neither"]
+    pairs = {}
+    for arm in arms:
+        for i, key in enumerate(keys):
+            new = arm == "ABC-Guide-Preview"
+            pairs[key, arm] = {
+                "resolved": int(key == "both" or key == ("win" if new else "loss")),
+                "input_tokens": [110, 87, 100, 120][i] if new else 100,
+                "output_tokens": 12 if new else 10,
+            }
+    summary = {}
+    for arm in arms:
+        against = {}
+        for ref in arms:
+            different = int((arm == "ABC-Guide-Preview") != (ref == "ABC-Guide-Preview"))
+            against[ref] = {"wins": different, "losses": different, "ties": 4 - 2 * different}
+        summary[arm] = {"against": against}
+    data = {(c["arm"], c["ref"]): c for c in token_gaps(arms, keys, pairs, summary)}
+    comparison = data["ABC-Guide-Preview", "BC-Guard"]
+    assert comparison["gaps"] == {(1, 0): 12, (0, 1): -11, (1, 1): 2, (0, 0): 22}
+    assert comparison["total"] == 25 and set(comparison["counts"].values()) == {1}
+    assert data["BC-Guard", "B-Trace"]["counts"] == {(1, 0): 0, (0, 1): 0, (1, 1): 2, (0, 0): 2}
+    summary["ABC-Guide-Preview"]["against"]["SWE-agent"]["wins"] = 2
+    with pytest.raises(ValueError, match="Inconsistent paired outcomes"):
+        token_gaps(arms, keys, pairs, summary)
 
 
 def test_tradeoffs_keep_ties_and_change_when_cache_discount_is_removed():
@@ -51,6 +80,7 @@ def test_paired_report_escapes_names_and_rejects_mixed_inputs(tmp_path):
     assert "<script" not in html and "https://" not in html
     assert "无缓存估价" in html
     assert "Token 用量" in html and "1,510" in html and "1,400" in html and "840" in html
+    assert "都未解出" in html and '<span class="usage">1,510</span>' in html
     rows[0]["output_tokens"] += 1
     csv_table(table, rows)
     with pytest.raises(ValueError, match="Inconsistent output_tokens"):
