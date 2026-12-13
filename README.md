@@ -9,6 +9,24 @@
 - `./a7.ps1 audit` 仅用本地源码索引、快照和已有日志生成 [离线核查表](reports/offline-audit.md)。不启动模型、Docker 或正式判分。该表使用本机的 function-targets.json 作事后核对，线上模型看不到标注。
 - 代码来源为团队仓库 [A 的 Issue 解析及检查设计](https://github.com/puffktenking-art/enhanced-mini-swe-agent/tree/f6fbf7ddaaf366b04be88b60a947248d05e4f75e)、[B 的词法评分、V3-C 和 V5](https://github.com/puffktenking-art/enhanced-mini-swe-agent/tree/d0919ba6f929656188e2384bb8e6dc89e9871470/src/minisweagent/enhanced/repository)、[C 的日志解析和编辑恢复](https://github.com/puffktenking-art/enhanced-mini-swe-agent/tree/3acd06629145c99637f2e487546a463e322bd379/src/minisweagent/enhanced)。适配版调整了索引、证据和提交接口，未使用 Embedding 或额外模型。
 
+## B 4.2 的 Hybrid V2 实验
+
+原 Hybrid 保存在本地提交 `3b64558`。第二批评测前固定的 V2 为 `68ebdc7`。默认配置仍使用 Lite，`-Variant hybrid` 和 `-Variant hybrid-v2` 分别选择两版。使用 B+C 或全量配置时可单独加 `-Enable hybrid-v2`。两个 Hybrid 开关互斥。
+
+V2 复用原候选，在最多六个候选文件中去掉路径、类名前缀后重算函数相关性，参考同文件、名称无歧义的一层调用关系。它会降低构造函数的加分，避免类和它的方法重复占位。首轮包含三个主要位置，另附最多两条线索。额外行受 580 字符的总长度限制，主位置始终保留完整。事件日志中分别查看 `hits`、`supplemental` 和 `local_candidates`。
+
+以下命令只使用 D 盘本地数据，不需要 API 或 Docker。每条命令各自独立。旧的 `locate` 和报告文件不受影响。
+
+```powershell
+.\a7.ps1 test
+.\a7.ps1 check -Variant hybrid-v2
+.\a7.ps1 locate-v2 -Split dev
+.\a7.ps1 locate-v2 -Split first30
+.\a7.ps1 locate-v2 -Split second30
+```
+
+输出保存在 `reports/navigation-v2-<批次>.md` 和同名 JSON 文件。Dev 和第一批部分案例参与了规则设计。第二批来自 `bench/runs/b42-v3-test30/test30.json`，与第一批同一组仓库、不同题目和提交。四个版本共用评分标准，V1 使用历史记录。检索仅接收题面和基准源码，所有排序结束后才用参考补丁评分。首轮可见表示导航正文出现任一目标函数的路径、起始行和限定名，含补充项。它和前三命中分开统计。两者都不能直接推断最终修复率或 API 费用。
+
 ## B 4.2 的 Hybrid 实验
 
 Hybrid 仅替换第一次请求前的定位和提示文本。它在本地分别取 Lite 和按旧 4.2 思路提取的定义各前 32 项，合并同一位置，补充有明确证据的候选。报错行、方法名、构造调用及输入选项的分支判断可改变排名。导入和类内关系只加分，不占保留席位。日志中 `retrieval.local_candidates` 最多存 8 个位置，`hits` 是给模型的前三个位置。模型需要时仍可读源码、继续搜索。没有 Embedding 或额外推理请求。
