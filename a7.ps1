@@ -1,7 +1,7 @@
 param(
-    [ValidateSet('check','test','replay','audit','locate','locate-v2','docker','run','mini','mini-check','mini-compare','grade','report')][string]$Action='check',
+    [ValidateSet('check','test','replay','replay-46','audit','locate','locate-v2','docker','run','mini','mini-check','mini-compare','grade','report')][string]$Action='check',
     [ValidateSet('basic','search','loop','full')][string]$Profile='full',
-    [ValidateSet('v0','plain','b','hybrid','hybrid-v2','bc','abc','full')][string]$Variant='full',
+    [ValidateSet('v0','plain','b','hybrid','hybrid-v2','v2-qual','v2-diff','v2-lite46','bc','abc','full')][string]$Variant='full',
     [ValidateSet('dev','first30','second30')][string]$Split='dev',
     [string]$Enable='',
     [string]$Disable='',
@@ -43,6 +43,7 @@ try {
         }
         'test'   { & $python -B -m pytest -q --basetemp (Join-Path $env:TEMP ('pytest-'+[guid]::NewGuid().ToString('N'))) }
         'replay' { & $python -B scripts/replay_verify.py }
+        'replay-46' { & $python -B scripts/replay_lite46.py }
         'audit'  { & $python -B scripts/audit_runs.py }
         'locate' { & $python -B scripts/compare_navigation.py }
         'locate-v2' { & $python -B scripts/compare_v2.py --split $Split }

@@ -1,0 +1,6090 @@
+[
+  {
+    "issue": "astropy__astropy-12907",
+    "split": "test30",
+    "targets": [
+      [
+        "astropy/modeling/separable.py",
+        "_cstack",
+        219
+      ]
+    ],
+    "text": "astropy/modeling/separable.py:66-102 separability_matrix [name]\nastropy/modeling/functional_models.py:1327-1381 Linear1D [lex]\nastropy/modeling/separable.py:27-63 is_separable [lex]",
+    "lite_text": "#1 astropy/modeling/separable.py:66-102 separability_matrix (named)\n#2 astropy/modeling/functional_models.py:1327-1381 Linear1D (named)\n#3 astropy/modeling/separable.py:1-317 <module> (BM25)",
+    "seconds": {
+      "Lite": 1.828,
+      "Hybrid": 5.25
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 9814,
+      "hits": [
+        {
+          "path": "astropy/modeling/separable.py",
+          "symbol": "separability_matrix",
+          "start": 66
+        },
+        {
+          "path": "astropy/modeling/functional_models.py",
+          "symbol": "Linear1D",
+          "start": 1327
+        },
+        {
+          "path": "astropy/modeling/separable.py",
+          "symbol": "is_separable",
+          "start": 27
+        },
+        {
+          "path": "astropy/modeling/separable.py",
+          "symbol": "_separable",
+          "start": 290
+        },
+        {
+          "path": "astropy/modeling/core.py",
+          "symbol": "Model.coerce_units",
+          "start": 2215
+        },
+        {
+          "path": "astropy/modeling/separable.py",
+          "symbol": "_compute_n_outputs",
+          "start": 105
+        },
+        {
+          "path": "astropy/modeling/mappings.py",
+          "symbol": "UnitsMapping",
+          "start": 181
+        },
+        {
+          "path": "astropy/modeling/bounding_box.py",
+          "symbol": "_BoundingDomain.evaluate",
+          "start": 529
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 61,
+      "hits": [
+        {
+          "path": "astropy/modeling/separable.py",
+          "symbol": "separability_matrix",
+          "start": 66,
+          "end": 102,
+          "score": 213.669,
+          "why": "named"
+        },
+        {
+          "path": "astropy/modeling/functional_models.py",
+          "symbol": "Linear1D",
+          "start": 1327,
+          "end": 1381,
+          "score": 144.693,
+          "why": "named"
+        },
+        {
+          "path": "astropy/modeling/separable.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 317,
+          "score": 120.944,
+          "why": "BM25"
+        },
+        {
+          "path": "astropy/modeling/separable.py",
+          "symbol": "is_separable",
+          "start": 27,
+          "end": 63,
+          "score": 89.26,
+          "why": "BM25"
+        },
+        {
+          "path": "astropy/modeling/separable.py",
+          "symbol": "_separable",
+          "start": 290,
+          "end": 311,
+          "score": 82.269,
+          "why": "BM25"
+        },
+        {
+          "path": "astropy/modeling/core.py",
+          "symbol": "Model.coerce_units",
+          "start": 2215,
+          "end": 2355,
+          "score": 78.433,
+          "why": "BM25"
+        },
+        {
+          "path": "astropy/modeling/separable.py",
+          "symbol": "_compute_n_outputs",
+          "start": 105,
+          "end": 127,
+          "score": 72.173,
+          "why": "BM25"
+        },
+        {
+          "path": "astropy/modeling/core.py",
+          "symbol": "Model._calculate_separability_matrix",
+          "start": 808,
+          "end": 815,
+          "score": 70.498,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 54,
+      "hits": [
+        {
+          "path": "astropy/modeling/separable.py",
+          "symbol": "separability_matrix",
+          "start": 66,
+          "end": 102,
+          "why": "name",
+          "score": 2.65
+        },
+        {
+          "path": "astropy/modeling/functional_models.py",
+          "symbol": "Linear1D",
+          "start": 1327,
+          "end": 1381,
+          "why": "lex",
+          "score": 1.5625
+        },
+        {
+          "path": "astropy/modeling/separable.py",
+          "symbol": "is_separable",
+          "start": 27,
+          "end": 63,
+          "why": "lex",
+          "score": 1.1845
+        },
+        {
+          "path": "astropy/modeling/separable.py",
+          "symbol": "_separable",
+          "start": 290,
+          "end": 311,
+          "why": "lex",
+          "score": 1.01518
+        },
+        {
+          "path": "astropy/modeling/core.py",
+          "symbol": "Model.coerce_units",
+          "start": 2215,
+          "end": 2355,
+          "why": "lex",
+          "score": 0.93836
+        },
+        {
+          "path": "astropy/modeling/separable.py",
+          "symbol": "_compute_n_outputs",
+          "start": 105,
+          "end": 127,
+          "why": "lex",
+          "score": 0.7898
+        },
+        {
+          "path": "astropy/modeling/core.py",
+          "symbol": "Model._calculate_separability_matrix",
+          "start": 808,
+          "end": 815,
+          "why": "lex",
+          "score": 0.76097
+        },
+        {
+          "path": "astropy/modeling/separable.py",
+          "symbol": "_coord_matrix",
+          "start": 171,
+          "end": 216,
+          "why": "lex",
+          "score": 0.61728
+        }
+      ]
+    }
+  },
+  {
+    "issue": "django__django-11001",
+    "split": "test30",
+    "targets": [
+      [
+        "django/db/models/sql/compiler.py",
+        "SQLCompiler.__init__",
+        23
+      ]
+    ],
+    "text": "django/db/models/sql/compiler.py:252-362 SQLCompiler.get_order_by [API]\ndjango/db/models/sql/compiler.py:58-134 SQLCompiler.get_group_by [lex]\ndjango/db/models/expressions.py:677-681 RawSQL.__init__ [constructor]",
+    "lite_text": "#1 django/db/models/sql/compiler.py:252-362 SQLCompiler.get_order_by (named)\n#2 django/db/models/sql/compiler.py:58-134 SQLCompiler.get_group_by (BM25)\n#3 django/db/models/sql/compiler.py:1-1507 <module> (BM25)\n#1 used by: django/db/models/sql/compiler.py:44 SQLCompiler.pre_sql_setup\nIssue call: django/db/models/query.py:1057-1064 QuerySet.order_by",
+    "seconds": {
+      "Lite": 1.765,
+      "Hybrid": 5.031
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 14244,
+      "hits": [
+        {
+          "path": "django/db/models/sql/compiler.py",
+          "symbol": "SQLCompiler.get_order_by",
+          "start": 252
+        },
+        {
+          "path": "django/db/models/sql/compiler.py",
+          "symbol": "SQLCompiler.get_group_by",
+          "start": 58
+        },
+        {
+          "path": "django/db/models/sql/compiler.py",
+          "symbol": "SQLCompiler",
+          "start": 22
+        },
+        {
+          "path": "django/db/models/sql/compiler.py",
+          "symbol": "SQLCompiler.get_from_clause",
+          "start": 729
+        },
+        {
+          "path": "django/db/models/sql/query.py",
+          "symbol": "Query.build_filter",
+          "start": 1183
+        },
+        {
+          "path": "django/db/models/sql/where.py",
+          "symbol": "WhereNode",
+          "start": 14
+        },
+        {
+          "path": "django/db/models/expressions.py",
+          "symbol": "BaseExpression",
+          "start": 144
+        },
+        {
+          "path": "django/db/models/sql/subqueries.py",
+          "symbol": "UpdateQuery",
+          "start": 79
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 98,
+      "hits": [
+        {
+          "path": "django/db/models/sql/compiler.py",
+          "symbol": "SQLCompiler.get_order_by",
+          "start": 252,
+          "end": 362,
+          "score": 231.551,
+          "why": "named"
+        },
+        {
+          "path": "django/db/models/sql/compiler.py",
+          "symbol": "SQLCompiler.get_group_by",
+          "start": 58,
+          "end": 134,
+          "score": 130.317,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/models/sql/compiler.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 1507,
+          "score": 129.44,
+          "why": "BM25"
+        },
+        {
+          "path": "django/template/defaulttags.py",
+          "symbol": "regroup",
+          "start": 1154,
+          "end": 1219,
+          "score": 102.28,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/models/sql/query.py",
+          "symbol": "Query.combine",
+          "start": 540,
+          "end": 639,
+          "score": 101.253,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/models/sql/query.py",
+          "symbol": "JoinPromoter.update_join_types",
+          "start": 2248,
+          "end": 2302,
+          "score": 99.935,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/models/sql/query.py",
+          "symbol": "Query.build_filter",
+          "start": 1183,
+          "end": 1302,
+          "score": 99.549,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/models/sql/compiler.py",
+          "symbol": "SQLInsertCompiler.field_as_sql",
+          "start": 1146,
+          "end": 1176,
+          "score": 98.356,
+          "why": "class → method"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 55,
+      "hits": [
+        {
+          "path": "django/db/models/sql/compiler.py",
+          "symbol": "SQLCompiler.get_order_by",
+          "start": 252,
+          "end": 362,
+          "why": "API",
+          "score": 5.0
+        },
+        {
+          "path": "django/db/models/sql/compiler.py",
+          "symbol": "SQLCompiler.get_group_by",
+          "start": 58,
+          "end": 134,
+          "why": "lex",
+          "score": 1.5625
+        },
+        {
+          "path": "django/db/models/expressions.py",
+          "symbol": "RawSQL.__init__",
+          "start": 677,
+          "end": 681,
+          "why": "constructor",
+          "score": 1.55127
+        },
+        {
+          "path": "django/template/defaulttags.py",
+          "symbol": "regroup",
+          "start": 1154,
+          "end": 1219,
+          "why": "lex",
+          "score": 1.08696
+        },
+        {
+          "path": "django/db/models/sql/query.py",
+          "symbol": "JoinPromoter.update_join_types",
+          "start": 2248,
+          "end": 2302,
+          "why": "lex",
+          "score": 0.93836
+        },
+        {
+          "path": "django/db/models/sql/query.py",
+          "symbol": "Query.combine",
+          "start": 540,
+          "end": 639,
+          "why": "lex",
+          "score": 0.93836
+        },
+        {
+          "path": "django/db/models/sql/query.py",
+          "symbol": "Query.build_filter",
+          "start": 1183,
+          "end": 1302,
+          "why": "lex",
+          "score": 0.76097
+        },
+        {
+          "path": "django/db/models/expressions.py",
+          "symbol": "RawSQL",
+          "start": 676,
+          "end": 690,
+          "why": "name",
+          "score": 0.70343
+        }
+      ]
+    }
+  },
+  {
+    "issue": "django__django-11133",
+    "split": "test30",
+    "targets": [
+      [
+        "django/http/response.py",
+        "HttpResponseBase.make_bytes",
+        223
+      ]
+    ],
+    "text": "django/http/response.py:223-237 HttpResponseBase.make_bytes [lex]\ndjango/http/response.py:287-290 HttpResponse.__init__ [constructor]\ndjango/http/response.py:278-341 HttpResponse [name]",
+    "lite_text": "#1 django/http/response.py:223-237 HttpResponseBase.make_bytes (BM25)\n#2 django/contrib/contenttypes/views.py:1-88 <module> (BM25)\n#3 django/http/response.py:1-558 <module> (BM25)\nIssue call: django/http/response.py:278-341 HttpResponse",
+    "seconds": {
+      "Lite": 1.343,
+      "Hybrid": 3.719
+    },
+    "Original": {
+      "rank": 2,
+      "tokens": 7614,
+      "hits": [
+        {
+          "path": "tests/generic_relations_regress/models.py",
+          "symbol": "Content",
+          "start": 207
+        },
+        {
+          "path": "django/http/response.py",
+          "symbol": "HttpResponseBase.make_bytes",
+          "start": 223
+        },
+        {
+          "path": "tests/httpwrappers/tests.py",
+          "symbol": "StreamingHttpResponseTests.test_streaming_response",
+          "start": 566
+        },
+        {
+          "path": "tests/httpwrappers/tests.py",
+          "symbol": "StreamingHttpResponseTests",
+          "start": 565
+        },
+        {
+          "path": "django/forms/fields.py",
+          "symbol": "ImageField.to_python",
+          "start": 605
+        },
+        {
+          "path": "django/template/response.py",
+          "symbol": "SimpleTemplateResponse.__init__",
+          "start": 13
+        },
+        {
+          "path": "django/utils/encoding.py",
+          "symbol": "force_bytes",
+          "start": 82
+        },
+        {
+          "path": "django/utils/http.py",
+          "symbol": "is_safe_url",
+          "start": 296
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 72,
+      "hits": [
+        {
+          "path": "django/http/response.py",
+          "symbol": "HttpResponseBase.make_bytes",
+          "start": 223,
+          "end": 237,
+          "score": 68.635,
+          "why": "BM25"
+        },
+        {
+          "path": "django/contrib/contenttypes/views.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 88,
+          "score": 55.289,
+          "why": "BM25"
+        },
+        {
+          "path": "django/http/response.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 558,
+          "score": 52.792,
+          "why": "BM25"
+        },
+        {
+          "path": "django/views/static.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 135,
+          "score": 51.213,
+          "why": "BM25"
+        },
+        {
+          "path": "django/http/response.py",
+          "symbol": "HttpResponse.write",
+          "start": 327,
+          "end": 328,
+          "score": 50.762,
+          "why": "class → method"
+        },
+        {
+          "path": "django/template/response.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 145,
+          "score": 50.693,
+          "why": "BM25"
+        },
+        {
+          "path": "django/shortcuts.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 141,
+          "score": 50.509,
+          "why": "BM25"
+        },
+        {
+          "path": "django/utils/cache.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 387,
+          "score": 50.27,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 48,
+      "hits": [
+        {
+          "path": "django/http/response.py",
+          "symbol": "HttpResponseBase.make_bytes",
+          "start": 223,
+          "end": 237,
+          "why": "lex",
+          "score": 2.0
+        },
+        {
+          "path": "django/http/response.py",
+          "symbol": "HttpResponse.__init__",
+          "start": 287,
+          "end": 290,
+          "why": "constructor",
+          "score": 1.54433
+        },
+        {
+          "path": "django/http/response.py",
+          "symbol": "HttpResponse",
+          "start": 278,
+          "end": 341,
+          "why": "name",
+          "score": 1.43125
+        },
+        {
+          "path": "django/template/response.py",
+          "symbol": "SimpleTemplateResponse.__init__",
+          "start": 13,
+          "end": 43,
+          "why": "lex",
+          "score": 0.80664
+        },
+        {
+          "path": "django/contrib/contenttypes/views.py",
+          "symbol": "shortcut",
+          "start": 9,
+          "end": 88,
+          "why": "lex",
+          "score": 0.7168
+        },
+        {
+          "path": "django/http/response.py",
+          "symbol": "HttpResponseBase",
+          "start": 28,
+          "end": 275,
+          "why": "lex",
+          "score": 0.64103
+        },
+        {
+          "path": "django/forms/fields.py",
+          "symbol": "ImageField.to_python",
+          "start": 605,
+          "end": 646,
+          "why": "lex",
+          "score": 0.51145
+        },
+        {
+          "path": "django/http/response.py",
+          "symbol": "HttpResponse.write",
+          "start": 327,
+          "end": 328,
+          "score": 0.4717,
+          "why": "lite"
+        }
+      ]
+    }
+  },
+  {
+    "issue": "django__django-11564",
+    "split": "test30",
+    "targets": [],
+    "text": "django/template/defaulttags.py:1316-1379 url [lex]\ndjango/conf/urls/__init__.py:12-13 url [lex]\ndjango/contrib/staticfiles/storage.py:150-202 HashedFilesMixin.url_converter [lex]",
+    "lite_text": "#1 django/template/defaulttags.py:1316-1379 url (named)\n#2 django/conf/urls/__init__.py:12-13 url (named)\n#3 django/templatetags/static.py:1-167 <module> (BM25)",
+    "seconds": {
+      "Lite": 1.485,
+      "Hybrid": 3.969
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 8551,
+      "hits": [
+        {
+          "path": "django/template/defaulttags.py",
+          "symbol": "url",
+          "start": 1316
+        },
+        {
+          "path": "django/conf/urls/__init__.py",
+          "symbol": "url",
+          "start": 12
+        },
+        {
+          "path": "tests/staticfiles_tests/settings.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "django/contrib/staticfiles/storage.py",
+          "symbol": "StaticFilesStorage",
+          "start": 16
+        },
+        {
+          "path": "django/contrib/staticfiles/storage.py",
+          "symbol": "HashedFilesMixin.url_converter",
+          "start": 150
+        },
+        {
+          "path": "django/contrib/staticfiles/handlers.py",
+          "symbol": "StaticFilesHandlerMixin",
+          "start": 13
+        },
+        {
+          "path": "django/contrib/staticfiles/utils.py",
+          "symbol": "check_settings",
+          "start": 42
+        },
+        {
+          "path": "django/core/files/storage.py",
+          "symbol": "Storage",
+          "start": 25
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 56,
+      "hits": [
+        {
+          "path": "django/template/defaulttags.py",
+          "symbol": "url",
+          "start": 1316,
+          "end": 1379,
+          "score": 154.466,
+          "why": "named"
+        },
+        {
+          "path": "django/conf/urls/__init__.py",
+          "symbol": "url",
+          "start": 12,
+          "end": 13,
+          "score": 119.422,
+          "why": "named"
+        },
+        {
+          "path": "django/templatetags/static.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 167,
+          "score": 106.566,
+          "why": "BM25"
+        },
+        {
+          "path": "django/contrib/staticfiles/storage.py",
+          "symbol": "StaticFilesStorage.path",
+          "start": 36,
+          "end": 41,
+          "score": 94.178,
+          "why": "class → method"
+        },
+        {
+          "path": "django/contrib/staticfiles/utils.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 63,
+          "score": 90.591,
+          "why": "BM25"
+        },
+        {
+          "path": "django/contrib/staticfiles/handlers.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 88,
+          "score": 82.709,
+          "why": "BM25"
+        },
+        {
+          "path": "django/contrib/staticfiles/management/commands/collectstatic.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 349,
+          "score": 82.665,
+          "why": "BM25"
+        },
+        {
+          "path": "django/contrib/staticfiles/handlers.py",
+          "symbol": "StaticFilesHandlerMixin.file_path",
+          "start": 38,
+          "end": 43,
+          "score": 82.358,
+          "why": "class → method"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 51,
+      "hits": [
+        {
+          "path": "django/template/defaulttags.py",
+          "symbol": "url",
+          "start": 1316,
+          "end": 1379,
+          "why": "lex",
+          "score": 2.0
+        },
+        {
+          "path": "django/conf/urls/__init__.py",
+          "symbol": "url",
+          "start": 12,
+          "end": 13,
+          "why": "lex",
+          "score": 1.5625
+        },
+        {
+          "path": "django/contrib/staticfiles/storage.py",
+          "symbol": "HashedFilesMixin.url_converter",
+          "start": 150,
+          "end": 202,
+          "why": "lex",
+          "score": 0.78034
+        },
+        {
+          "path": "django/contrib/staticfiles/storage.py",
+          "symbol": "StaticFilesStorage",
+          "start": 16,
+          "end": 41,
+          "why": "lex",
+          "score": 0.64103
+        },
+        {
+          "path": "django/contrib/staticfiles/management/commands/collectstatic.py",
+          "symbol": "Command.delete_file",
+          "start": 244,
+          "end": 292,
+          "why": "lex",
+          "score": 0.56818
+        },
+        {
+          "path": "django/contrib/staticfiles/handlers.py",
+          "symbol": "StaticFilesHandlerMixin",
+          "start": 13,
+          "end": 53,
+          "why": "lex",
+          "score": 0.54348
+        },
+        {
+          "path": "django/contrib/staticfiles/storage.py",
+          "symbol": "StaticFilesStorage.path",
+          "start": 36,
+          "end": 41,
+          "score": 0.54348,
+          "why": "lite"
+        },
+        {
+          "path": "django/contrib/staticfiles/storage.py",
+          "symbol": "StaticFilesStorage.__init__",
+          "start": 23,
+          "end": 34,
+          "why": "lex",
+          "score": 0.54109
+        }
+      ]
+    }
+  },
+  {
+    "issue": "django__django-12497",
+    "split": "test30",
+    "targets": [
+      [
+        "django/db/models/fields/related.py",
+        "ManyToManyField._check_relationship_model",
+        1235
+      ]
+    ],
+    "text": "django/db/models/fields/related.py:1235-1426 ManyToManyField._check_relationship_model [lex]\ndjango/db/models/fields/related.py:1606-1643 ManyToManyField.contribute_to_class [lex]\ndjango/db/models/base.py:1344-1373 Model._check_m2m_through_same_relationship [lex]",
+    "lite_text": "#1 django/db/models/fields/related.py:1235-1426 ManyToManyField._check_relationship_model (BM25)\n#2 django/db/models/fields/related.py:1606-1643 ManyToManyField.contribute_to_class (BM25)\n#3 django/db/models/base.py:1344-1373 Model._check_m2m_through_same_relationship (BM25)\n#2 super: django/db/models/fields/related.py:289 RelatedField.contribute_to_class\n#1 used by: django/db/models/fields/related.py:1182 ManyToManyField.check\nIssue call: django/db/models/fields/related.py:771-1024 ForeignKey",
+    "seconds": {
+      "Lite": 1.703,
+      "Hybrid": 4.375
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 10403,
+      "hits": [
+        {
+          "path": "django/db/models/fields/related.py",
+          "symbol": "ManyToManyField._check_relationship_model",
+          "start": 1235
+        },
+        {
+          "path": "tests/invalid_models_tests/test_relative_fields.py",
+          "symbol": "RelativeFieldTests.test_ambiguous_relationship_model",
+          "start": 131
+        },
+        {
+          "path": "tests/invalid_models_tests/test_relative_fields.py",
+          "symbol": "RelativeFieldTests.test_too_many_foreign_keys_in_self_referential_model",
+          "start": 262
+        },
+        {
+          "path": "django/db/models/fields/related.py",
+          "symbol": "ManyToManyField",
+          "start": 1124
+        },
+        {
+          "path": "tests/invalid_models_tests/test_relative_fields.py",
+          "symbol": "RelativeFieldTests",
+          "start": 10
+        },
+        {
+          "path": "tests/invalid_models_tests/test_relative_fields.py",
+          "symbol": "RelativeFieldTests.test_relationship_model_with_foreign_key_to_wrong_model",
+          "start": 162
+        },
+        {
+          "path": "django/db/models/base.py",
+          "symbol": "Model._check_m2m_through_same_relationship",
+          "start": 1344
+        },
+        {
+          "path": "django/db/models/fields/reverse_related.py",
+          "symbol": "ManyToManyRel",
+          "start": 252
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 144,
+      "hits": [
+        {
+          "path": "django/db/models/fields/related.py",
+          "symbol": "ManyToManyField._check_relationship_model",
+          "start": 1235,
+          "end": 1426,
+          "score": 114.449,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/models/fields/related.py",
+          "symbol": "ManyToManyField.contribute_to_class",
+          "start": 1606,
+          "end": 1643,
+          "score": 81.214,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/models/base.py",
+          "symbol": "Model._check_m2m_through_same_relationship",
+          "start": 1344,
+          "end": 1373,
+          "score": 75.862,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/models/fields/related.py",
+          "symbol": "ManyToManyField.__init__",
+          "start": 1144,
+          "end": 1180,
+          "score": 72.127,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/models/fields/reverse_related.py",
+          "symbol": "ManyToManyRel.get_related_field",
+          "start": 281,
+          "end": 294,
+          "score": 70.05,
+          "why": "class → method"
+        },
+        {
+          "path": "django/db/models/fields/related.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 1696,
+          "score": 68.773,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/models/base.py",
+          "symbol": "Model.save",
+          "start": 666,
+          "end": 750,
+          "score": 66.939,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/models/fields/related.py",
+          "symbol": "ForeignKey._check_on_delete",
+          "start": 841,
+          "end": 862,
+          "score": 66.423,
+          "why": "class → method"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 74,
+      "hits": [
+        {
+          "path": "django/db/models/fields/related.py",
+          "symbol": "ManyToManyField._check_relationship_model",
+          "start": 1235,
+          "end": 1426,
+          "why": "lex",
+          "score": 2.05
+        },
+        {
+          "path": "django/db/models/fields/related.py",
+          "symbol": "ManyToManyField.contribute_to_class",
+          "start": 1606,
+          "end": 1643,
+          "why": "lex",
+          "score": 1.47228
+        },
+        {
+          "path": "django/db/models/base.py",
+          "symbol": "Model._check_m2m_through_same_relationship",
+          "start": 1344,
+          "end": 1373,
+          "why": "lex",
+          "score": 1.1845
+        },
+        {
+          "path": "django/db/models/fields/related.py",
+          "symbol": "ManyToManyField.__init__",
+          "start": 1144,
+          "end": 1180,
+          "why": "lex",
+          "score": 1.06518
+        },
+        {
+          "path": "django/db/models/fields/related.py",
+          "symbol": "ManyToManyField",
+          "start": 1124,
+          "end": 1696,
+          "why": "lex",
+          "score": 0.83125
+        },
+        {
+          "path": "django/db/models/base.py",
+          "symbol": "Model.save",
+          "start": 666,
+          "end": 750,
+          "why": "lex",
+          "score": 0.74627
+        },
+        {
+          "path": "django/db/models/fields/related.py",
+          "symbol": "ManyToManyField._check_table_uniqueness",
+          "start": 1428,
+          "end": 1469,
+          "why": "lex",
+          "score": 0.651
+        },
+        {
+          "path": "django/db/models/fields/related_descriptors.py",
+          "symbol": "create_forward_many_to_many_manager",
+          "start": 807,
+          "end": 1205,
+          "why": "lex",
+          "score": 0.60374
+        }
+      ]
+    }
+  },
+  {
+    "issue": "django__django-12700",
+    "split": "test30",
+    "targets": [
+      [
+        "django/views/debug.py",
+        "SafeExceptionReporterFilter.cleanse_setting",
+        83
+      ]
+    ],
+    "text": "django/views/debug.py:104-113 SafeExceptionReporterFilter.get_safe_settings [API]\ndjango/template/context_processors.py:35-49 debug [lex]\ndjango/template/defaultfilters.py:902-907 pprint [lex]",
+    "lite_text": "#1 django/views/debug.py:104-113 SafeExceptionReporterFilter.get_safe_settings (named)\n#2 django/template/context_processors.py:35-49 debug (named)\n#3 django/template/defaultfilters.py:902-907 pprint (named)\nIssue call: django/views/debug.py:83-102 SafeExceptionReporterFilter.cleanse_setting",
+    "seconds": {
+      "Lite": 1.688,
+      "Hybrid": 4.453
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 8679,
+      "hits": [
+        {
+          "path": "django/views/debug.py",
+          "symbol": "SafeExceptionReporterFilter.get_safe_settings",
+          "start": 104
+        },
+        {
+          "path": "django/template/context_processors.py",
+          "symbol": "debug",
+          "start": 35
+        },
+        {
+          "path": "django/template/defaultfilters.py",
+          "symbol": "pprint",
+          "start": 902
+        },
+        {
+          "path": "django/template/defaulttags.py",
+          "symbol": "debug",
+          "start": 637
+        },
+        {
+          "path": "django/contrib/messages/api.py",
+          "symbol": "debug",
+          "start": 69
+        },
+        {
+          "path": "django/core/checks/messages.py",
+          "symbol": "Debug",
+          "start": 53
+        },
+        {
+          "path": "django/conf/__init__.py",
+          "symbol": "LazySettings",
+          "start": 43
+        },
+        {
+          "path": "django/middleware/csrf.py",
+          "symbol": "CsrfViewMiddleware",
+          "start": 131
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 8,
+      "tokens": 68,
+      "hits": [
+        {
+          "path": "django/views/debug.py",
+          "symbol": "SafeExceptionReporterFilter.get_safe_settings",
+          "start": 104,
+          "end": 113,
+          "score": 172.22,
+          "why": "named"
+        },
+        {
+          "path": "django/template/context_processors.py",
+          "symbol": "debug",
+          "start": 35,
+          "end": 49,
+          "score": 134.956,
+          "why": "named"
+        },
+        {
+          "path": "django/template/defaultfilters.py",
+          "symbol": "pprint",
+          "start": 902,
+          "end": 907,
+          "score": 128.264,
+          "why": "named"
+        },
+        {
+          "path": "django/template/defaulttags.py",
+          "symbol": "debug",
+          "start": 637,
+          "end": 648,
+          "score": 120.078,
+          "why": "named"
+        },
+        {
+          "path": "django/contrib/messages/api.py",
+          "symbol": "debug",
+          "start": 69,
+          "end": 72,
+          "score": 112.746,
+          "why": "named"
+        },
+        {
+          "path": "django/core/checks/messages.py",
+          "symbol": "Debug",
+          "start": 53,
+          "end": 55,
+          "score": 107.545,
+          "why": "named"
+        },
+        {
+          "path": "django/views/debug.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 523,
+          "score": 101.411,
+          "why": "BM25"
+        },
+        {
+          "path": "django/views/debug.py",
+          "symbol": "SafeExceptionReporterFilter.cleanse_setting",
+          "start": 83,
+          "end": 102,
+          "score": 96.048,
+          "why": "class → method"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 7,
+      "tokens": 44,
+      "hits": [
+        {
+          "path": "django/views/debug.py",
+          "symbol": "SafeExceptionReporterFilter.get_safe_settings",
+          "start": 104,
+          "end": 113,
+          "why": "API",
+          "score": 5.0
+        },
+        {
+          "path": "django/template/context_processors.py",
+          "symbol": "debug",
+          "start": 35,
+          "end": 49,
+          "why": "lex",
+          "score": 1.5625
+        },
+        {
+          "path": "django/template/defaultfilters.py",
+          "symbol": "pprint",
+          "start": 902,
+          "end": 907,
+          "why": "lex",
+          "score": 1.33205
+        },
+        {
+          "path": "django/template/defaulttags.py",
+          "symbol": "debug",
+          "start": 637,
+          "end": 648,
+          "why": "lex",
+          "score": 1.08696
+        },
+        {
+          "path": "django/contrib/messages/api.py",
+          "symbol": "debug",
+          "start": 69,
+          "end": 72,
+          "why": "lex",
+          "score": 0.9434
+        },
+        {
+          "path": "django/core/checks/messages.py",
+          "symbol": "Debug",
+          "start": 53,
+          "end": 55,
+          "why": "lex",
+          "score": 0.83333
+        },
+        {
+          "path": "django/views/debug.py",
+          "symbol": "SafeExceptionReporterFilter.cleanse_setting",
+          "start": 83,
+          "end": 102,
+          "why": "lex",
+          "score": 0.67568
+        },
+        {
+          "path": "django/views/debug.py",
+          "symbol": "SafeExceptionReporterFilter.cleanse_special_types",
+          "start": 171,
+          "end": 183,
+          "why": "lex",
+          "score": 0.61728
+        }
+      ]
+    }
+  },
+  {
+    "issue": "django__django-12708",
+    "split": "test30",
+    "targets": [
+      [
+        "django/db/backends/base/schema.py",
+        "BaseDatabaseSchemaEditor.alter_index_together",
+        386
+      ]
+    ],
+    "text": "django/db/backends/sqlite3/schema.py:140-305 DatabaseSchemaEditor._remake_table [lex]\ndjango/db/migrations/state.py:398-524 ModelState.from_model [lex]\ndjango/db/backends/mysql/schema.py:115-129 DatabaseSchemaEditor._delete_composed_index [lex]",
+    "lite_text": "#1 django/db/backends/sqlite3/schema.py:140-305 DatabaseSchemaEditor._remake_table (BM25)\n#2 django/db/migrations/state.py:398-524 ModelState.from_model (class → method)\n#3 django/db/migrations/autodetector.py:511-674 MigrationAutodetector.generate_created_models (BM25)\n#1 used by: django/db/backends/sqlite3/schema.py:320 DatabaseSchemaEditor.add_field\n#1 used by: django/db/backends/sqlite3/schema.py:330 DatabaseSchemaEditor.remove_field",
+    "seconds": {
+      "Lite": 1.75,
+      "Hybrid": 4.562
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 13893,
+      "hits": [
+        {
+          "path": "django/db/migrations/state.py",
+          "symbol": "ModelState",
+          "start": 348
+        },
+        {
+          "path": "django/db/backends/sqlite3/schema.py",
+          "symbol": "DatabaseSchemaEditor._remake_table",
+          "start": 140
+        },
+        {
+          "path": "django/db/backends/mysql/schema.py",
+          "symbol": "DatabaseSchemaEditor._delete_composed_index",
+          "start": 115
+        },
+        {
+          "path": "django/db/migrations/state.py",
+          "symbol": "ModelState.from_model",
+          "start": 398
+        },
+        {
+          "path": "tests/schema/tests.py",
+          "symbol": "SchemaTests.test_index_together",
+          "start": 2126
+        },
+        {
+          "path": "django/db/migrations/autodetector.py",
+          "symbol": "MigrationAutodetector.generate_created_models",
+          "start": 511
+        },
+        {
+          "path": "django/db/migrations/optimizer.py",
+          "symbol": "MigrationOptimizer",
+          "start": 1
+        },
+        {
+          "path": "django/db/backends/base/schema.py",
+          "symbol": "BaseDatabaseSchemaEditor._alter_field",
+          "start": 567
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 117,
+      "hits": [
+        {
+          "path": "django/db/backends/sqlite3/schema.py",
+          "symbol": "DatabaseSchemaEditor._remake_table",
+          "start": 140,
+          "end": 305,
+          "score": 95.384,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/migrations/state.py",
+          "symbol": "ModelState.from_model",
+          "start": 398,
+          "end": 524,
+          "score": 92.078,
+          "why": "class → method"
+        },
+        {
+          "path": "django/db/migrations/autodetector.py",
+          "symbol": "MigrationAutodetector.generate_created_models",
+          "start": 511,
+          "end": 674,
+          "score": 89.873,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/backends/mysql/schema.py",
+          "symbol": "DatabaseSchemaEditor._delete_composed_index",
+          "start": 115,
+          "end": 129,
+          "score": 88.485,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/migrations/autodetector.py",
+          "symbol": "MigrationAutodetector.generate_created_proxies",
+          "start": 676,
+          "end": 708,
+          "score": 87.386,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/backends/base/schema.py",
+          "symbol": "BaseDatabaseSchemaEditor._alter_field",
+          "start": 567,
+          "end": 813,
+          "score": 86.596,
+          "why": "BM25"
+        },
+        {
+          "path": "django/db/migrations/optimizer.py",
+          "symbol": "MigrationOptimizer.optimize",
+          "start": 12,
+          "end": 38,
+          "score": 86.308,
+          "why": "class → method"
+        },
+        {
+          "path": "django/db/backends/mysql/schema.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 148,
+          "score": 85.568,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 8,
+      "tokens": 62,
+      "hits": [
+        {
+          "path": "django/db/backends/sqlite3/schema.py",
+          "symbol": "DatabaseSchemaEditor._remake_table",
+          "start": 140,
+          "end": 305,
+          "why": "lex",
+          "score": 2.0
+        },
+        {
+          "path": "django/db/migrations/state.py",
+          "symbol": "ModelState.from_model",
+          "start": 398,
+          "end": 524,
+          "why": "lex",
+          "score": 1.19792
+        },
+        {
+          "path": "django/db/backends/mysql/schema.py",
+          "symbol": "DatabaseSchemaEditor._delete_composed_index",
+          "start": 115,
+          "end": 129,
+          "why": "lex",
+          "score": 1.1845
+        },
+        {
+          "path": "django/db/migrations/autodetector.py",
+          "symbol": "MigrationAutodetector.generate_created_models",
+          "start": 511,
+          "end": 674,
+          "why": "lex",
+          "score": 1.1845
+        },
+        {
+          "path": "django/db/migrations/autodetector.py",
+          "symbol": "MigrationAutodetector.generate_created_proxies",
+          "start": 676,
+          "end": 708,
+          "why": "lex",
+          "score": 0.9434
+        },
+        {
+          "path": "django/db/backends/base/schema.py",
+          "symbol": "BaseDatabaseSchemaEditor._alter_field",
+          "start": 567,
+          "end": 813,
+          "why": "lex",
+          "score": 0.8045
+        },
+        {
+          "path": "django/db/migrations/state.py",
+          "symbol": "ModelState",
+          "start": 348,
+          "end": 606,
+          "why": "lex",
+          "score": 0.78125
+        },
+        {
+          "path": "django/db/backends/base/schema.py",
+          "symbol": "BaseDatabaseSchemaEditor.alter_index_together",
+          "start": 386,
+          "end": 400,
+          "why": "lex",
+          "score": 0.6218
+        }
+      ]
+    }
+  },
+  {
+    "issue": "django__django-13933",
+    "split": "test30",
+    "targets": [
+      [
+        "django/forms/models.py",
+        "ModelChoiceField.to_python",
+        1278
+      ]
+    ],
+    "text": "django/forms/models.py:1196-1215 ModelChoiceField.__init__ [constructor]\ndjango/forms/models.py:1337-1372 ModelMultipleChoiceField._check_values [lex]\ndjango/forms/models.py:1186-1298 ModelChoiceField [name]",
+    "lite_text": "#1 django/forms/models.py:1337-1372 ModelMultipleChoiceField._check_values (class → method)\n#2 django/forms/fields.py:868-879 MultipleChoiceField.validate (class → method)\n#3 django/forms/models.py:1278-1288 ModelChoiceField.to_python (class → method)\n#1 used by: django/forms/models.py:1315 ModelMultipleChoiceField.to_python\n#1 used by: django/forms/models.py:1320 ModelMultipleChoiceField.clean\nIssue call: django/forms/models.py:1301-1393 ModelMultipleChoiceField",
+    "seconds": {
+      "Lite": 1.703,
+      "Hybrid": 4.531
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 9554,
+      "hits": [
+        {
+          "path": "django/forms/fields.py",
+          "symbol": "MultipleChoiceField",
+          "start": 853
+        },
+        {
+          "path": "django/forms/models.py",
+          "symbol": "ModelMultipleChoiceField",
+          "start": 1301
+        },
+        {
+          "path": "django/forms/models.py",
+          "symbol": "ModelChoiceField",
+          "start": 1186
+        },
+        {
+          "path": "django/forms/fields.py",
+          "symbol": "ChoiceField",
+          "start": 764
+        },
+        {
+          "path": "django/forms/fields.py",
+          "symbol": "Field",
+          "start": 47
+        },
+        {
+          "path": "django/forms/models.py",
+          "symbol": "ModelMultipleChoiceField._check_values",
+          "start": 1337
+        },
+        {
+          "path": "django/forms/boundfield.py",
+          "symbol": "BoundField.subwidgets",
+          "start": 37
+        },
+        {
+          "path": "django/forms/widgets.py",
+          "symbol": "CheckboxSelectMultiple",
+          "start": 766
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 3,
+      "tokens": 120,
+      "hits": [
+        {
+          "path": "django/forms/models.py",
+          "symbol": "ModelMultipleChoiceField._check_values",
+          "start": 1337,
+          "end": 1372,
+          "score": 119.778,
+          "why": "class → method"
+        },
+        {
+          "path": "django/forms/fields.py",
+          "symbol": "MultipleChoiceField.validate",
+          "start": 868,
+          "end": 879,
+          "score": 118.973,
+          "why": "class → method"
+        },
+        {
+          "path": "django/forms/models.py",
+          "symbol": "ModelChoiceField.to_python",
+          "start": 1278,
+          "end": 1288,
+          "score": 104.795,
+          "why": "class → method"
+        },
+        {
+          "path": "django/forms/fields.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 1270,
+          "score": 101.938,
+          "why": "BM25"
+        },
+        {
+          "path": "django/forms/fields.py",
+          "symbol": "ChoiceField.validate",
+          "start": 801,
+          "end": 809,
+          "score": 95.427,
+          "why": "class → method"
+        },
+        {
+          "path": "django/forms/fields.py",
+          "symbol": "Field.__init__",
+          "start": 58,
+          "end": 118,
+          "score": 90.664,
+          "why": "class → method"
+        },
+        {
+          "path": "django/db/migrations/questioner.py",
+          "symbol": "InteractiveMigrationQuestioner._ask_default",
+          "start": 109,
+          "end": 141,
+          "score": 86.229,
+          "why": "class → method"
+        },
+        {
+          "path": "django/db/migrations/questioner.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 239,
+          "score": 81.047,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 6,
+      "tokens": 55,
+      "hits": [
+        {
+          "path": "django/forms/models.py",
+          "symbol": "ModelChoiceField.__init__",
+          "start": 1196,
+          "end": 1215,
+          "why": "constructor",
+          "score": 1.50961
+        },
+        {
+          "path": "django/forms/models.py",
+          "symbol": "ModelMultipleChoiceField._check_values",
+          "start": 1337,
+          "end": 1372,
+          "why": "lex",
+          "score": 1.4717
+        },
+        {
+          "path": "django/forms/models.py",
+          "symbol": "ModelChoiceField",
+          "start": 1186,
+          "end": 1298,
+          "why": "name",
+          "score": 1.29103
+        },
+        {
+          "path": "django/forms/fields.py",
+          "symbol": "MultipleChoiceField.validate",
+          "start": 868,
+          "end": 879,
+          "why": "lex",
+          "score": 1.20438
+        },
+        {
+          "path": "django/forms/fields.py",
+          "symbol": "MultipleChoiceField",
+          "start": 853,
+          "end": 892,
+          "why": "lex",
+          "score": 1.05
+        },
+        {
+          "path": "django/forms/models.py",
+          "symbol": "ModelChoiceField.to_python",
+          "start": 1278,
+          "end": 1288,
+          "why": "lex",
+          "score": 0.79254
+        },
+        {
+          "path": "django/forms/fields.py",
+          "symbol": "ChoiceField.validate",
+          "start": 801,
+          "end": 809,
+          "why": "lex",
+          "score": 0.78486
+        },
+        {
+          "path": "django/forms/models.py",
+          "symbol": "ModelMultipleChoiceField",
+          "start": 1301,
+          "end": 1393,
+          "why": "lex",
+          "score": 0.78125
+        }
+      ]
+    }
+  },
+  {
+    "issue": "django__django-16041",
+    "split": "test30",
+    "targets": [
+      [
+        "django/forms/formsets.py",
+        "BaseFormSet.empty_form",
+        259
+      ]
+    ],
+    "text": "django/contrib/admin/options.py:1748-1882 ModelAdmin._changeform_view [lex]\ndjango/contrib/admin/options.py:1256-1318 ModelAdmin.render_change_form [lex]\ndjango/contrib/admin/options.py:1914-2091 ModelAdmin.changelist_view [lex]",
+    "lite_text": "#1 django/contrib/contenttypes/forms.py:1-133 <module> (BM25)\n#2 django/views/generic/edit.py:1-294 <module> (BM25)\n#3 django/contrib/flatpages/views.py:1-70 <module> (BM25)\nIssue call: django/forms/models.py:999-1064 modelformset_factory",
+    "seconds": {
+      "Lite": 1.735,
+      "Hybrid": 5.031
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 15122,
+      "hits": [
+        {
+          "path": "tests/forms_tests/tests/test_forms.py",
+          "symbol": "FormsTestCase.test_empty_permitted",
+          "start": 3412
+        },
+        {
+          "path": "django/contrib/admin/options.py",
+          "symbol": "ModelAdmin._changeform_view",
+          "start": 1748
+        },
+        {
+          "path": "tests/csrf_tests/tests.py",
+          "symbol": "CsrfViewMiddlewareTestMixin",
+          "start": 218
+        },
+        {
+          "path": "django/forms/boundfield.py",
+          "symbol": "BoundField",
+          "start": 14
+        },
+        {
+          "path": "django/contrib/auth/views.py",
+          "symbol": "PasswordResetConfirmView",
+          "start": 267
+        },
+        {
+          "path": "tests/forms_tests/tests/test_formsets.py",
+          "symbol": "FormsFormsetTestCase",
+          "start": 78
+        },
+        {
+          "path": "django/forms/models.py",
+          "symbol": "BaseModelFormSet",
+          "start": 647
+        },
+        {
+          "path": "django/forms/forms.py",
+          "symbol": "BaseForm",
+          "start": 56
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 77,
+      "hits": [
+        {
+          "path": "django/contrib/contenttypes/forms.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 133,
+          "score": 84.664,
+          "why": "BM25"
+        },
+        {
+          "path": "django/views/generic/edit.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 294,
+          "score": 81.864,
+          "why": "BM25"
+        },
+        {
+          "path": "django/contrib/flatpages/views.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 70,
+          "score": 81.009,
+          "why": "BM25"
+        },
+        {
+          "path": "django/contrib/auth/admin.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 230,
+          "score": 80.783,
+          "why": "BM25"
+        },
+        {
+          "path": "django/shortcuts.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 155,
+          "score": 79.694,
+          "why": "BM25"
+        },
+        {
+          "path": "django/contrib/admin/options.py",
+          "symbol": "ModelAdmin._changeform_view",
+          "start": 1748,
+          "end": 1882,
+          "score": 77.743,
+          "why": "BM25"
+        },
+        {
+          "path": "django/contrib/auth/views.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 394,
+          "score": 77.443,
+          "why": "BM25"
+        },
+        {
+          "path": "django/forms/formsets.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 576,
+          "score": 77.078,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 62,
+      "hits": [
+        {
+          "path": "django/contrib/admin/options.py",
+          "symbol": "ModelAdmin._changeform_view",
+          "start": 1748,
+          "end": 1882,
+          "why": "lex",
+          "score": 1.41667
+        },
+        {
+          "path": "django/contrib/admin/options.py",
+          "symbol": "ModelAdmin.render_change_form",
+          "start": 1256,
+          "end": 1318,
+          "why": "lex",
+          "score": 1.04441
+        },
+        {
+          "path": "django/contrib/admin/options.py",
+          "symbol": "ModelAdmin.changelist_view",
+          "start": 1914,
+          "end": 2091,
+          "why": "lex",
+          "score": 0.94967
+        },
+        {
+          "path": "django/contrib/admin/sites.py",
+          "symbol": "AdminSite.get_urls",
+          "start": 252,
+          "end": 314,
+          "why": "lex",
+          "score": 0.70904
+        },
+        {
+          "path": "django/forms/formsets.py",
+          "symbol": "BaseFormSet._construct_form",
+          "start": 219,
+          "end": 246,
+          "why": "lex",
+          "score": 0.52225
+        },
+        {
+          "path": "django/forms/models.py",
+          "symbol": "BaseModelFormSet",
+          "start": 647,
+          "end": 996,
+          "why": "lex",
+          "score": 0.5217
+        },
+        {
+          "path": "django/contrib/auth/views.py",
+          "symbol": "PasswordResetConfirmView",
+          "start": 267,
+          "end": 350,
+          "why": "lex",
+          "score": 0.41667
+        },
+        {
+          "path": "django/forms/boundfield.py",
+          "symbol": "BoundField",
+          "start": 14,
+          "end": 294,
+          "why": "lex",
+          "score": 0.37313
+        }
+      ]
+    }
+  },
+  {
+    "issue": "matplotlib__matplotlib-23964",
+    "split": "test30",
+    "targets": [
+      [
+        "lib/matplotlib/backends/backend_ps.py",
+        "RendererPS.draw_text",
+        617
+      ]
+    ],
+    "text": "lib/matplotlib/figure.py:3152-3275 Figure.savefig [frame]\nlib/matplotlib/text.py:707-774 Text.draw [frame]\nlib/matplotlib/backends/backend_ps.py:617-684 RendererPS.draw_text [frame]",
+    "lite_text": "#1 lib/matplotlib/figure.py:3152-3275 Figure.savefig (traceback)\n#2 lib/matplotlib/backends/backend_ps.py:832-870 FigureCanvasPS._print_ps (class → method)\n#3 lib/matplotlib/backends/backend_ps.py:1-1366 <module> (traceback)\nIssue call: lib/matplotlib/figure.py:2280-3448 Figure",
+    "seconds": {
+      "Lite": 2.515,
+      "Hybrid": 6.578
+    },
+    "Original": {
+      "rank": 5,
+      "tokens": 11305,
+      "hits": [
+        {
+          "path": "lib/matplotlib/figure.py",
+          "symbol": "Figure.savefig",
+          "start": 3152
+        },
+        {
+          "path": "lib/matplotlib/backends/backend_ps.py",
+          "symbol": "FigureCanvasPS",
+          "start": 823
+        },
+        {
+          "path": "lib/matplotlib/backends/backend_ps.py",
+          "symbol": "FigureCanvasPS._print_ps",
+          "start": 832
+        },
+        {
+          "path": "lib/matplotlib/backends/backend_ps.py",
+          "symbol": "FigureCanvasPS._print_figure",
+          "start": 872
+        },
+        {
+          "path": "lib/matplotlib/backends/backend_ps.py",
+          "symbol": "RendererPS.draw_text",
+          "start": 617
+        },
+        {
+          "path": "lib/matplotlib/backend_bases.py",
+          "symbol": "FigureCanvasBase._switch_canvas_and_return_print_method",
+          "start": 2152
+        },
+        {
+          "path": "lib/matplotlib/backends/_backend_pdf_ps.py",
+          "symbol": "get_glyphs_subset",
+          "start": 22
+        },
+        {
+          "path": "lib/matplotlib/_tight_layout.py",
+          "symbol": "get_tight_layout_figure",
+          "start": 236
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 6,
+      "tokens": 87,
+      "hits": [
+        {
+          "path": "lib/matplotlib/figure.py",
+          "symbol": "Figure.savefig",
+          "start": 3152,
+          "end": 3275,
+          "score": 305.184,
+          "why": "traceback"
+        },
+        {
+          "path": "lib/matplotlib/backends/backend_ps.py",
+          "symbol": "FigureCanvasPS._print_ps",
+          "start": 832,
+          "end": 870,
+          "score": 210.046,
+          "why": "class → method"
+        },
+        {
+          "path": "lib/matplotlib/backends/backend_ps.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 1366,
+          "score": 187.143,
+          "why": "traceback"
+        },
+        {
+          "path": "lib/matplotlib/backends/backend_ps.py",
+          "symbol": "FigureCanvasPS._print_figure",
+          "start": 872,
+          "end": 1007,
+          "score": 186.548,
+          "why": "traceback"
+        },
+        {
+          "path": "lib/matplotlib/backend_bases.py",
+          "symbol": "FigureCanvasBase.print_figure",
+          "start": 2214,
+          "end": 2350,
+          "score": 182.191,
+          "why": "traceback"
+        },
+        {
+          "path": "lib/matplotlib/backends/backend_ps.py",
+          "symbol": "RendererPS.draw_text",
+          "start": 617,
+          "end": 684,
+          "score": 181.785,
+          "why": "traceback"
+        },
+        {
+          "path": "lib/matplotlib/_api/deprecation.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 510,
+          "score": 179.621,
+          "why": "traceback"
+        },
+        {
+          "path": "lib/matplotlib/backend_bases.py",
+          "symbol": "FigureCanvasBase._switch_canvas_and_return_print_method",
+          "start": 2152,
+          "end": 2212,
+          "score": 179.174,
+          "why": "traceback"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 3,
+      "tokens": 53,
+      "hits": [
+        {
+          "path": "lib/matplotlib/figure.py",
+          "symbol": "Figure.savefig",
+          "start": 3152,
+          "end": 3275,
+          "why": "frame",
+          "score": 4.64
+        },
+        {
+          "path": "lib/matplotlib/text.py",
+          "symbol": "Text.draw",
+          "start": 707,
+          "end": 774,
+          "why": "frame",
+          "score": 4.39148
+        },
+        {
+          "path": "lib/matplotlib/backends/backend_ps.py",
+          "symbol": "RendererPS.draw_text",
+          "start": 617,
+          "end": 684,
+          "why": "frame",
+          "score": 4.24836
+        },
+        {
+          "path": "lib/matplotlib/image.py",
+          "symbol": "_draw_list_compositing_images",
+          "start": 113,
+          "end": 157,
+          "why": "frame",
+          "score": 4.20766
+        },
+        {
+          "path": "lib/matplotlib/backends/backend_ps.py",
+          "symbol": "FigureCanvasPS._print_ps",
+          "start": 832,
+          "end": 870,
+          "why": "frame",
+          "score": 4.12473
+        },
+        {
+          "path": "lib/matplotlib/backends/backend_ps.py",
+          "symbol": "FigureCanvasPS._print_figure",
+          "start": 872,
+          "end": 1007,
+          "why": "frame",
+          "score": 3.75661
+        },
+        {
+          "path": "lib/matplotlib/backend_bases.py",
+          "symbol": "FigureCanvasBase.print_figure",
+          "start": 2214,
+          "end": 2350,
+          "why": "frame",
+          "score": 3.48954
+        },
+        {
+          "path": "lib/matplotlib/axes/_base.py",
+          "symbol": "_AxesBase.draw",
+          "start": 3043,
+          "end": 3111,
+          "why": "frame",
+          "score": 3.39708
+        }
+      ]
+    }
+  },
+  {
+    "issue": "matplotlib__matplotlib-23987",
+    "split": "test30",
+    "targets": [
+      [
+        "lib/matplotlib/figure.py",
+        "Figure.__init__",
+        2312
+      ]
+    ],
+    "text": "lib/matplotlib/pyplot.py:1285-1436 subplots [lex]\nlib/matplotlib/pyplot.py:2249-2254 subplots_adjust [lex]\nexamples/units/basic_units.py:376-380 cos [lex]",
+    "lite_text": "#1 lib/matplotlib/pyplot.py:1285-1436 subplots (named)\n#2 lib/matplotlib/pyplot.py:2249-2254 subplots_adjust (named)\n#3 examples/units/basic_units.py:376-380 cos (named)",
+    "seconds": {
+      "Lite": 1.89,
+      "Hybrid": 5.391
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 10654,
+      "hits": [
+        {
+          "path": "lib/matplotlib/pyplot.py",
+          "symbol": "subplots",
+          "start": 1285
+        },
+        {
+          "path": "lib/matplotlib/pyplot.py",
+          "symbol": "subplots_adjust",
+          "start": 2249
+        },
+        {
+          "path": "examples/units/basic_units.py",
+          "symbol": "cos",
+          "start": 376
+        },
+        {
+          "path": "lib/matplotlib/tests/test_figure.py",
+          "symbol": "test_invalid_layouts",
+          "start": 549
+        },
+        {
+          "path": "examples/lines_bars_and_markers/markevery_demo.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "lib/matplotlib/figure.py",
+          "symbol": "Figure",
+          "start": 2280
+        },
+        {
+          "path": "lib/matplotlib/_tight_layout.py",
+          "symbol": "get_tight_layout_figure",
+          "start": 236
+        },
+        {
+          "path": "lib/matplotlib/ticker.py",
+          "symbol": "LogFormatter",
+          "start": 827
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 59,
+      "hits": [
+        {
+          "path": "lib/matplotlib/pyplot.py",
+          "symbol": "subplots",
+          "start": 1285,
+          "end": 1436,
+          "score": 167.58,
+          "why": "named"
+        },
+        {
+          "path": "lib/matplotlib/pyplot.py",
+          "symbol": "subplots_adjust",
+          "start": 2249,
+          "end": 2254,
+          "score": 124.786,
+          "why": "named"
+        },
+        {
+          "path": "examples/units/basic_units.py",
+          "symbol": "cos",
+          "start": 376,
+          "end": 380,
+          "score": 117.366,
+          "why": "named"
+        },
+        {
+          "path": "tutorials/intermediate/constrainedlayout_guide.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 720,
+          "score": 104.225,
+          "why": "BM25"
+        },
+        {
+          "path": "tutorials/intermediate/tight_layout_guide.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 292,
+          "score": 94.731,
+          "why": "BM25"
+        },
+        {
+          "path": "examples/lines_bars_and_markers/markevery_demo.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 98,
+          "score": 93.314,
+          "why": "BM25"
+        },
+        {
+          "path": "tutorials/provisional/mosaic.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 335,
+          "score": 89.186,
+          "why": "BM25"
+        },
+        {
+          "path": "examples/userdemo/demo_gridspec06.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 38,
+          "score": 88.091,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 4,
+      "tokens": 53,
+      "hits": [
+        {
+          "path": "lib/matplotlib/pyplot.py",
+          "symbol": "subplots",
+          "start": 1285,
+          "end": 1436,
+          "why": "lex",
+          "score": 2.0
+        },
+        {
+          "path": "lib/matplotlib/pyplot.py",
+          "symbol": "subplots_adjust",
+          "start": 2249,
+          "end": 2254,
+          "why": "lex",
+          "score": 1.5625
+        },
+        {
+          "path": "examples/units/basic_units.py",
+          "symbol": "cos",
+          "start": 376,
+          "end": 380,
+          "why": "lex",
+          "score": 1.28205
+        },
+        {
+          "path": "lib/matplotlib/figure.py",
+          "symbol": "Figure.__init__",
+          "start": 2312,
+          "end": 2497,
+          "why": "lex",
+          "score": 0.63726
+        },
+        {
+          "path": "lib/matplotlib/figure.py",
+          "symbol": "Figure",
+          "start": 2280,
+          "end": 3445,
+          "why": "lex",
+          "score": 0.54348
+        },
+        {
+          "path": "lib/matplotlib/figure.py",
+          "symbol": "Figure.tight_layout",
+          "start": 3405,
+          "end": 3445,
+          "why": "lex",
+          "score": 0.44564
+        },
+        {
+          "path": "examples/lines_bars_and_markers/markevery_demo.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 98,
+          "score": 0.41667,
+          "why": "lite"
+        },
+        {
+          "path": "lib/matplotlib/figure.py",
+          "symbol": "Figure.set_constrained_layout_pads",
+          "start": 2755,
+          "end": 2784,
+          "why": "lex",
+          "score": 0.41667
+        }
+      ]
+    }
+  },
+  {
+    "issue": "matplotlib__matplotlib-24149",
+    "split": "test30",
+    "targets": [
+      [
+        "lib/matplotlib/axes/_axes.py",
+        "Axes._convert_dx",
+        2153
+      ]
+    ],
+    "text": "lib/matplotlib/axes/_axes.py:2153-2202 Axes._convert_dx [API]\nlib/matplotlib/axes/_axes.py:2206-2499 Axes.bar [API]\nlib/matplotlib/pyplot.py:1286-1437 subplots [lex]",
+    "lite_text": "#1 lib/matplotlib/axes/_axes.py:2153-2202 Axes._convert_dx (traceback)\n#2 lib/matplotlib/cbook/__init__.py:1709-1749 _safe_first_finite (traceback)\n#3 lib/matplotlib/__init__.py:1349-1453 _preprocess_data (traceback)\n#1 used by: lib/matplotlib/axes/_axes.py:2206 Axes.bar\n#1 used by: lib/matplotlib/axes/_axes.py:2785 Axes.broken_barh\nIssue call: lib/matplotlib/_mathtext.py:2172-2175 Parser.function",
+    "seconds": {
+      "Lite": 2.14,
+      "Hybrid": 5.954
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 10357,
+      "hits": [
+        {
+          "path": "lib/matplotlib/axes/_axes.py",
+          "symbol": "Axes._convert_dx",
+          "start": 2153
+        },
+        {
+          "path": "lib/matplotlib/cbook/__init__.py",
+          "symbol": "_safe_first_finite",
+          "start": 1709
+        },
+        {
+          "path": "lib/matplotlib/__init__.py",
+          "symbol": "_preprocess_data",
+          "start": 1349
+        },
+        {
+          "path": "lib/matplotlib/pyplot.py",
+          "symbol": "subplots",
+          "start": 1286
+        },
+        {
+          "path": "lib/matplotlib/pyplot.py",
+          "symbol": "bar",
+          "start": 2354
+        },
+        {
+          "path": "lib/matplotlib/cbook/__init__.py",
+          "symbol": "_reshape_2D",
+          "start": 1387
+        },
+        {
+          "path": "lib/matplotlib/_api/__init__.py",
+          "symbol": "select_matching_signature",
+          "start": 285
+        },
+        {
+          "path": "lib/matplotlib/rcsetup.py",
+          "symbol": "_listify_validator",
+          "start": 86
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 141,
+      "hits": [
+        {
+          "path": "lib/matplotlib/axes/_axes.py",
+          "symbol": "Axes._convert_dx",
+          "start": 2153,
+          "end": 2202,
+          "score": 263.216,
+          "why": "traceback"
+        },
+        {
+          "path": "lib/matplotlib/cbook/__init__.py",
+          "symbol": "_safe_first_finite",
+          "start": 1709,
+          "end": 1749,
+          "score": 247.334,
+          "why": "traceback"
+        },
+        {
+          "path": "lib/matplotlib/__init__.py",
+          "symbol": "_preprocess_data",
+          "start": 1349,
+          "end": 1453,
+          "score": 238.324,
+          "why": "traceback"
+        },
+        {
+          "path": "lib/matplotlib/pyplot.py",
+          "symbol": "subplots",
+          "start": 1286,
+          "end": 1437,
+          "score": 199.785,
+          "why": "named"
+        },
+        {
+          "path": "lib/matplotlib/axes/_axes.py",
+          "symbol": "Axes.bar",
+          "start": 2206,
+          "end": 2499,
+          "score": 196.148,
+          "why": "traceback"
+        },
+        {
+          "path": "lib/matplotlib/cbook/__init__.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 2365,
+          "score": 176.301,
+          "why": "traceback"
+        },
+        {
+          "path": "lib/matplotlib/__init__.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 1463,
+          "score": 163.856,
+          "why": "traceback"
+        },
+        {
+          "path": "lib/matplotlib/pyplot.py",
+          "symbol": "bar",
+          "start": 2354,
+          "end": 2359,
+          "score": 160.783,
+          "why": "named"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 63,
+      "hits": [
+        {
+          "path": "lib/matplotlib/axes/_axes.py",
+          "symbol": "Axes._convert_dx",
+          "start": 2153,
+          "end": 2202,
+          "why": "API",
+          "score": 5.0
+        },
+        {
+          "path": "lib/matplotlib/axes/_axes.py",
+          "symbol": "Axes.bar",
+          "start": 2206,
+          "end": 2499,
+          "why": "API",
+          "score": 4.11272
+        },
+        {
+          "path": "lib/matplotlib/pyplot.py",
+          "symbol": "subplots",
+          "start": 1286,
+          "end": 1437,
+          "why": "lex",
+          "score": 1.32473
+        },
+        {
+          "path": "lib/matplotlib/cbook/__init__.py",
+          "symbol": "_safe_first_finite",
+          "start": 1709,
+          "end": 1749,
+          "why": "lex",
+          "score": 1.25295
+        },
+        {
+          "path": "lib/matplotlib/__init__.py",
+          "symbol": "_preprocess_data",
+          "start": 1349,
+          "end": 1453,
+          "why": "lex",
+          "score": 1.01416
+        },
+        {
+          "path": "lib/matplotlib/pyplot.py",
+          "symbol": "bar",
+          "start": 2354,
+          "end": 2359,
+          "why": "lex",
+          "score": 0.88132
+        },
+        {
+          "path": "lib/matplotlib/axes/_axes.py",
+          "symbol": "Axes.broken_barh",
+          "start": 2785,
+          "end": 2857,
+          "why": "lex",
+          "score": 0.59877
+        },
+        {
+          "path": "lib/matplotlib/axes/_base.py",
+          "symbol": "_process_plot_var_args.__call__",
+          "start": 240,
+          "end": 312,
+          "why": "lex",
+          "score": 0.5718
+        }
+      ]
+    }
+  },
+  {
+    "issue": "mwaskom__seaborn-2848",
+    "split": "test30",
+    "targets": [
+      [
+        "seaborn/_oldcore.py",
+        "HueMapping._lookup_single",
+        146
+      ]
+    ],
+    "text": "seaborn/axisgrid.py:1976-2147 pairplot [lex]\nseaborn/utils.py:532-631 load_dataset [lex]\nseaborn/categorical.py:425-628 _CategoricalPlotter.establish_variables [lex]",
+    "lite_text": "#1 seaborn/axisgrid.py:1976-2147 pairplot (named)\n#2 seaborn/utils.py:532-631 load_dataset (named)\n#3 seaborn/categorical.py:56-119 _CategoricalPlotterNew.__init__ (class → method)",
+    "seconds": {
+      "Lite": 0.25,
+      "Hybrid": 0.828
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 16617,
+      "hits": [
+        {
+          "path": "seaborn/axisgrid.py",
+          "symbol": "pairplot",
+          "start": 1976
+        },
+        {
+          "path": "seaborn/utils.py",
+          "symbol": "load_dataset",
+          "start": 532
+        },
+        {
+          "path": "seaborn/matrix.py",
+          "symbol": "clustermap",
+          "start": 1242
+        },
+        {
+          "path": "seaborn/categorical.py",
+          "symbol": "_CategoricalPlotterNew",
+          "start": 44
+        },
+        {
+          "path": "seaborn/categorical.py",
+          "symbol": "<module>",
+          "start": 2069
+        },
+        {
+          "path": "seaborn/categorical.py",
+          "symbol": "<module>",
+          "start": 2642
+        },
+        {
+          "path": "seaborn/_oldcore.py",
+          "symbol": "VectorPlotter.scale_categorical",
+          "start": 1336
+        },
+        {
+          "path": "seaborn/regression.py",
+          "symbol": "<module>",
+          "start": 649
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 59,
+      "hits": [
+        {
+          "path": "seaborn/axisgrid.py",
+          "symbol": "pairplot",
+          "start": 1976,
+          "end": 2147,
+          "score": 161.565,
+          "why": "named"
+        },
+        {
+          "path": "seaborn/utils.py",
+          "symbol": "load_dataset",
+          "start": 532,
+          "end": 631,
+          "score": 147.119,
+          "why": "named"
+        },
+        {
+          "path": "seaborn/categorical.py",
+          "symbol": "_CategoricalPlotterNew.__init__",
+          "start": 56,
+          "end": 119,
+          "score": 65.412,
+          "why": "class → method"
+        },
+        {
+          "path": "seaborn/matrix.py",
+          "symbol": "clustermap",
+          "start": 1242,
+          "end": 1420,
+          "score": 65.385,
+          "why": "BM25"
+        },
+        {
+          "path": "seaborn/categorical.py",
+          "symbol": "_CategoricalPlotter.establish_variables",
+          "start": 425,
+          "end": 628,
+          "score": 63.546,
+          "why": "class → method"
+        },
+        {
+          "path": "seaborn/_core/rules.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 153,
+          "score": 62.553,
+          "why": "BM25"
+        },
+        {
+          "path": "seaborn/_oldcore.py",
+          "symbol": "VectorPlotter._assign_variables_longform",
+          "start": 836,
+          "end": 948,
+          "score": 62.027,
+          "why": "BM25"
+        },
+        {
+          "path": "seaborn/_oldcore.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 1748,
+          "score": 61.358,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 53,
+      "hits": [
+        {
+          "path": "seaborn/axisgrid.py",
+          "symbol": "pairplot",
+          "start": 1976,
+          "end": 2147,
+          "why": "lex",
+          "score": 2.05
+        },
+        {
+          "path": "seaborn/utils.py",
+          "symbol": "load_dataset",
+          "start": 532,
+          "end": 631,
+          "why": "lex",
+          "score": 1.6125
+        },
+        {
+          "path": "seaborn/categorical.py",
+          "symbol": "_CategoricalPlotter.establish_variables",
+          "start": 425,
+          "end": 628,
+          "why": "lex",
+          "score": 0.88836
+        },
+        {
+          "path": "seaborn/matrix.py",
+          "symbol": "clustermap",
+          "start": 1242,
+          "end": 1420,
+          "why": "lex",
+          "score": 0.85212
+        },
+        {
+          "path": "seaborn/_oldcore.py",
+          "symbol": "VectorPlotter._assign_variables_longform",
+          "start": 836,
+          "end": 948,
+          "why": "lex",
+          "score": 0.79627
+        },
+        {
+          "path": "seaborn/categorical.py",
+          "symbol": "<module>",
+          "start": 2069,
+          "end": 2234,
+          "why": "lex",
+          "score": 0.64103
+        },
+        {
+          "path": "seaborn/categorical.py",
+          "symbol": "_CategoricalPlotterNew.__init__",
+          "start": 56,
+          "end": 119,
+          "score": 0.64103,
+          "why": "lite"
+        },
+        {
+          "path": "seaborn/categorical.py",
+          "symbol": "_CategoricalPlotterNew",
+          "start": 44,
+          "end": 411,
+          "why": "lex",
+          "score": 0.54348
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pallets__flask-4992",
+    "split": "test30",
+    "targets": [
+      [
+        "src/flask/config.py",
+        "Config.from_file",
+        232
+      ]
+    ],
+    "text": "src/flask/config.py:232-273 Config.from_file [API]\nsrc/flask/config.py:275-292 Config.from_mapping [API]\nsrc/flask/json/__init__.py:108-135 load [lex]",
+    "lite_text": "#1 src/flask/config.py:232-273 Config.from_file (named)\n#2 src/flask/json/__init__.py:108-135 load (named)\n#3 src/flask/config.py:275-292 Config.from_mapping (named)\nIssue call: src/flask/testing.py:192-235 FlaskClient.open",
+    "seconds": {
+      "Lite": 0.11,
+      "Hybrid": 0.25
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 9966,
+      "hits": [
+        {
+          "path": "src/flask/config.py",
+          "symbol": "Config.from_file",
+          "start": 232
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "symbol": "load",
+          "start": 108
+        },
+        {
+          "path": "src/flask/config.py",
+          "symbol": "Config.from_mapping",
+          "start": 275
+        },
+        {
+          "path": "src/flask/config.py",
+          "symbol": "Config.from_pyfile",
+          "start": 165
+        },
+        {
+          "path": "src/flask/config.py",
+          "symbol": "Config",
+          "start": 29
+        },
+        {
+          "path": "src/flask/app.py",
+          "symbol": "Flask",
+          "start": 105
+        },
+        {
+          "path": "src/flask/helpers.py",
+          "symbol": "send_file",
+          "start": 391
+        },
+        {
+          "path": "src/flask/scaffold.py",
+          "symbol": "Scaffold.open_resource",
+          "start": 333
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 67,
+      "hits": [
+        {
+          "path": "src/flask/config.py",
+          "symbol": "Config.from_file",
+          "start": 232,
+          "end": 273,
+          "score": 181.71,
+          "why": "named"
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "symbol": "load",
+          "start": 108,
+          "end": 135,
+          "score": 157.455,
+          "why": "named"
+        },
+        {
+          "path": "src/flask/config.py",
+          "symbol": "Config.from_mapping",
+          "start": 275,
+          "end": 292,
+          "score": 126.955,
+          "why": "named"
+        },
+        {
+          "path": "src/flask/config.py",
+          "symbol": "Config.from_pyfile",
+          "start": 165,
+          "end": 192,
+          "score": 76.762,
+          "why": "BM25"
+        },
+        {
+          "path": "src/flask/app.py",
+          "symbol": "Flask.open_instance_resource",
+          "start": 648,
+          "end": 658,
+          "score": 74.783,
+          "why": "class → method"
+        },
+        {
+          "path": "src/flask/helpers.py",
+          "symbol": "send_file",
+          "start": 391,
+          "end": 516,
+          "score": 69.04,
+          "why": "BM25"
+        },
+        {
+          "path": "src/flask/config.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 338,
+          "score": 66.258,
+          "why": "BM25"
+        },
+        {
+          "path": "src/flask/scaffold.py",
+          "symbol": "Scaffold.open_resource",
+          "start": 333,
+          "end": 354,
+          "score": 62.415,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 46,
+      "hits": [
+        {
+          "path": "src/flask/config.py",
+          "symbol": "Config.from_file",
+          "start": 232,
+          "end": 273,
+          "why": "API",
+          "score": 5.0
+        },
+        {
+          "path": "src/flask/config.py",
+          "symbol": "Config.from_mapping",
+          "start": 275,
+          "end": 292,
+          "why": "API",
+          "score": 4.28205
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "symbol": "load",
+          "start": 108,
+          "end": 135,
+          "why": "lex",
+          "score": 1.5625
+        },
+        {
+          "path": "src/flask/config.py",
+          "symbol": "Config.from_pyfile",
+          "start": 165,
+          "end": 192,
+          "why": "lex",
+          "score": 1.08696
+        },
+        {
+          "path": "src/flask/helpers.py",
+          "symbol": "send_file",
+          "start": 391,
+          "end": 516,
+          "why": "lex",
+          "score": 0.7898
+        },
+        {
+          "path": "src/flask/app.py",
+          "symbol": "Flask.open_instance_resource",
+          "start": 648,
+          "end": 658,
+          "why": "lex",
+          "score": 0.78034
+        },
+        {
+          "path": "src/flask/scaffold.py",
+          "symbol": "Scaffold.open_resource",
+          "start": 333,
+          "end": 354,
+          "why": "lex",
+          "score": 0.67568
+        },
+        {
+          "path": "src/flask/app.py",
+          "symbol": "Flask.__init__",
+          "start": 367,
+          "end": 520,
+          "why": "lex",
+          "score": 0.59273
+        }
+      ]
+    }
+  },
+  {
+    "issue": "psf__requests-1963",
+    "split": "test30",
+    "targets": [
+      [
+        "requests/sessions.py",
+        "SessionRedirectMixin.resolve_redirects",
+        84
+      ]
+    ],
+    "text": "requests/sessions.py:84-184 SessionRedirectMixin.resolve_redirects [lex]\nrequests/api.py:17-44 request [lex]\nrequests/sessions.py:205-254 Session.__init__ [lex]",
+    "lite_text": "#1 requests/sessions.py:84-184 SessionRedirectMixin.resolve_redirects (class → method)\n#2 requests/sessions.py:1-571 <module> (BM25)\n#3 requests/sessions.py:205-254 Session.__init__ (class → method)",
+    "seconds": {
+      "Lite": 0.141,
+      "Hybrid": 0.484
+    },
+    "Original": {
+      "rank": 2,
+      "tokens": 11692,
+      "hits": [
+        {
+          "path": "requests/sessions.py",
+          "symbol": "SessionRedirectMixin",
+          "start": 83
+        },
+        {
+          "path": "requests/sessions.py",
+          "symbol": "SessionRedirectMixin.resolve_redirects",
+          "start": 84
+        },
+        {
+          "path": "requests/api.py",
+          "symbol": "request",
+          "start": 17
+        },
+        {
+          "path": "requests/packages/urllib3/poolmanager.py",
+          "symbol": "PoolManager",
+          "start": 35
+        },
+        {
+          "path": "requests/sessions.py",
+          "symbol": "Session",
+          "start": 187
+        },
+        {
+          "path": "requests/sessions.py",
+          "symbol": "Session.__init__",
+          "start": 205
+        },
+        {
+          "path": "requests/packages/urllib3/connectionpool.py",
+          "symbol": "HTTPConnectionPool.urlopen",
+          "start": 382
+        },
+        {
+          "path": "requests/status_codes.py",
+          "symbol": "<module>",
+          "start": 1
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 57,
+      "hits": [
+        {
+          "path": "requests/sessions.py",
+          "symbol": "SessionRedirectMixin.resolve_redirects",
+          "start": 84,
+          "end": 184,
+          "score": 86.377,
+          "why": "class → method"
+        },
+        {
+          "path": "requests/sessions.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 571,
+          "score": 76.46,
+          "why": "BM25"
+        },
+        {
+          "path": "requests/sessions.py",
+          "symbol": "Session.__init__",
+          "start": 205,
+          "end": 254,
+          "score": 59.411,
+          "why": "class → method"
+        },
+        {
+          "path": "requests/api.py",
+          "symbol": "request",
+          "start": 17,
+          "end": 44,
+          "score": 59.281,
+          "why": "BM25"
+        },
+        {
+          "path": "requests/packages/urllib3/poolmanager.py",
+          "symbol": "PoolManager.urlopen",
+          "start": 135,
+          "end": 171,
+          "score": 58.043,
+          "why": "class → method"
+        },
+        {
+          "path": "requests/api.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 120,
+          "score": 57.578,
+          "why": "BM25"
+        },
+        {
+          "path": "requests/packages/urllib3/connectionpool.py",
+          "symbol": "HTTPConnectionPool.urlopen",
+          "start": 382,
+          "end": 559,
+          "score": 54.069,
+          "why": "BM25"
+        },
+        {
+          "path": "requests/packages/urllib3/poolmanager.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 258,
+          "score": 52.784,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 43,
+      "hits": [
+        {
+          "path": "requests/sessions.py",
+          "symbol": "SessionRedirectMixin.resolve_redirects",
+          "start": 84,
+          "end": 184,
+          "why": "lex",
+          "score": 1.83125
+        },
+        {
+          "path": "requests/api.py",
+          "symbol": "request",
+          "start": 17,
+          "end": 44,
+          "why": "lex",
+          "score": 1.1845
+        },
+        {
+          "path": "requests/sessions.py",
+          "symbol": "Session.__init__",
+          "start": 205,
+          "end": 254,
+          "why": "lex",
+          "score": 1.10769
+        },
+        {
+          "path": "requests/sessions.py",
+          "symbol": "SessionRedirectMixin",
+          "start": 83,
+          "end": 184,
+          "why": "lex",
+          "score": 1.05
+        },
+        {
+          "path": "requests/packages/urllib3/poolmanager.py",
+          "symbol": "PoolManager.urlopen",
+          "start": 135,
+          "end": 171,
+          "why": "lex",
+          "score": 0.78034
+        },
+        {
+          "path": "requests/packages/urllib3/connectionpool.py",
+          "symbol": "HTTPConnectionPool.urlopen",
+          "start": 382,
+          "end": 559,
+          "why": "lex",
+          "score": 0.74627
+        },
+        {
+          "path": "requests/sessions.py",
+          "symbol": "Session.send",
+          "start": 466,
+          "end": 532,
+          "why": "lex",
+          "score": 0.69648
+        },
+        {
+          "path": "requests/sessions.py",
+          "symbol": "Session.request",
+          "start": 301,
+          "end": 395,
+          "why": "lex",
+          "score": 0.61818
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pydata__xarray-3364",
+    "split": "test30",
+    "targets": [
+      [
+        "xarray/core/concat.py",
+        "_dataset_concat",
+        263
+      ]
+    ],
+    "text": "xarray/core/concat.py:10-131 concat [lex]\nxarray/core/variable.py:2198-2232 concat [lex]\nxarray/core/combine.py:707-854 auto_combine [lex]",
+    "lite_text": "#1 xarray/core/concat.py:10-131 concat (named)\n#2 xarray/core/variable.py:2198-2232 concat (named)\n#3 xarray/core/combine.py:707-854 auto_combine (BM25)",
+    "seconds": {
+      "Lite": 0.329,
+      "Hybrid": 0.937
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 14412,
+      "hits": [
+        {
+          "path": "xarray/core/concat.py",
+          "symbol": "concat",
+          "start": 10
+        },
+        {
+          "path": "xarray/core/variable.py",
+          "symbol": "concat",
+          "start": 2198
+        },
+        {
+          "path": "xarray/core/combine.py",
+          "symbol": "auto_combine",
+          "start": 707
+        },
+        {
+          "path": "xarray/core/combine.py",
+          "symbol": "combine_nested",
+          "start": 312
+        },
+        {
+          "path": "xarray/backends/api.py",
+          "symbol": "open_mfdataset",
+          "start": 707
+        },
+        {
+          "path": "xarray/core/combine.py",
+          "symbol": "combine_by_coords",
+          "start": 472
+        },
+        {
+          "path": "xarray/core/dataset.py",
+          "symbol": "Dataset.dropna",
+          "start": 3724
+        },
+        {
+          "path": "xarray/core/dataarray.py",
+          "symbol": "DataArray.ffill",
+          "start": 2040
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 53,
+      "hits": [
+        {
+          "path": "xarray/core/concat.py",
+          "symbol": "concat",
+          "start": 10,
+          "end": 131,
+          "score": 170.035,
+          "why": "named"
+        },
+        {
+          "path": "xarray/core/variable.py",
+          "symbol": "concat",
+          "start": 2198,
+          "end": 2232,
+          "score": 145.313,
+          "why": "named"
+        },
+        {
+          "path": "xarray/core/combine.py",
+          "symbol": "auto_combine",
+          "start": 707,
+          "end": 854,
+          "score": 81.845,
+          "why": "BM25"
+        },
+        {
+          "path": "xarray/core/combine.py",
+          "symbol": "combine_nested",
+          "start": 312,
+          "end": 465,
+          "score": 71.023,
+          "why": "BM25"
+        },
+        {
+          "path": "xarray/core/concat.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 426,
+          "score": 69.582,
+          "why": "BM25"
+        },
+        {
+          "path": "xarray/backends/api.py",
+          "symbol": "open_mfdataset",
+          "start": 707,
+          "end": 963,
+          "score": 64.402,
+          "why": "BM25"
+        },
+        {
+          "path": "xarray/core/combine.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 965,
+          "score": 58.882,
+          "why": "BM25"
+        },
+        {
+          "path": "xarray/core/combine.py",
+          "symbol": "combine_by_coords",
+          "start": 472,
+          "end": 697,
+          "score": 58.458,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 7,
+      "tokens": 46,
+      "hits": [
+        {
+          "path": "xarray/core/concat.py",
+          "symbol": "concat",
+          "start": 10,
+          "end": 131,
+          "why": "lex",
+          "score": 2.05
+        },
+        {
+          "path": "xarray/core/variable.py",
+          "symbol": "concat",
+          "start": 2198,
+          "end": 2232,
+          "why": "lex",
+          "score": 1.6125
+        },
+        {
+          "path": "xarray/core/combine.py",
+          "symbol": "auto_combine",
+          "start": 707,
+          "end": 854,
+          "why": "lex",
+          "score": 1.28205
+        },
+        {
+          "path": "xarray/core/combine.py",
+          "symbol": "combine_nested",
+          "start": 312,
+          "end": 465,
+          "why": "lex",
+          "score": 1.08696
+        },
+        {
+          "path": "xarray/backends/api.py",
+          "symbol": "open_mfdataset",
+          "start": 707,
+          "end": 963,
+          "why": "lex",
+          "score": 0.88836
+        },
+        {
+          "path": "xarray/core/combine.py",
+          "symbol": "combine_by_coords",
+          "start": 472,
+          "end": 697,
+          "why": "lex",
+          "score": 0.7545
+        },
+        {
+          "path": "xarray/core/concat.py",
+          "symbol": "_dataset_concat",
+          "start": 263,
+          "end": 385,
+          "why": "lex",
+          "score": 0.73178
+        },
+        {
+          "path": "xarray/core/variable.py",
+          "symbol": "Variable.concat",
+          "start": 1496,
+          "end": 1558,
+          "why": "lex",
+          "score": 0.56345
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pylint-dev__pylint-7993",
+    "split": "test30",
+    "targets": [
+      [
+        "pylint/reporters/text.py",
+        "TextReporter.on_set_current_module",
+        166
+      ]
+    ],
+    "text": "pylint/reporters/text.py:198-206 TextReporter.handle_message [frame]\npylint/reporters/text.py:166-186 TextReporter.on_set_current_module [lex]\npylint/config/help_formatter.py:33-65 _HelpFormatter.get_long_description [lex]",
+    "lite_text": "#1 pylint/reporters/text.py:166-186 TextReporter.on_set_current_module (class → method)\n#2 pylint/reporters/text.py:1-315 <module> (traceback)\n#3 pylint/reporters/text.py:198-206 TextReporter.handle_message (traceback)",
+    "seconds": {
+      "Lite": 0.594,
+      "Hybrid": 1.437
+    },
+    "Original": {
+      "rank": 3,
+      "tokens": 9092,
+      "hits": [
+        {
+          "path": "pylint/reporters/text.py",
+          "symbol": "TextReporter",
+          "start": 152
+        },
+        {
+          "path": "pylint/reporters/text.py",
+          "symbol": "TextReporter.handle_message",
+          "start": 198
+        },
+        {
+          "path": "pylint/reporters/text.py",
+          "symbol": "TextReporter.on_set_current_module",
+          "start": 166
+        },
+        {
+          "path": "pylint/config/help_formatter.py",
+          "symbol": "_HelpFormatter.get_long_description",
+          "start": 33
+        },
+        {
+          "path": "tests/reporters/unittest_reporting.py",
+          "symbol": "test_template_option_non_existing",
+          "start": 84
+        },
+        {
+          "path": "pylint/config/help_formatter.py",
+          "symbol": "_HelpFormatter",
+          "start": 13
+        },
+        {
+          "path": "pylint/constants.py",
+          "symbol": "_warn_about_old_home",
+          "start": 105
+        },
+        {
+          "path": "pylint/__init__.py",
+          "symbol": "modify_sys_path",
+          "start": 80
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 59,
+      "hits": [
+        {
+          "path": "pylint/reporters/text.py",
+          "symbol": "TextReporter.on_set_current_module",
+          "start": 166,
+          "end": 186,
+          "score": 196.528,
+          "why": "class → method"
+        },
+        {
+          "path": "pylint/reporters/text.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 315,
+          "score": 162.424,
+          "why": "traceback"
+        },
+        {
+          "path": "pylint/reporters/text.py",
+          "symbol": "TextReporter.handle_message",
+          "start": 198,
+          "end": 206,
+          "score": 130.216,
+          "why": "traceback"
+        },
+        {
+          "path": "pylint/config/help_formatter.py",
+          "symbol": "_HelpFormatter.get_long_description",
+          "start": 33,
+          "end": 65,
+          "score": 108.717,
+          "why": "BM25"
+        },
+        {
+          "path": "pylint/config/help_formatter.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 65,
+          "score": 91.908,
+          "why": "BM25"
+        },
+        {
+          "path": "pylint/constants.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 170,
+          "score": 82.913,
+          "why": "BM25"
+        },
+        {
+          "path": "pylint/reporters/text.py",
+          "symbol": "ColorizedTextReporter.__init__",
+          "start": 253,
+          "end": 284,
+          "score": 80.862,
+          "why": "class → method"
+        },
+        {
+          "path": "pylint/testutils/functional/lint_module_output_update.py",
+          "symbol": "LintModuleOutputUpdate._check_output_text",
+          "start": 42,
+          "end": 58,
+          "score": 80.272,
+          "why": "class → method"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 2,
+      "tokens": 58,
+      "hits": [
+        {
+          "path": "pylint/reporters/text.py",
+          "symbol": "TextReporter.handle_message",
+          "start": 198,
+          "end": 206,
+          "why": "frame",
+          "score": 3.16228
+        },
+        {
+          "path": "pylint/reporters/text.py",
+          "symbol": "TextReporter.on_set_current_module",
+          "start": 166,
+          "end": 186,
+          "why": "lex",
+          "score": 1.64103
+        },
+        {
+          "path": "pylint/config/help_formatter.py",
+          "symbol": "_HelpFormatter.get_long_description",
+          "start": 33,
+          "end": 65,
+          "why": "lex",
+          "score": 1.08696
+        },
+        {
+          "path": "pylint/reporters/text.py",
+          "symbol": "TextReporter",
+          "start": 152,
+          "end": 211,
+          "why": "lex",
+          "score": 1.0
+        },
+        {
+          "path": "pylint/testutils/output_line.py",
+          "symbol": "OutputLine.from_csv",
+          "start": 84,
+          "end": 143,
+          "why": "lex",
+          "score": 0.5718
+        },
+        {
+          "path": "pylint/lint/run.py",
+          "symbol": "Run.__init__",
+          "start": 118,
+          "end": 237,
+          "why": "lex",
+          "score": 0.55374
+        },
+        {
+          "path": "pylint/reporters/text.py",
+          "symbol": "colorize_ansi",
+          "start": 114,
+          "end": 149,
+          "why": "lex",
+          "score": 0.52919
+        },
+        {
+          "path": "pylint/reporters/text.py",
+          "symbol": "ColorizedTextReporter.__init__",
+          "start": 253,
+          "end": 284,
+          "why": "lex",
+          "score": 0.52465
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pytest-dev__pytest-5103",
+    "split": "test30",
+    "targets": [
+      [
+        "src/_pytest/assertion/rewrite.py",
+        "AssertionRewriter.visit_Call_35",
+        967
+      ]
+    ],
+    "text": "src/_pytest/python_api.py:349-536 approx [lex]\nsrc/_pytest/assertion/rewrite.py:343-364 _write_pyc [lex]\nsrc/_pytest/compat.py:115-165 getfuncargnames [lex]",
+    "lite_text": "#1 setup.py:1-42 <module> (BM25)\n#2 src/_pytest/python_api.py:349-536 approx (BM25)\n#3 src/_pytest/assertion/rewrite.py:343-364 _write_pyc (BM25)\nIssue call: src/_pytest/recwarn.py:124-126 WarningsRecorder.list",
+    "seconds": {
+      "Lite": 0.359,
+      "Hybrid": 0.907
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 11190,
+      "hits": [
+        {
+          "path": "src/_pytest/python_api.py",
+          "symbol": "approx",
+          "start": 349
+        },
+        {
+          "path": "src/_pytest/assertion/rewrite.py",
+          "symbol": "_write_pyc",
+          "start": 343
+        },
+        {
+          "path": "src/_pytest/assertion/rewrite.py",
+          "symbol": "AssertionRewriter",
+          "start": 608
+        },
+        {
+          "path": "src/_pytest/compat.py",
+          "symbol": "getfuncargnames",
+          "start": 115
+        },
+        {
+          "path": "src/_pytest/assertion/rewrite.py",
+          "symbol": "_rewrite_test",
+          "start": 374
+        },
+        {
+          "path": "src/_pytest/python_api.py",
+          "symbol": "raises",
+          "start": 555
+        },
+        {
+          "path": "src/_pytest/skipping.py",
+          "symbol": "pytest_configure",
+          "start": 33
+        },
+        {
+          "path": "src/_pytest/python.py",
+          "symbol": "Metafunc.parametrize",
+          "start": 961
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 72,
+      "hits": [
+        {
+          "path": "setup.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 42,
+          "score": 91.961,
+          "why": "BM25"
+        },
+        {
+          "path": "src/_pytest/python_api.py",
+          "symbol": "approx",
+          "start": 349,
+          "end": 536,
+          "score": 90.276,
+          "why": "BM25"
+        },
+        {
+          "path": "src/_pytest/assertion/rewrite.py",
+          "symbol": "_write_pyc",
+          "start": 343,
+          "end": 364,
+          "score": 80.305,
+          "why": "BM25"
+        },
+        {
+          "path": "src/_pytest/compat.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 457,
+          "score": 78.813,
+          "why": "BM25"
+        },
+        {
+          "path": "src/_pytest/assertion/rewrite.py",
+          "symbol": "AssertionRewriter.run",
+          "start": 665,
+          "end": 728,
+          "score": 76.555,
+          "why": "class → method"
+        },
+        {
+          "path": "src/_pytest/assertion/rewrite.py",
+          "symbol": "_rewrite_test",
+          "start": 374,
+          "end": 427,
+          "score": 71.03,
+          "why": "BM25"
+        },
+        {
+          "path": "src/_pytest/python_api.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 742,
+          "score": 70.975,
+          "why": "BM25"
+        },
+        {
+          "path": "src/_pytest/compat.py",
+          "symbol": "getfuncargnames",
+          "start": 115,
+          "end": 165,
+          "score": 70.313,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 50,
+      "hits": [
+        {
+          "path": "src/_pytest/python_api.py",
+          "symbol": "approx",
+          "start": 349,
+          "end": 536,
+          "why": "lex",
+          "score": 1.78125
+        },
+        {
+          "path": "src/_pytest/assertion/rewrite.py",
+          "symbol": "_write_pyc",
+          "start": 343,
+          "end": 364,
+          "why": "lex",
+          "score": 1.42228
+        },
+        {
+          "path": "src/_pytest/compat.py",
+          "symbol": "getfuncargnames",
+          "start": 115,
+          "end": 165,
+          "why": "lex",
+          "score": 0.93132
+        },
+        {
+          "path": "src/_pytest/assertion/rewrite.py",
+          "symbol": "_rewrite_test",
+          "start": 374,
+          "end": 427,
+          "why": "lex",
+          "score": 0.88836
+        },
+        {
+          "path": "src/_pytest/python_api.py",
+          "symbol": "raises",
+          "start": 555,
+          "end": 715,
+          "why": "lex",
+          "score": 0.72531
+        },
+        {
+          "path": "src/_pytest/assertion/rewrite.py",
+          "symbol": "AssertionRewriter",
+          "start": 608,
+          "end": 1084,
+          "why": "lex",
+          "score": 0.64103
+        },
+        {
+          "path": "src/_pytest/skipping.py",
+          "symbol": "pytest_configure",
+          "start": 33,
+          "end": 70,
+          "why": "lex",
+          "score": 0.63629
+        },
+        {
+          "path": "src/_pytest/fixtures.py",
+          "symbol": "add_funcarg_pseudo_fixture_def",
+          "start": 113,
+          "end": 168,
+          "why": "lex",
+          "score": 0.58294
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pytest-dev__pytest-7220",
+    "split": "test30",
+    "targets": [
+      [
+        "src/_pytest/nodes.py",
+        "Node._repr_failure_py",
+        333
+      ]
+    ],
+    "text": "src/_pytest/monkeypatch.py:275-287 MonkeyPatch.chdir [lex]\nsrc/_pytest/fixtures.py:1047-1161 fixture [lex]\nsrc/_pytest/assertion/rewrite.py:1035-1052 try_makedirs [lex]",
+    "lite_text": "#1 src/_pytest/monkeypatch.py:275-287 MonkeyPatch.chdir (named)\n#2 src/_pytest/fixtures.py:1047-1161 fixture (named)\n#3 setup.py:1-42 <module> (BM25)\nIssue call: src/_pytest/pytester.py:737-739 Testdir.mkdir",
+    "seconds": {
+      "Lite": 0.422,
+      "Hybrid": 1.047
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 11686,
+      "hits": [
+        {
+          "path": "src/_pytest/monkeypatch.py",
+          "symbol": "MonkeyPatch.chdir",
+          "start": 275
+        },
+        {
+          "path": "src/_pytest/fixtures.py",
+          "symbol": "fixture",
+          "start": 1047
+        },
+        {
+          "path": "src/_pytest/assertion/rewrite.py",
+          "symbol": "try_makedirs",
+          "start": 1035
+        },
+        {
+          "path": "src/_pytest/main.py",
+          "symbol": "pytest_addoption",
+          "start": 41
+        },
+        {
+          "path": "src/_pytest/python_api.py",
+          "symbol": "approx",
+          "start": 340
+        },
+        {
+          "path": "src/_pytest/assertion/rewrite.py",
+          "symbol": "AssertionRewritingHook",
+          "start": 48
+        },
+        {
+          "path": "testing/test_assertrewrite.py",
+          "symbol": "TestAssertionRewriteHookDetails",
+          "start": 938
+        },
+        {
+          "path": "src/_pytest/tmpdir.py",
+          "symbol": "TempPathFactory",
+          "start": 21
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 70,
+      "hits": [
+        {
+          "path": "src/_pytest/monkeypatch.py",
+          "symbol": "MonkeyPatch.chdir",
+          "start": 275,
+          "end": 287,
+          "score": 165.059,
+          "why": "named"
+        },
+        {
+          "path": "src/_pytest/fixtures.py",
+          "symbol": "fixture",
+          "start": 1047,
+          "end": 1161,
+          "score": 161.681,
+          "why": "named"
+        },
+        {
+          "path": "setup.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 42,
+          "score": 95.865,
+          "why": "BM25"
+        },
+        {
+          "path": "src/_pytest/main.py",
+          "symbol": "pytest_addoption",
+          "start": 41,
+          "end": 175,
+          "score": 84.974,
+          "why": "BM25"
+        },
+        {
+          "path": "src/_pytest/assertion/rewrite.py",
+          "symbol": "try_makedirs",
+          "start": 1035,
+          "end": 1052,
+          "score": 82.104,
+          "why": "BM25"
+        },
+        {
+          "path": "doc/en/conf.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 392,
+          "score": 79.401,
+          "why": "BM25"
+        },
+        {
+          "path": "src/_pytest/main.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 685,
+          "score": 77.91,
+          "why": "BM25"
+        },
+        {
+          "path": "src/_pytest/python_api.py",
+          "symbol": "approx",
+          "start": 340,
+          "end": 527,
+          "score": 74.767,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 55,
+      "hits": [
+        {
+          "path": "src/_pytest/monkeypatch.py",
+          "symbol": "MonkeyPatch.chdir",
+          "start": 275,
+          "end": 287,
+          "why": "lex",
+          "score": 2.0
+        },
+        {
+          "path": "src/_pytest/fixtures.py",
+          "symbol": "fixture",
+          "start": 1047,
+          "end": 1161,
+          "why": "lex",
+          "score": 1.6125
+        },
+        {
+          "path": "src/_pytest/assertion/rewrite.py",
+          "symbol": "try_makedirs",
+          "start": 1035,
+          "end": 1052,
+          "why": "lex",
+          "score": 1.11272
+        },
+        {
+          "path": "src/_pytest/main.py",
+          "symbol": "pytest_addoption",
+          "start": 41,
+          "end": 175,
+          "why": "lex",
+          "score": 1.08696
+        },
+        {
+          "path": "src/_pytest/python_api.py",
+          "symbol": "approx",
+          "start": 340,
+          "end": 527,
+          "why": "lex",
+          "score": 0.80954
+        },
+        {
+          "path": "src/_pytest/cacheprovider.py",
+          "symbol": "pytest_addoption",
+          "start": 385,
+          "end": 440,
+          "why": "lex",
+          "score": 0.49607
+        },
+        {
+          "path": "src/_pytest/assertion/rewrite.py",
+          "symbol": "AssertionRewritingHook.find_spec",
+          "start": 74,
+          "end": 109,
+          "why": "lex",
+          "score": 0.49112
+        },
+        {
+          "path": "testing/python/approx.py",
+          "symbol": "TestApprox.test_unicode_plus_minus",
+          "start": 440,
+          "end": 456,
+          "why": "lex",
+          "score": 0.44232
+        }
+      ]
+    }
+  },
+  {
+    "issue": "scikit-learn__scikit-learn-11281",
+    "split": "test30",
+    "targets": [
+      [
+        "sklearn/mixture/base.py",
+        "BaseMixture.fit",
+        172
+      ]
+    ],
+    "text": "sklearn/utils/estimator_checks.py:1184-1240 check_clustering [lex]\nsklearn/cluster/birch.py:598-638 Birch._global_clustering [lex]\nsklearn/preprocessing/data.py:2837-2901 power_transform [lex]",
+    "lite_text": "#1 sklearn/utils/estimator_checks.py:1184-1240 check_clustering (BM25)\n#2 sklearn/cluster/birch.py:598-638 Birch._global_clustering (BM25)\n#3 examples/mixture/plot_gmm.py:1-88 <module> (BM25)\n#2 used by: sklearn/cluster/birch.py:451 Birch._fit\n#2 used by: sklearn/cluster/birch.py:518 Birch.partial_fit",
+    "seconds": {
+      "Lite": 1.312,
+      "Hybrid": 3.391
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 14656,
+      "hits": [
+        {
+          "path": "sklearn/utils/estimator_checks.py",
+          "symbol": "check_clustering",
+          "start": 1184
+        },
+        {
+          "path": "sklearn/cluster/birch.py",
+          "symbol": "Birch._global_clustering",
+          "start": 598
+        },
+        {
+          "path": "sklearn/preprocessing/data.py",
+          "symbol": "power_transform",
+          "start": 2837
+        },
+        {
+          "path": "sklearn/externals/funcsigs.py",
+          "symbol": "Signature._bind",
+          "start": 645
+        },
+        {
+          "path": "sklearn/cluster/spectral.py",
+          "symbol": "spectral_clustering",
+          "start": 159
+        },
+        {
+          "path": "sklearn/cluster/bicluster.py",
+          "symbol": "SpectralBiclustering",
+          "start": 300
+        },
+        {
+          "path": "sklearn/pipeline.py",
+          "symbol": "Pipeline",
+          "start": 29
+        },
+        {
+          "path": "sklearn/linear_model/stochastic_gradient.py",
+          "symbol": "SGDClassifier",
+          "start": 593
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 101,
+      "hits": [
+        {
+          "path": "sklearn/utils/estimator_checks.py",
+          "symbol": "check_clustering",
+          "start": 1184,
+          "end": 1240,
+          "score": 55.385,
+          "why": "BM25"
+        },
+        {
+          "path": "sklearn/cluster/birch.py",
+          "symbol": "Birch._global_clustering",
+          "start": 598,
+          "end": 638,
+          "score": 49.913,
+          "why": "BM25"
+        },
+        {
+          "path": "examples/mixture/plot_gmm.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 88,
+          "score": 49.807,
+          "why": "BM25"
+        },
+        {
+          "path": "sklearn/mixture/base.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 503,
+          "score": 48.443,
+          "why": "BM25"
+        },
+        {
+          "path": "sklearn/mixture/base.py",
+          "symbol": "BaseMixture.predict",
+          "start": 325,
+          "end": 341,
+          "score": 46.963,
+          "why": "class → method"
+        },
+        {
+          "path": "examples/mixture/plot_gmm_sin.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 154,
+          "score": 45.852,
+          "why": "BM25"
+        },
+        {
+          "path": "sklearn/pipeline.py",
+          "symbol": "Pipeline.fit_predict",
+          "start": 323,
+          "end": 350,
+          "score": 45.212,
+          "why": "class → method"
+        },
+        {
+          "path": "sklearn/datasets/svmlight_format.py",
+          "symbol": "load_svmlight_file",
+          "start": 33,
+          "end": 147,
+          "score": 45.068,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 57,
+      "hits": [
+        {
+          "path": "sklearn/utils/estimator_checks.py",
+          "symbol": "check_clustering",
+          "start": 1184,
+          "end": 1240,
+          "why": "lex",
+          "score": 2.0
+        },
+        {
+          "path": "sklearn/cluster/birch.py",
+          "symbol": "Birch._global_clustering",
+          "start": 598,
+          "end": 638,
+          "why": "lex",
+          "score": 1.5625
+        },
+        {
+          "path": "sklearn/preprocessing/data.py",
+          "symbol": "power_transform",
+          "start": 2837,
+          "end": 2901,
+          "why": "lex",
+          "score": 0.88612
+        },
+        {
+          "path": "sklearn/cluster/spectral.py",
+          "symbol": "spectral_clustering",
+          "start": 159,
+          "end": 272,
+          "why": "lex",
+          "score": 0.85212
+        },
+        {
+          "path": "sklearn/datasets/svmlight_format.py",
+          "symbol": "load_svmlight_file",
+          "start": 33,
+          "end": 147,
+          "why": "lex",
+          "score": 0.58294
+        },
+        {
+          "path": "sklearn/multiclass.py",
+          "symbol": "OneVsRestClassifier.predict_proba",
+          "start": 317,
+          "end": 353,
+          "why": "lex",
+          "score": 0.5462
+        },
+        {
+          "path": "sklearn/externals/funcsigs.py",
+          "symbol": "Signature._bind",
+          "start": 645,
+          "end": 771,
+          "why": "lex",
+          "score": 0.53136
+        },
+        {
+          "path": "sklearn/cluster/bicluster.py",
+          "symbol": "SpectralBiclustering",
+          "start": 300,
+          "end": 506,
+          "why": "lex",
+          "score": 0.4717
+        }
+      ]
+    }
+  },
+  {
+    "issue": "scikit-learn__scikit-learn-13439",
+    "split": "test30",
+    "targets": [],
+    "text": "sklearn/pipeline.py:129-132 Pipeline.__init__ [constructor]\nsklearn/datasets/samples_generator.py:36-254 make_classification [lex]\nsklearn/svm/classes.py:429-622 SVC [lex]",
+    "lite_text": "#1 sklearn/pipeline.py:162-188 Pipeline._validate_steps (class → method)\n#2 sklearn/svm/classes.py:429-622 SVC (named)\n#3 sklearn/datasets/samples_generator.py:36-254 make_classification (named)\n#1 used by: sklearn/pipeline.py:129 Pipeline.__init__\n#1 used by: sklearn/pipeline.py:238 Pipeline._fit\nIssue call: sklearn/feature_selection/univariate_selection.py:451-530 SelectKBest",
+    "seconds": {
+      "Lite": 1.391,
+      "Hybrid": 3.813
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 13434,
+      "hits": [
+        {
+          "path": "sklearn/pipeline.py",
+          "symbol": "Pipeline",
+          "start": 29
+        },
+        {
+          "path": "sklearn/datasets/samples_generator.py",
+          "symbol": "make_classification",
+          "start": 36
+        },
+        {
+          "path": "sklearn/svm/classes.py",
+          "symbol": "SVC",
+          "start": 429
+        },
+        {
+          "path": "examples/feature_selection/plot_feature_selection_pipeline.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "examples/svm/plot_svm_anova.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "sklearn/utils/_show_versions.py",
+          "symbol": "_get_blas_info",
+          "start": 71
+        },
+        {
+          "path": "sklearn/_build_utils/__init__.py",
+          "symbol": "get_blas_info",
+          "start": 19
+        },
+        {
+          "path": "sklearn/utils/__init__.py",
+          "symbol": "resample",
+          "start": 224
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 102,
+      "hits": [
+        {
+          "path": "sklearn/pipeline.py",
+          "symbol": "Pipeline._validate_steps",
+          "start": 162,
+          "end": 188,
+          "score": 233.739,
+          "why": "class → method"
+        },
+        {
+          "path": "sklearn/svm/classes.py",
+          "symbol": "SVC",
+          "start": 429,
+          "end": 622,
+          "score": 165.909,
+          "why": "named"
+        },
+        {
+          "path": "sklearn/datasets/samples_generator.py",
+          "symbol": "make_classification",
+          "start": 36,
+          "end": 254,
+          "score": 165.687,
+          "why": "named"
+        },
+        {
+          "path": "examples/feature_selection/plot_feature_selection_pipeline.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 40,
+          "score": 143.557,
+          "why": "BM25"
+        },
+        {
+          "path": "sklearn/utils/_show_versions.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 116,
+          "score": 134.621,
+          "why": "BM25"
+        },
+        {
+          "path": "sklearn/pipeline.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 931,
+          "score": 133.654,
+          "why": "BM25"
+        },
+        {
+          "path": "examples/svm/plot_svm_anova.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 56,
+          "score": 104.722,
+          "why": "BM25"
+        },
+        {
+          "path": "examples/preprocessing/plot_discretization_classification.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 192,
+          "score": 97.025,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 49,
+      "hits": [
+        {
+          "path": "sklearn/pipeline.py",
+          "symbol": "Pipeline.__init__",
+          "start": 129,
+          "end": 132,
+          "why": "constructor",
+          "score": 1.50327
+        },
+        {
+          "path": "sklearn/datasets/samples_generator.py",
+          "symbol": "make_classification",
+          "start": 36,
+          "end": 254,
+          "why": "lex",
+          "score": 1.42228
+        },
+        {
+          "path": "sklearn/svm/classes.py",
+          "symbol": "SVC",
+          "start": 429,
+          "end": 622,
+          "why": "lex",
+          "score": 1.42228
+        },
+        {
+          "path": "sklearn/pipeline.py",
+          "symbol": "Pipeline",
+          "start": 29,
+          "end": 562,
+          "why": "lex",
+          "score": 1.0
+        },
+        {
+          "path": "sklearn/pipeline.py",
+          "symbol": "Pipeline._validate_steps",
+          "start": 162,
+          "end": 188,
+          "score": 1.0,
+          "why": "lite"
+        },
+        {
+          "path": "sklearn/utils/_show_versions.py",
+          "symbol": "_get_blas_info",
+          "start": 71,
+          "end": 96,
+          "why": "lex",
+          "score": 0.73579
+        },
+        {
+          "path": "examples/feature_selection/plot_feature_selection_pipeline.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 40,
+          "score": 0.54348,
+          "why": "lite"
+        },
+        {
+          "path": "sklearn/model_selection/_split.py",
+          "symbol": "train_test_split",
+          "start": 2078,
+          "end": 2217,
+          "why": "lex",
+          "score": 0.51848
+        }
+      ]
+    }
+  },
+  {
+    "issue": "scikit-learn__scikit-learn-14894",
+    "split": "test30",
+    "targets": [
+      [
+        "sklearn/svm/base.py",
+        "BaseLibSVM._sparse_fit",
+        261
+      ]
+    ],
+    "text": "sklearn/svm/base.py:106-212 BaseLibSVM.fit [frame]\nsklearn/svm/base.py:296-313 BaseLibSVM.predict [frame]\nsklearn/svm/base.py:261-294 BaseLibSVM._sparse_fit [frame]",
+    "lite_text": "#1 sklearn/svm/base.py:1-952 <module> (traceback)\n#2 sklearn/svm/base.py:261-294 BaseLibSVM._sparse_fit (class → method)\n#3 sklearn/svm/base.py:106-212 BaseLibSVM.fit (traceback)\nIssue call: sklearn/utils/_show_versions.py:73-85 show_versions",
+    "seconds": {
+      "Lite": 1.453,
+      "Hybrid": 3.875
+    },
+    "Original": {
+      "rank": 5,
+      "tokens": 13595,
+      "hits": [
+        {
+          "path": "sklearn/svm/base.py",
+          "symbol": "BaseLibSVM",
+          "start": 58
+        },
+        {
+          "path": "sklearn/svm/base.py",
+          "symbol": "BaseLibSVM.fit",
+          "start": 106
+        },
+        {
+          "path": "sklearn/svm/classes.py",
+          "symbol": "SVR",
+          "start": 858
+        },
+        {
+          "path": "sklearn/svm/classes.py",
+          "symbol": "NuSVR",
+          "start": 993
+        },
+        {
+          "path": "sklearn/svm/base.py",
+          "symbol": "BaseLibSVM._sparse_fit",
+          "start": 261
+        },
+        {
+          "path": "sklearn/linear_model/base.py",
+          "symbol": "LinearClassifierMixin",
+          "start": 237
+        },
+        {
+          "path": "sklearn/base.py",
+          "symbol": "BaseEstimator",
+          "start": 132
+        },
+        {
+          "path": "sklearn/preprocessing/data.py",
+          "symbol": "KernelCenterer",
+          "start": 1933
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 2,
+      "tokens": 77,
+      "hits": [
+        {
+          "path": "sklearn/svm/base.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 952,
+          "score": 245.062,
+          "why": "traceback"
+        },
+        {
+          "path": "sklearn/svm/base.py",
+          "symbol": "BaseLibSVM._sparse_fit",
+          "start": 261,
+          "end": 294,
+          "score": 242.894,
+          "why": "class → method"
+        },
+        {
+          "path": "sklearn/svm/base.py",
+          "symbol": "BaseLibSVM.fit",
+          "start": 106,
+          "end": 212,
+          "score": 207.307,
+          "why": "traceback"
+        },
+        {
+          "path": "sklearn/svm/classes.py",
+          "symbol": "SVR",
+          "start": 858,
+          "end": 990,
+          "score": 171.837,
+          "why": "BM25"
+        },
+        {
+          "path": "sklearn/svm/classes.py",
+          "symbol": "NuSVR",
+          "start": 993,
+          "end": 1115,
+          "score": 170.276,
+          "why": "BM25"
+        },
+        {
+          "path": "sklearn/linear_model/base.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 572,
+          "score": 160.26,
+          "why": "traceback"
+        },
+        {
+          "path": "sklearn/neighbors/base.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 1166,
+          "score": 156.759,
+          "why": "traceback"
+        },
+        {
+          "path": "sklearn/ensemble/base.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 273,
+          "score": 150.973,
+          "why": "traceback"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 3,
+      "tokens": 57,
+      "hits": [
+        {
+          "path": "sklearn/svm/base.py",
+          "symbol": "BaseLibSVM.fit",
+          "start": 106,
+          "end": 212,
+          "why": "frame",
+          "score": 4.02228
+        },
+        {
+          "path": "sklearn/svm/base.py",
+          "symbol": "BaseLibSVM.predict",
+          "start": 296,
+          "end": 313,
+          "why": "frame",
+          "score": 2.35992
+        },
+        {
+          "path": "sklearn/svm/base.py",
+          "symbol": "BaseLibSVM._sparse_fit",
+          "start": 261,
+          "end": 294,
+          "why": "frame",
+          "score": 2.04295
+        },
+        {
+          "path": "sklearn/svm/classes.py",
+          "symbol": "SVR",
+          "start": 858,
+          "end": 990,
+          "why": "lex",
+          "score": 1.1845
+        },
+        {
+          "path": "sklearn/svm/classes.py",
+          "symbol": "NuSVR",
+          "start": 993,
+          "end": 1115,
+          "why": "lex",
+          "score": 1.01518
+        },
+        {
+          "path": "sklearn/svm/base.py",
+          "symbol": "BaseLibSVM",
+          "start": 58,
+          "end": 500,
+          "why": "lex",
+          "score": 1.0
+        },
+        {
+          "path": "sklearn/svm/base.py",
+          "symbol": "BaseLibSVM._dense_fit",
+          "start": 232,
+          "end": 259,
+          "why": "lex",
+          "score": 0.63629
+        },
+        {
+          "path": "sklearn/svm/classes.py",
+          "symbol": "OneClassSVM",
+          "start": 1118,
+          "end": 1309,
+          "why": "lex",
+          "score": 0.33784
+        }
+      ]
+    }
+  },
+  {
+    "issue": "sphinx-doc__sphinx-7686",
+    "split": "test30",
+    "targets": [
+      [
+        "sphinx/ext/autosummary/generate.py",
+        "generate_autosummary_content",
+        179
+      ]
+    ],
+    "text": "sphinx/ext/autosummary/generate.py:293-386 generate_autosummary_docs [lex]\nsphinx/ext/autosummary/generate.py:523-562 get_parser [lex]\nsphinx/ext/autosummary/__init__.py:285-362 Autosummary.get_items [lex]",
+    "lite_text": "#1 sphinx/ext/autosummary/__init__.py:285-362 Autosummary.get_items (class → method)\n#2 sphinx/ext/autosummary/generate.py:293-386 generate_autosummary_docs (BM25)\n#3 sphinx/ext/autosummary/generate.py:1-585 <module> (BM25)\n#1 used by: sphinx/ext/autosummary/__init__.py:238 Autosummary.run",
+    "seconds": {
+      "Lite": 0.828,
+      "Hybrid": 2.344
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 10870,
+      "hits": [
+        {
+          "path": "sphinx/ext/autosummary/__init__.py",
+          "symbol": "Autosummary",
+          "start": 219
+        },
+        {
+          "path": "tests/roots/test-ext-autosummary-imported_members/conf.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "tests/roots/test-ext-autosummary-template/conf.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "sphinx/ext/autosummary/generate.py",
+          "symbol": "generate_autosummary_docs",
+          "start": 293
+        },
+        {
+          "path": "sphinx/ext/autosummary/generate.py",
+          "symbol": "AutosummaryRenderer",
+          "start": 121
+        },
+        {
+          "path": "sphinx/ext/autosummary/generate.py",
+          "symbol": "get_parser",
+          "start": 523
+        },
+        {
+          "path": "sphinx/__init__.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "sphinx/ext/autodoc/__init__.py",
+          "symbol": "Documenter.generate",
+          "start": 723
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 6,
+      "tokens": 91,
+      "hits": [
+        {
+          "path": "sphinx/ext/autosummary/__init__.py",
+          "symbol": "Autosummary.get_items",
+          "start": 285,
+          "end": 362,
+          "score": 165.159,
+          "why": "class → method"
+        },
+        {
+          "path": "sphinx/ext/autosummary/generate.py",
+          "symbol": "generate_autosummary_docs",
+          "start": 293,
+          "end": 386,
+          "score": 89.635,
+          "why": "BM25"
+        },
+        {
+          "path": "sphinx/ext/autosummary/generate.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 585,
+          "score": 88.957,
+          "why": "BM25"
+        },
+        {
+          "path": "sphinx/ext/autosummary/generate.py",
+          "symbol": "get_parser",
+          "start": 523,
+          "end": 562,
+          "score": 88.373,
+          "why": "BM25"
+        },
+        {
+          "path": "sphinx/ext/autosummary/generate.py",
+          "symbol": "AutosummaryRenderer.__init__",
+          "start": 124,
+          "end": 149,
+          "score": 87.088,
+          "why": "class → method"
+        },
+        {
+          "path": "sphinx/ext/autosummary/generate.py",
+          "symbol": "generate_autosummary_content",
+          "start": 179,
+          "end": 290,
+          "score": 83.902,
+          "why": "BM25"
+        },
+        {
+          "path": "sphinx/ext/apidoc.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 528,
+          "score": 81.818,
+          "why": "BM25"
+        },
+        {
+          "path": "sphinx/ext/autosummary/__init__.py",
+          "symbol": "process_generate_options",
+          "start": 722,
+          "end": 756,
+          "score": 79.631,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 5,
+      "tokens": 60,
+      "hits": [
+        {
+          "path": "sphinx/ext/autosummary/generate.py",
+          "symbol": "generate_autosummary_docs",
+          "start": 293,
+          "end": 386,
+          "why": "lex",
+          "score": 1.5625
+        },
+        {
+          "path": "sphinx/ext/autosummary/generate.py",
+          "symbol": "get_parser",
+          "start": 523,
+          "end": 562,
+          "why": "lex",
+          "score": 1.1845
+        },
+        {
+          "path": "sphinx/ext/autosummary/__init__.py",
+          "symbol": "Autosummary.get_items",
+          "start": 285,
+          "end": 362,
+          "why": "lex",
+          "score": 1.17953
+        },
+        {
+          "path": "sphinx/ext/autosummary/__init__.py",
+          "symbol": "Autosummary",
+          "start": 219,
+          "end": 431,
+          "why": "lex",
+          "score": 1.05
+        },
+        {
+          "path": "sphinx/ext/autosummary/generate.py",
+          "symbol": "generate_autosummary_content",
+          "start": 179,
+          "end": 290,
+          "why": "lex",
+          "score": 0.88836
+        },
+        {
+          "path": "sphinx/ext/autosummary/generate.py",
+          "symbol": "AutosummaryRenderer.__init__",
+          "start": 124,
+          "end": 149,
+          "why": "lex",
+          "score": 0.84483
+        },
+        {
+          "path": "sphinx/ext/autosummary/__init__.py",
+          "symbol": "process_generate_options",
+          "start": 722,
+          "end": 756,
+          "why": "lex",
+          "score": 0.8045
+        },
+        {
+          "path": "sphinx/ext/autosummary/generate.py",
+          "symbol": "find_autosummary_in_lines",
+          "start": 428,
+          "end": 520,
+          "why": "lex",
+          "score": 0.62193
+        }
+      ]
+    }
+  },
+  {
+    "issue": "sphinx-doc__sphinx-8721",
+    "split": "test30",
+    "targets": [
+      [
+        "sphinx/ext/viewcode.py",
+        "collect_pages",
+        181
+      ]
+    ],
+    "text": "sphinx/ext/viewcode.py:279-295 setup [lex]\nsphinx/cmd/quickstart.py:467-549 get_parser [lex]\nsphinx/ext/viewcode.py:181-276 collect_pages [lex]",
+    "lite_text": "#1 sphinx/ext/viewcode.py:279-295 setup (BM25)\n#2 sphinx/ext/viewcode.py:1-295 <module> (BM25)\n#3 sphinx/cmd/quickstart.py:467-549 get_parser (BM25)",
+    "seconds": {
+      "Lite": 0.781,
+      "Hybrid": 2.109
+    },
+    "Original": {
+      "rank": 4,
+      "tokens": 11644,
+      "hits": [
+        {
+          "path": "sphinx/ext/viewcode.py",
+          "symbol": "setup",
+          "start": 279
+        },
+        {
+          "path": "sphinx/cmd/quickstart.py",
+          "symbol": "get_parser",
+          "start": 467
+        },
+        {
+          "path": "sphinx/cmd/quickstart.py",
+          "symbol": "<module>",
+          "start": 47
+        },
+        {
+          "path": "sphinx/ext/viewcode.py",
+          "symbol": "collect_pages",
+          "start": 181
+        },
+        {
+          "path": "sphinx/builders/_epub_base.py",
+          "symbol": "EpubBuilder.build_content",
+          "start": 508
+        },
+        {
+          "path": "sphinx/ext/apidoc.py",
+          "symbol": "get_parser",
+          "start": 347
+        },
+        {
+          "path": "sphinx/__init__.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "sphinx/builders/html/__init__.py",
+          "symbol": "StandaloneHTMLBuilder.gen_additional_pages",
+          "start": 649
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 4,
+      "tokens": 56,
+      "hits": [
+        {
+          "path": "sphinx/ext/viewcode.py",
+          "symbol": "setup",
+          "start": 279,
+          "end": 295,
+          "score": 68.184,
+          "why": "BM25"
+        },
+        {
+          "path": "sphinx/ext/viewcode.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 295,
+          "score": 59.415,
+          "why": "BM25"
+        },
+        {
+          "path": "sphinx/cmd/quickstart.py",
+          "symbol": "get_parser",
+          "start": 467,
+          "end": 549,
+          "score": 56.526,
+          "why": "BM25"
+        },
+        {
+          "path": "sphinx/ext/viewcode.py",
+          "symbol": "collect_pages",
+          "start": 181,
+          "end": 276,
+          "score": 53.305,
+          "why": "BM25"
+        },
+        {
+          "path": "doc/conf.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 165,
+          "score": 52.934,
+          "why": "BM25"
+        },
+        {
+          "path": "sphinx/cmd/make_mode.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 166,
+          "score": 50.004,
+          "why": "BM25"
+        },
+        {
+          "path": "sphinx/ext/apidoc.py",
+          "symbol": "get_parser",
+          "start": 347,
+          "end": 441,
+          "score": 48.961,
+          "why": "BM25"
+        },
+        {
+          "path": "sphinx/builders/_epub_base.py",
+          "symbol": "EpubBuilder.build_content",
+          "start": 508,
+          "end": 625,
+          "score": 48.473,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 3,
+      "tokens": 46,
+      "hits": [
+        {
+          "path": "sphinx/ext/viewcode.py",
+          "symbol": "setup",
+          "start": 279,
+          "end": 295,
+          "why": "lex",
+          "score": 2.0
+        },
+        {
+          "path": "sphinx/cmd/quickstart.py",
+          "symbol": "get_parser",
+          "start": 467,
+          "end": 549,
+          "why": "lex",
+          "score": 1.42228
+        },
+        {
+          "path": "sphinx/ext/viewcode.py",
+          "symbol": "collect_pages",
+          "start": 181,
+          "end": 276,
+          "why": "lex",
+          "score": 1.1845
+        },
+        {
+          "path": "sphinx/builders/_epub_base.py",
+          "symbol": "EpubBuilder.build_content",
+          "start": 508,
+          "end": 625,
+          "why": "lex",
+          "score": 0.80954
+        },
+        {
+          "path": "sphinx/ext/apidoc.py",
+          "symbol": "get_parser",
+          "start": 347,
+          "end": 441,
+          "why": "lex",
+          "score": 0.7898
+        },
+        {
+          "path": "sphinx/ext/viewcode.py",
+          "symbol": "doctree_read",
+          "start": 53,
+          "end": 123,
+          "why": "lex",
+          "score": 0.68178
+        },
+        {
+          "path": "sphinx/ext/apidoc.py",
+          "symbol": "main",
+          "start": 444,
+          "end": 516,
+          "why": "lex",
+          "score": 0.5718
+        },
+        {
+          "path": "sphinx/cmd/quickstart.py",
+          "symbol": "<module>",
+          "start": 47,
+          "end": 58,
+          "why": "lex",
+          "score": 0.54348
+        }
+      ]
+    }
+  },
+  {
+    "issue": "sympy__sympy-12419",
+    "split": "test30",
+    "targets": [
+      [
+        "sympy/matrices/expressions/matexpr.py",
+        "Identity._entry",
+        478
+      ],
+      [
+        "sympy/matrices/expressions/matexpr.py",
+        "MatrixElement._eval_derivative",
+        368
+      ]
+    ],
+    "text": "sympy/assumptions/ask.py:796-828 AssumptionKeys.orthogonal [lex]\nsympy/assumptions/ask.py:831-860 AssumptionKeys.unitary [lex]\nsympy/solvers/solvers.py:2115-2310 solve_linear_system [lex]",
+    "lite_text": "#1 sympy/assumptions/ask.py:796-828 AssumptionKeys.orthogonal (BM25)\n#2 sympy/assumptions/ask.py:831-860 AssumptionKeys.unitary (BM25)\n#3 sympy/solvers/solvers.py:2115-2310 solve_linear_system (BM25)\nIssue call: sympy/assumptions/assume.py:201-223 assuming",
+    "seconds": {
+      "Lite": 2.813,
+      "Hybrid": 9.016
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 14212,
+      "hits": [
+        {
+          "path": "sympy/assumptions/ask.py",
+          "symbol": "AssumptionKeys.orthogonal",
+          "start": 796
+        },
+        {
+          "path": "sympy/assumptions/ask.py",
+          "symbol": "AssumptionKeys.unitary",
+          "start": 831
+        },
+        {
+          "path": "sympy/solvers/solvers.py",
+          "symbol": "solve_linear_system",
+          "start": 2115
+        },
+        {
+          "path": "sympy/matrices/matrices.py",
+          "symbol": "MatrixProperties.is_anti_symmetric",
+          "start": 707
+        },
+        {
+          "path": "sympy/physics/quantum/identitysearch.py",
+          "symbol": "is_scalar_sparse_matrix",
+          "start": 31
+        },
+        {
+          "path": "sympy/matrices/matrices.py",
+          "symbol": "_find_reasonable_pivot",
+          "start": 5099
+        },
+        {
+          "path": "sympy/core/power.py",
+          "symbol": "Pow",
+          "start": 102
+        },
+        {
+          "path": "sympy/core/function.py",
+          "symbol": "Derivative.__new__",
+          "start": 1060
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 91,
+      "hits": [
+        {
+          "path": "sympy/assumptions/ask.py",
+          "symbol": "AssumptionKeys.orthogonal",
+          "start": 796,
+          "end": 828,
+          "score": 83.421,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/assumptions/ask.py",
+          "symbol": "AssumptionKeys.unitary",
+          "start": 831,
+          "end": 860,
+          "score": 81.086,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/solvers/solvers.py",
+          "symbol": "solve_linear_system",
+          "start": 2115,
+          "end": 2310,
+          "score": 79.396,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/physics/quantum/identitysearch.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 850,
+          "score": 78.297,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/matrices/matrices.py",
+          "symbol": "MatrixProperties.is_anti_symmetric",
+          "start": 707,
+          "end": 776,
+          "score": 77.213,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/matrices/expressions/transpose.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 97,
+          "score": 75.518,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/matrices/expressions/inverse.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 90,
+          "score": 75.094,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/physics/quantum/identitysearch.py",
+          "symbol": "is_scalar_sparse_matrix",
+          "start": 31,
+          "end": 116,
+          "score": 74.983,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 64,
+      "hits": [
+        {
+          "path": "sympy/assumptions/ask.py",
+          "symbol": "AssumptionKeys.orthogonal",
+          "start": 796,
+          "end": 828,
+          "why": "lex",
+          "score": 2.0
+        },
+        {
+          "path": "sympy/assumptions/ask.py",
+          "symbol": "AssumptionKeys.unitary",
+          "start": 831,
+          "end": 860,
+          "why": "lex",
+          "score": 1.5625
+        },
+        {
+          "path": "sympy/solvers/solvers.py",
+          "symbol": "solve_linear_system",
+          "start": 2115,
+          "end": 2310,
+          "why": "lex",
+          "score": 1.28205
+        },
+        {
+          "path": "sympy/matrices/matrices.py",
+          "symbol": "MatrixProperties.is_anti_symmetric",
+          "start": 707,
+          "end": 776,
+          "why": "lex",
+          "score": 1.01518
+        },
+        {
+          "path": "sympy/matrices/expressions/matmul.py",
+          "symbol": "refine_MatMul",
+          "start": 256,
+          "end": 287,
+          "why": "lex",
+          "score": 0.75579
+        },
+        {
+          "path": "sympy/physics/quantum/identitysearch.py",
+          "symbol": "is_scalar_sparse_matrix",
+          "start": 31,
+          "end": 116,
+          "why": "lex",
+          "score": 0.7545
+        },
+        {
+          "path": "sympy/matrices/matrices.py",
+          "symbol": "_find_reasonable_pivot",
+          "start": 5099,
+          "end": 5200,
+          "why": "lex",
+          "score": 0.61823
+        },
+        {
+          "path": "sympy/core/function.py",
+          "symbol": "Derivative.__new__",
+          "start": 1060,
+          "end": 1223,
+          "why": "lex",
+          "score": 0.588
+        }
+      ]
+    }
+  },
+  {
+    "issue": "sympy__sympy-13971",
+    "split": "test30",
+    "targets": [
+      [
+        "sympy/printing/latex.py",
+        "LatexPrinter._print_SeqFormula",
+        1647
+      ]
+    ],
+    "text": "sympy/series/sequences.py:602-711 SeqFormula [name]\nsympy/core/symbol.py:489-699 symbols [lex]\nsympy/interactive/printing.py:250-435 init_printing [lex]",
+    "lite_text": "#1 sympy/series/sequences.py:642-679 SeqFormula.__new__ (class → method)\n#2 sympy/core/symbol.py:489-699 symbols (named)\n#3 sympy/interactive/printing.py:250-435 init_printing (named)\nIssue call: sympy/series/sequences.py:602-711 SeqFormula",
+    "seconds": {
+      "Lite": 2.938,
+      "Hybrid": 18.578
+    },
+    "Original": {
+      "rank": 8,
+      "tokens": 11513,
+      "hits": [
+        {
+          "path": "sympy/series/sequences.py",
+          "symbol": "SeqFormula",
+          "start": 602
+        },
+        {
+          "path": "sympy/core/symbol.py",
+          "symbol": "symbols",
+          "start": 489
+        },
+        {
+          "path": "sympy/interactive/printing.py",
+          "symbol": "init_printing",
+          "start": 250
+        },
+        {
+          "path": "sympy/polys/polyoptions.py",
+          "symbol": "Symbols",
+          "start": 695
+        },
+        {
+          "path": "sympy/printing/tests/test_latex.py",
+          "symbol": "test_latex_sequences",
+          "start": 619
+        },
+        {
+          "path": "sympy/series/sequences.py",
+          "symbol": "SeqBase.__sub__",
+          "start": 222
+        },
+        {
+          "path": "sympy/utilities/iterables.py",
+          "symbol": "minlex",
+          "start": 2035
+        },
+        {
+          "path": "sympy/printing/latex.py",
+          "symbol": "LatexPrinter._print_SeqFormula",
+          "start": 1647
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 74,
+      "hits": [
+        {
+          "path": "sympy/series/sequences.py",
+          "symbol": "SeqFormula.__new__",
+          "start": 642,
+          "end": 679,
+          "score": 166.321,
+          "why": "class → method"
+        },
+        {
+          "path": "sympy/core/symbol.py",
+          "symbol": "symbols",
+          "start": 489,
+          "end": 699,
+          "score": 159.286,
+          "why": "named"
+        },
+        {
+          "path": "sympy/interactive/printing.py",
+          "symbol": "init_printing",
+          "start": 250,
+          "end": 435,
+          "score": 142.81,
+          "why": "named"
+        },
+        {
+          "path": "sympy/polys/polyoptions.py",
+          "symbol": "Symbols",
+          "start": 695,
+          "end": 709,
+          "score": 110.293,
+          "why": "named"
+        },
+        {
+          "path": "sympy/series/sequences.py",
+          "symbol": "SeqAdd.reduce",
+          "start": 872,
+          "end": 905,
+          "score": 59.657,
+          "why": "class → method"
+        },
+        {
+          "path": "sympy/series/sequences.py",
+          "symbol": "SeqMul.reduce",
+          "start": 979,
+          "end": 1012,
+          "score": 58.909,
+          "why": "class → method"
+        },
+        {
+          "path": "sympy/series/sequences.py",
+          "symbol": "SeqBase.__sub__",
+          "start": 222,
+          "end": 237,
+          "score": 58.351,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/series/sequences.py",
+          "symbol": "SeqBase.__mul__",
+          "start": 256,
+          "end": 272,
+          "score": 58.186,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 47,
+      "hits": [
+        {
+          "path": "sympy/series/sequences.py",
+          "symbol": "SeqFormula",
+          "start": 602,
+          "end": 711,
+          "why": "name",
+          "score": 1.65
+        },
+        {
+          "path": "sympy/core/symbol.py",
+          "symbol": "symbols",
+          "start": 489,
+          "end": 699,
+          "why": "lex",
+          "score": 1.6125
+        },
+        {
+          "path": "sympy/interactive/printing.py",
+          "symbol": "init_printing",
+          "start": 250,
+          "end": 435,
+          "why": "lex",
+          "score": 1.28205
+        },
+        {
+          "path": "sympy/series/sequences.py",
+          "symbol": "SeqFormula.__new__",
+          "start": 642,
+          "end": 679,
+          "why": "lex",
+          "score": 1.19231
+        },
+        {
+          "path": "sympy/polys/polyoptions.py",
+          "symbol": "Symbols",
+          "start": 695,
+          "end": 709,
+          "why": "lex",
+          "score": 1.08696
+        },
+        {
+          "path": "sympy/series/sequences.py",
+          "symbol": "SeqBase.__sub__",
+          "start": 222,
+          "end": 237,
+          "why": "lex",
+          "score": 0.84483
+        },
+        {
+          "path": "sympy/series/sequences.py",
+          "symbol": "SeqBase.__add__",
+          "start": 201,
+          "end": 216,
+          "why": "lex",
+          "score": 0.72531
+        },
+        {
+          "path": "sympy/series/sequences.py",
+          "symbol": "SeqBase.__mul__",
+          "start": 256,
+          "end": 272,
+          "why": "lex",
+          "score": 0.71097
+        }
+      ]
+    }
+  },
+  {
+    "issue": "sympy__sympy-16503",
+    "split": "test30",
+    "targets": [
+      [
+        "sympy/printing/pretty/pretty.py",
+        "PrettyPrinter._print_Sum",
+        535
+      ]
+    ],
+    "text": "sympy/printing/pretty/pretty.py:535-634 PrettyPrinter._print_Sum [lex]\nsympy/utilities/runtests.py:891-946 split_list [lex]\nsympy/printing/pretty/pretty.py:899-997 PrettyPrinter._print_BasisDependent [lex]",
+    "lite_text": "#1 sympy/utilities/runtests.py:891-946 split_list (BM25)\n#2 sympy/printing/pretty/pretty.py:535-634 PrettyPrinter._print_Sum (BM25)\n#3 sympy/printing/pretty/pretty.py:899-997 PrettyPrinter._print_BasisDependent (BM25)",
+    "seconds": {
+      "Lite": 3.031,
+      "Hybrid": 16.547
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 12521,
+      "hits": [
+        {
+          "path": "sympy/printing/pretty/pretty.py",
+          "symbol": "PrettyPrinter._print_Sum",
+          "start": 535
+        },
+        {
+          "path": "sympy/utilities/runtests.py",
+          "symbol": "split_list",
+          "start": 891
+        },
+        {
+          "path": "sympy/printing/pretty/pretty.py",
+          "symbol": "PrettyPrinter._print_BasisDependent",
+          "start": 899
+        },
+        {
+          "path": "sympy/printing/pretty/pretty.py",
+          "symbol": "PrettyPrinter._print_Mul",
+          "start": 1645
+        },
+        {
+          "path": "sympy/printing/pretty/pretty.py",
+          "symbol": "PrettyPrinter._print_Add",
+          "start": 1574
+        },
+        {
+          "path": "sympy/physics/quantum/hilbert.py",
+          "symbol": "DirectSumHilbertSpace",
+          "start": 439
+        },
+        {
+          "path": "sympy/core/function.py",
+          "symbol": "Function._eval_evalf",
+          "start": 528
+        },
+        {
+          "path": "sympy/interactive/printing.py",
+          "symbol": "init_printing",
+          "start": 271
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 2,
+      "tokens": 71,
+      "hits": [
+        {
+          "path": "sympy/utilities/runtests.py",
+          "symbol": "split_list",
+          "start": 891,
+          "end": 946,
+          "score": 44.733,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/printing/pretty/pretty.py",
+          "symbol": "PrettyPrinter._print_Sum",
+          "start": 535,
+          "end": 634,
+          "score": 44.281,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/printing/pretty/pretty.py",
+          "symbol": "PrettyPrinter._print_BasisDependent",
+          "start": 899,
+          "end": 997,
+          "score": 40.567,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/concrete/summations.py",
+          "symbol": "Sum.euler_maclaurin",
+          "start": 619,
+          "end": 721,
+          "score": 39.081,
+          "why": "class → method"
+        },
+        {
+          "path": "sympy/printing/pretty/pretty.py",
+          "symbol": "PrettyPrinter._print_Mul",
+          "start": 1645,
+          "end": 1700,
+          "score": 38.56,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/physics/quantum/hilbert.py",
+          "symbol": "DirectSumHilbertSpace._pretty",
+          "start": 518,
+          "end": 534,
+          "score": 38.002,
+          "why": "class → method"
+        },
+        {
+          "path": "sympy/printing/pretty/pretty.py",
+          "symbol": "PrettyPrinter._print_Add",
+          "start": 1574,
+          "end": 1643,
+          "score": 36.863,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/concrete/summations.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 1193,
+          "score": 36.846,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 62,
+      "hits": [
+        {
+          "path": "sympy/printing/pretty/pretty.py",
+          "symbol": "PrettyPrinter._print_Sum",
+          "start": 535,
+          "end": 634,
+          "why": "lex",
+          "score": 1.78125
+        },
+        {
+          "path": "sympy/utilities/runtests.py",
+          "symbol": "split_list",
+          "start": 891,
+          "end": 946,
+          "why": "lex",
+          "score": 1.78125
+        },
+        {
+          "path": "sympy/printing/pretty/pretty.py",
+          "symbol": "PrettyPrinter._print_BasisDependent",
+          "start": 899,
+          "end": 997,
+          "why": "lex",
+          "score": 1.28205
+        },
+        {
+          "path": "sympy/printing/pretty/pretty.py",
+          "symbol": "PrettyPrinter._print_Mul",
+          "start": 1645,
+          "end": 1700,
+          "why": "lex",
+          "score": 1.01518
+        },
+        {
+          "path": "sympy/printing/pretty/pretty.py",
+          "symbol": "PrettyPrinter._print_Add",
+          "start": 1574,
+          "end": 1643,
+          "why": "lex",
+          "score": 0.74627
+        },
+        {
+          "path": "sympy/matrices/matrices.py",
+          "symbol": "MatrixBase.norm",
+          "start": 3858,
+          "end": 3956,
+          "why": "lex",
+          "score": 0.64648
+        },
+        {
+          "path": "sympy/physics/quantum/hilbert.py",
+          "symbol": "DirectSumHilbertSpace._pretty",
+          "start": 518,
+          "end": 534,
+          "why": "lex",
+          "score": 0.56202
+        },
+        {
+          "path": "sympy/concrete/summations.py",
+          "symbol": "summation",
+          "start": 803,
+          "end": 847,
+          "why": "lex",
+          "score": 0.55374
+        }
+      ]
+    }
+  },
+  {
+    "issue": "sympy__sympy-21627",
+    "split": "test30",
+    "targets": [
+      [
+        "sympy/functions/elementary/complexes.py",
+        "Abs.eval",
+        529
+      ]
+    ],
+    "text": "sympy/functions/combinatorial/factorials.py:429-449 factorial2.eval [lex]\nsympy/plotting/plot.py:674-768 LineOver1DRangeSeries.get_points [lex]\nsympy/calculus/singularities.py:112-156 monotonicity_helper [lex]",
+    "lite_text": "#1 sympy/functions/combinatorial/factorials.py:429-449 factorial2.eval (BM25)\n#2 sympy/plotting/plot.py:674-768 LineOver1DRangeSeries.get_points (BM25)\n#3 sympy/calculus/singularities.py:112-156 monotonicity_helper (BM25)\nIssue call: sympy/core/sympify.py:92-476 sympify",
+    "seconds": {
+      "Lite": 4.063,
+      "Hybrid": 20.562
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 12501,
+      "hits": [
+        {
+          "path": "sympy/functions/combinatorial/factorials.py",
+          "symbol": "factorial2.eval",
+          "start": 429
+        },
+        {
+          "path": "sympy/utilities/tests/test_wester.py",
+          "symbol": "test_Y11",
+          "start": 2938
+        },
+        {
+          "path": "sympy/plotting/plot.py",
+          "symbol": "LineOver1DRangeSeries.get_points",
+          "start": 674
+        },
+        {
+          "path": "sympy/plotting/plot.py",
+          "symbol": "LineOver1DRangeSeries",
+          "start": 654
+        },
+        {
+          "path": "sympy/calculus/singularities.py",
+          "symbol": "monotonicity_helper",
+          "start": 112
+        },
+        {
+          "path": "sympy/plotting/plot.py",
+          "symbol": "Parametric2DLineSeries",
+          "start": 788
+        },
+        {
+          "path": "sympy/plotting/experimental_lambdify.py",
+          "symbol": "lambdify",
+          "start": 148
+        },
+        {
+          "path": "sympy/core/sympify.py",
+          "symbol": "sympify",
+          "start": 92
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 89,
+      "hits": [
+        {
+          "path": "sympy/functions/combinatorial/factorials.py",
+          "symbol": "factorial2.eval",
+          "start": 429,
+          "end": 449,
+          "score": 51.118,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/plotting/plot.py",
+          "symbol": "LineOver1DRangeSeries.get_points",
+          "start": 674,
+          "end": 768,
+          "score": 47.292,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/calculus/singularities.py",
+          "symbol": "monotonicity_helper",
+          "start": 112,
+          "end": 156,
+          "score": 45.761,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/plotting/plot.py",
+          "symbol": "Parametric2DLineSeries.get_points",
+          "start": 825,
+          "end": 925,
+          "score": 45.344,
+          "why": "class → method"
+        },
+        {
+          "path": "sympy/plotting/experimental_lambdify.py",
+          "symbol": "lambdify.__call__",
+          "start": 172,
+          "end": 196,
+          "score": 45.27,
+          "why": "class → method"
+        },
+        {
+          "path": "sympy/polys/polyerrors.py",
+          "symbol": "PolynomialDivisionFailed.__str__",
+          "start": 38,
+          "end": 55,
+          "score": 44.791,
+          "why": "class → method"
+        },
+        {
+          "path": "sympy/core/sympify.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 613,
+          "score": 43.68,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/printing/dot.py",
+          "symbol": "dotprint",
+          "start": 186,
+          "end": 294,
+          "score": 43.452,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 62,
+      "hits": [
+        {
+          "path": "sympy/functions/combinatorial/factorials.py",
+          "symbol": "factorial2.eval",
+          "start": 429,
+          "end": 449,
+          "why": "lex",
+          "score": 2.0
+        },
+        {
+          "path": "sympy/plotting/plot.py",
+          "symbol": "LineOver1DRangeSeries.get_points",
+          "start": 674,
+          "end": 768,
+          "why": "lex",
+          "score": 1.5625
+        },
+        {
+          "path": "sympy/calculus/singularities.py",
+          "symbol": "monotonicity_helper",
+          "start": 112,
+          "end": 156,
+          "why": "lex",
+          "score": 1.1845
+        },
+        {
+          "path": "sympy/plotting/plot.py",
+          "symbol": "Parametric2DLineSeries.get_points",
+          "start": 825,
+          "end": 925,
+          "why": "lex",
+          "score": 0.88132
+        },
+        {
+          "path": "sympy/polys/polyerrors.py",
+          "symbol": "PolynomialDivisionFailed.__str__",
+          "start": 38,
+          "end": 55,
+          "why": "lex",
+          "score": 0.70076
+        },
+        {
+          "path": "sympy/plotting/experimental_lambdify.py",
+          "symbol": "lambdify.__call__",
+          "start": 172,
+          "end": 196,
+          "why": "lex",
+          "score": 0.65611
+        },
+        {
+          "path": "sympy/printing/dot.py",
+          "symbol": "dotprint",
+          "start": 186,
+          "end": 294,
+          "why": "lex",
+          "score": 0.64648
+        },
+        {
+          "path": "sympy/plotting/plot.py",
+          "symbol": "LineOver1DRangeSeries",
+          "start": 654,
+          "end": 786,
+          "why": "lex",
+          "score": 0.64103
+        }
+      ]
+    }
+  },
+  {
+    "issue": "sympy__sympy-24152",
+    "split": "test30",
+    "targets": [
+      [
+        "sympy/physics/quantum/tensorproduct.py",
+        "TensorProduct._eval_expand_tensorproduct",
+        241
+      ]
+    ],
+    "text": "sympy/physics/quantum/tensorproduct.py:241-257 TensorProduct._eval_expand_tensorproduct [API]\nsympy/core/function.py:2493-2822 expand [lex]\nsympy/physics/quantum/qapply.py:30-130 qapply [lex]",
+    "lite_text": "#1 sympy/physics/quantum/tensorproduct.py:241-257 TensorProduct._eval_expand_tensorproduct (named)\n#2 sympy/core/function.py:2493-2822 expand (named)\n#3 sympy/physics/quantum/qapply.py:1-206 <module> (BM25)\nIssue call: sympy/physics/quantum/qapply.py:30-130 qapply",
+    "seconds": {
+      "Lite": 5.016,
+      "Hybrid": 23.672
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 14226,
+      "hits": [
+        {
+          "path": "sympy/physics/quantum/tensorproduct.py",
+          "symbol": "TensorProduct._eval_expand_tensorproduct",
+          "start": 241
+        },
+        {
+          "path": "sympy/core/function.py",
+          "symbol": "expand",
+          "start": 2493
+        },
+        {
+          "path": "sympy/physics/quantum/qapply.py",
+          "symbol": "qapply",
+          "start": 30
+        },
+        {
+          "path": "sympy/physics/quantum/tensorproduct.py",
+          "symbol": "tensor_product_simp_Mul",
+          "start": 270
+        },
+        {
+          "path": "sympy/physics/quantum/tensorproduct.py",
+          "symbol": "TensorProduct",
+          "start": 52
+        },
+        {
+          "path": "sympy/physics/quantum/qapply.py",
+          "symbol": "qapply_Mul",
+          "start": 133
+        },
+        {
+          "path": "sympy/core/operations.py",
+          "symbol": "AssocOp",
+          "start": 19
+        },
+        {
+          "path": "sympy/core/mul.py",
+          "symbol": "Mul.flatten",
+          "start": 198
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 86,
+      "hits": [
+        {
+          "path": "sympy/physics/quantum/tensorproduct.py",
+          "symbol": "TensorProduct._eval_expand_tensorproduct",
+          "start": 241,
+          "end": 257,
+          "score": 213.341,
+          "why": "named"
+        },
+        {
+          "path": "sympy/core/function.py",
+          "symbol": "expand",
+          "start": 2493,
+          "end": 2822,
+          "score": 203.343,
+          "why": "named"
+        },
+        {
+          "path": "sympy/physics/quantum/qapply.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 206,
+          "score": 151.765,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/physics/quantum/qapply.py",
+          "symbol": "qapply",
+          "start": 30,
+          "end": 130,
+          "score": 147.822,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/physics/quantum/tensorproduct.py",
+          "symbol": "tensor_product_simp_Mul",
+          "start": 270,
+          "end": 360,
+          "score": 141.561,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/physics/quantum/tensorproduct.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 420,
+          "score": 141.082,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/physics/quantum/qapply.py",
+          "symbol": "qapply_Mul",
+          "start": 133,
+          "end": 206,
+          "score": 121.432,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/plotting/experimental_lambdify.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 643,
+          "score": 119.851,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 59,
+      "hits": [
+        {
+          "path": "sympy/physics/quantum/tensorproduct.py",
+          "symbol": "TensorProduct._eval_expand_tensorproduct",
+          "start": 241,
+          "end": 257,
+          "why": "API",
+          "score": 5.05
+        },
+        {
+          "path": "sympy/core/function.py",
+          "symbol": "expand",
+          "start": 2493,
+          "end": 2822,
+          "why": "lex",
+          "score": 1.5625
+        },
+        {
+          "path": "sympy/physics/quantum/qapply.py",
+          "symbol": "qapply",
+          "start": 30,
+          "end": 130,
+          "why": "lex",
+          "score": 1.1845
+        },
+        {
+          "path": "sympy/physics/quantum/tensorproduct.py",
+          "symbol": "TensorProduct",
+          "start": 52,
+          "end": 267,
+          "why": "name",
+          "score": 1.1717
+        },
+        {
+          "path": "sympy/physics/quantum/tensorproduct.py",
+          "symbol": "tensor_product_simp_Mul",
+          "start": 270,
+          "end": 360,
+          "why": "lex",
+          "score": 1.06518
+        },
+        {
+          "path": "sympy/physics/quantum/qapply.py",
+          "symbol": "qapply_Mul",
+          "start": 133,
+          "end": 206,
+          "why": "lex",
+          "score": 0.74627
+        },
+        {
+          "path": "sympy/diffgeom/diffgeom.py",
+          "symbol": "TensorProduct",
+          "start": 1318,
+          "end": 1402,
+          "why": "name",
+          "score": 0.73803
+        },
+        {
+          "path": "sympy/polys/polyoptions.py",
+          "symbol": "Expand",
+          "start": 257,
+          "end": 267,
+          "why": "lex",
+          "score": 0.72531
+        }
+      ]
+    }
+  },
+  {
+    "issue": "sympy__sympy-24909",
+    "split": "test30",
+    "targets": [
+      [
+        "sympy/physics/units/prefixes.py",
+        "Prefix.__mul__",
+        81
+      ],
+      [
+        "sympy/physics/units/prefixes.py",
+        "Prefix.__truediv__",
+        99
+      ]
+    ],
+    "text": "sympy/polys/polyutils.py:424-496 PicklableWithSlots [lex]\nsympy/physics/units/prefixes.py:123-153 prefix_unit [lex]\nsympy/simplify/simplify.py:420-760 simplify [lex]",
+    "lite_text": "#1 sympy/physics/units/prefixes.py:1-219 <module> (BM25)\n#2 sympy/plotting/experimental_lambdify.py:1-641 <module> (BM25)\n#3 sympy/physics/units/prefixes.py:81-97 Prefix.__mul__ (class → method)\nIssue call: sympy/physics/units/prefixes.py:11-120 Prefix",
+    "seconds": {
+      "Lite": 3.531,
+      "Hybrid": 12.609
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 13637,
+      "hits": [
+        {
+          "path": "sympy/physics/units/prefixes.py",
+          "symbol": "prefix_unit",
+          "start": 123
+        },
+        {
+          "path": "sympy/polys/polyutils.py",
+          "symbol": "PicklableWithSlots",
+          "start": 424
+        },
+        {
+          "path": "sympy/physics/units/prefixes.py",
+          "symbol": "Prefix",
+          "start": 11
+        },
+        {
+          "path": "sympy/simplify/simplify.py",
+          "symbol": "simplify",
+          "start": 420
+        },
+        {
+          "path": "sympy/physics/units/systems/mks.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "sympy/logic/boolalg.py",
+          "symbol": "BooleanTrue",
+          "start": 253
+        },
+        {
+          "path": "sympy/core/sympify.py",
+          "symbol": "sympify",
+          "start": 101
+        },
+        {
+          "path": "sympy/core/function.py",
+          "symbol": "Function",
+          "start": 380
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 3,
+      "tokens": 91,
+      "hits": [
+        {
+          "path": "sympy/physics/units/prefixes.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 219,
+          "score": 75.801,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/plotting/experimental_lambdify.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 641,
+          "score": 70.21,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/physics/units/prefixes.py",
+          "symbol": "Prefix.__mul__",
+          "start": 81,
+          "end": 97,
+          "score": 63.744,
+          "why": "class → method"
+        },
+        {
+          "path": "sympy/polys/polyutils.py",
+          "symbol": "PicklableWithSlots",
+          "start": 424,
+          "end": 496,
+          "score": 63.611,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/physics/units/prefixes.py",
+          "symbol": "prefix_unit",
+          "start": 123,
+          "end": 153,
+          "score": 62.795,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/physics/units/systems/mks.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 46,
+          "score": 62.441,
+          "why": "BM25"
+        },
+        {
+          "path": "sympy/simplify/simplify.py",
+          "symbol": "simplify",
+          "start": 420,
+          "end": 760,
+          "score": 61.546,
+          "why": "BM25"
+        },
+        {
+          "path": "isympy.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 342,
+          "score": 61.076,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 5,
+      "tokens": 56,
+      "hits": [
+        {
+          "path": "sympy/polys/polyutils.py",
+          "symbol": "PicklableWithSlots",
+          "start": 424,
+          "end": 496,
+          "why": "lex",
+          "score": 1.54348
+        },
+        {
+          "path": "sympy/physics/units/prefixes.py",
+          "symbol": "prefix_unit",
+          "start": 123,
+          "end": 153,
+          "why": "lex",
+          "score": 1.01518
+        },
+        {
+          "path": "sympy/simplify/simplify.py",
+          "symbol": "simplify",
+          "start": 420,
+          "end": 760,
+          "why": "lex",
+          "score": 1.01416
+        },
+        {
+          "path": "sympy/physics/units/prefixes.py",
+          "symbol": "Prefix",
+          "start": 11,
+          "end": 120,
+          "why": "lex",
+          "score": 0.78125
+        },
+        {
+          "path": "sympy/physics/units/prefixes.py",
+          "symbol": "Prefix.__mul__",
+          "start": 81,
+          "end": 97,
+          "score": 0.64103,
+          "why": "lite"
+        },
+        {
+          "path": "sympy/logic/boolalg.py",
+          "symbol": "BooleanTrue",
+          "start": 253,
+          "end": 374,
+          "why": "lex",
+          "score": 0.58865
+        },
+        {
+          "path": "sympy/testing/runtests.py",
+          "symbol": "test",
+          "start": 336,
+          "end": 500,
+          "why": "lex",
+          "score": 0.5672
+        },
+        {
+          "path": "sympy/utilities/enumerative.py",
+          "symbol": "MultisetPartitionTraverser.count_partitions",
+          "start": 1021,
+          "end": 1133,
+          "why": "lex",
+          "score": 0.50095
+        }
+      ]
+    }
+  }
+]

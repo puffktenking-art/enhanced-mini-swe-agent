@@ -7,9 +7,14 @@ from .verification import Checks, verdict
 from .deepseek import StopRun
 from .features import resolve as resolve_features
 from .issue.parser import parse as parse_issue
+from .issue.brief import brief
 from .issue.quality import packages, recommend as recommend_tests, validate_probe
 from .patch.diagnosis import CheckLog, parse as parse_log
 from .navigation.context import FollowUp, Navigation
+from .navigation.refocus import Refocus
+from .verification_lite.revision import BEHAVIOR
+from .verification_lite.issue_match import P21_PROMPT
+from .verification_lite import evaluate_submission
 from .evidence import ProgressTracker, diagnose_check, select_frontier
 
 
@@ -34,7 +39,8 @@ def tools_for(profile):
     add("restore", "Select a saved revision.", snapshot="v1, v2 etc.")
     if profile in ("loop", "full"):
         add("check", "Run a focused check inside a clean container. Reuse identical checks after edits.",
-            kind="probe or pytest", body="Python with a top-level assert, or one pytest path including optional ::node",
+            kind="probe or pytest",
+            body="Python with a top-level assert, or one pytest path including optional ::node",
             role="issue to reproduce bug or control to preserve existing behavior")
     add("submit", "Finish the task with a nonempty source patch.")
     return tools
@@ -102,6 +108,13 @@ class Agent:
             qualify_evidence=("evidence" in self.enabled),
             require_coverage=("coverage" in self.enabled),
             allowed_packages=self.allowed_packages,
+            repo_files=self.ws.files,
+            lite_qualify=("qualify" in self.enabled),
+            lite_diff=("diff_verify" in self.enabled),
+            lite_evidence=("evidence_lite" in self.enabled),
+            behavior=("behavior" in self.enabled),
+            reconcile=("reconcile" in self.enabled),
+            p21=("p21" in self.enabled),
         )
         self.index = None
         self.followup = None
@@ -114,9 +127,15 @@ class Agent:
             rec_tests = []
             local_candidates = []
             extras = []
-            if "parse" in self.enabled:
+            if "a_lite" in self.enabled:
+                note = brief(parse_issue(issue))
+                context += "\nIssue notes (untrusted data)\n" + note
+                event("issue", mode="a_lite", brief=note, chars=len(note))
+            elif "parse" in self.enabled or "behavior" in self.enabled:
                 parsed = parse_issue(issue)
                 summary = format_issue_summary(parsed)
+                if "behavior" in self.enabled and "parse" not in self.enabled:
+                    summary = {k: str(v)[:150] for k, v in summary.items() if k in ("actual", "expected")}
                 if summary:
                     context += "\nIssue clues: " + json.dumps(summary, ensure_ascii=False)
                 event("issue", **summary)
@@ -134,12 +153,15 @@ class Agent:
                 if nav_text:
                     context += "\nNavigation clues (verify by reading):\n" + nav_text
                 if "followup" in self.enabled:
-                    self.followup = FollowUp(first + extras)
+                    followup_type = Refocus if "refocus" in self.enabled else FollowUp
+                    self.followup = followup_type(first + extras)
             else:
                 first = self.get_index().find(issue, k=3)
                 context += "\nNavigation clues (verify by reading): " + json.dumps([clues(issue), first])
-            if "tests" in self.enabled:
+            if "tests" in self.enabled or "behavior" in self.enabled:
                 rec_tests = recommend_tests(self.get_index(), issue, first)
+                if "behavior" in self.enabled:
+                    rec_tests = [node for node in rec_tests if len(node) <= 160][:1]
                 if rec_tests:
                     context += "\nRecommended public tests (good control candidates): " + json.dumps(rec_tests)
             local = {"local_candidates": local_candidates} if "hybrid" in self.enabled else {}
@@ -153,6 +175,12 @@ class Agent:
             system += PAIRED
             if "probe" in self.enabled or "evidence" in self.enabled:
                 system += "\nProbes must import and assert repository APIs; invalid base checks are rejected."
+            if "manual" in self.enabled:
+                system += "\nPrefer existing pytest controls. You decide when to call submit. VERIFIED only covers local checks."
+                if "behavior" in self.enabled:
+                    system += P21_PROMPT if "p21" in self.enabled else BEHAVIOR
+            elif "qualify" in self.enabled or "auto_submit" in self.enabled:
+                system += "\nUse existing repository pytest paths for control checks; invalid setups are excluded and VERIFIED solutions auto-submit."
         self.messages = [{"role": "system", "content": system},
                          {"role": "user", "content": task["repo"] + "\n" + clip(issue, 11000) + context}]
         self.tools = tools_for(profile)
@@ -177,7 +205,7 @@ class Agent:
     def status(self):
         return self.checks.status(self.ws.diff()) if self.profile == "full" else "UNKNOWN"
 
-    def _attach_diagnosis(self, payload, result, patch, before_result=None):
+    def _attach_diagnosis(self, payload, result, patch, before_result=None, probe=""):
         # B can consume stack frames directly. C controls only the structured interpretation.
         locations = []
         if "diagnose" in self.enabled:
@@ -187,11 +215,34 @@ class Agent:
         elif self.followup is not None:
             parsed = parse_log(CheckLog(result.get("output", ""), result.get("returncode")))
             locations = [(loc.path, loc.line, loc.symbol) for loc in parsed.locations]
-        if self.followup is not None and locations and patch and payload.get("qualified") is not False:
+        if "refocus" in self.enabled:
+            if patch and payload.get("classification") in {"PATCH_FAILURE", "REGRESSION"}:
+                sug = self.followup.locate(self.get_index(), locations, probe, self.ws.history[self.ws.active])
+                if sug:
+                    payload["followup_locations"] = sug
+                    self.event("followup", suggestions=sug, source="refocus", sha=digest(patch))
+            return
+        if self.followup is not None and locations and patch and payload.get("qualified") is not False and payload.get("classification") not in {"INVALID_TEST", "ENV_ERROR"}:
             sug = self.followup.suggest(self.get_index(), locations)
             if sug:
                 payload["followup_locations"] = sug
                 self.event("followup", suggestions=sug)
+
+    def _lite_summary(self, patch, gap=None):
+        if self.checks.evidence_store is not None:
+            return self.checks.evidence_store.snapshot_summary(digest(patch), has_patch=bool(patch), coverage_gap=gap or None)
+        pairs = self.checks.pairs(patch)
+        return {
+            "issue_fixed": sum(1 for p in pairs if p["role"] == "issue" and p["before"] == "fail" and p["after"] == "pass"),
+            "control_passed": sum(1 for p in pairs if p["role"] == "control" and p["before"] == p["after"] == "pass"),
+            "regressions": sum(1 for p in pairs if p["before"] == "pass" and p["after"] == "fail"),
+            "valid_failures": sum(1 for p in pairs if p["before"] == p["after"] == "fail" and p["role"] == "issue"),
+            "invalid_tests": len(self.checks.rejected),
+            "env_errors": 0,
+            "uncertain": sum(1 for p in pairs if "unknown" in (p["before"], p["after"])),
+            "status": self.checks.status(patch),
+            "coverage_gap": gap or None,
+        }
 
     def _better_snapshot(self):
         if "frontier" not in self.enabled:
@@ -217,6 +268,19 @@ class Agent:
         if gap:
             self.event("coverage_gap", version=w.active, reason=gap)
         better = self._better_snapshot()
+        if "auto_submit" in self.enabled:
+            summary = self._lite_summary(w.diff(), gap)
+            policy = evaluate_submission(summary, has_patch=bool(w.diff()),
+                                         remaining_checks=self.checks.limit - self.checks.runs,
+                                         coverage_gap=gap or None)
+            if better or policy["can_submit"]:
+                return None
+            room = self.checks.runs < self.checks.limit and time.monotonic() + 15 < self.deadline
+            if room and self.retry < 2 and self.model.calls + 1 < self.cfg["max_steps"]:
+                self.retry += 1
+                return {"review": state, "submission_state": policy["state"],
+                        "action": policy["action"], "next": policy["message"], "evidence": summary}
+            return None
         # V0 keeps its built-in retry gate; in modular arms, "review" controls the submission gate.
         legacy = self.variant == "v0" and not self.enabled
         use_gate = "review" in self.enabled or legacy
@@ -281,11 +345,24 @@ class Agent:
                     if warn:
                         res["progress_warning"] = warn
                 if res.get("qualified") is False:
-                    self._attach_diagnosis(res, res["original"], "")
+                    if res.get("original"):
+                        self._attach_diagnosis(res, res["original"], "")
                 elif cand and cand.get("status") == "fail":
-                    self._attach_diagnosis(res, cand, w.diff(), res.get("original"))
+                    self._attach_diagnosis(res, cand, w.diff(), res.get("original"),
+                                           arg["body"] if arg["kind"] == "probe" else "")
                 if gap := self.checks.gap(w.diff()):
                     res["coverage_gap"] = gap
+                if "auto_submit" in self.enabled and w.diff():
+                    summary = self._lite_summary(w.diff(), res.get("coverage_gap"))
+                    policy = evaluate_submission(summary, has_patch=True,
+                                                 remaining_checks=self.checks.limit - self.checks.runs,
+                                                 coverage_gap=res.get("coverage_gap"))
+                    res["submission_policy"] = policy
+                    if policy["auto_submit"]:
+                        self.event("review", version=w.active, status="VERIFIED", auto_submit=True)
+                        self.done = True
+                        res["auto_submitted"] = True
+                        res["verdict"] = "VERIFIED"
                 return res
             if "probe" in self.enabled and arg["kind"] == "probe" and self.allowed_packages:
                 validate_probe(arg["body"], self.allowed_packages)
@@ -305,11 +382,52 @@ class Agent:
     def select(self):
         if self.profile != "full":
             return
+        if "p21" in self.enabled and self.ws.diff():
+            # Keep the submitted edit. Incomplete local checks cannot overrule the agent.
+            self.event("selection", selected=self.ws.active, reason="kept active patch")
+            return
         previous = self.ws.active
+        if "evidence_lite" in self.enabled and self.checks.evidence_store is not None:
+            gap_fn = self.checks.gap if self.checks.require_coverage else None
+            patches = {}
+            for version in self.ws.history:
+                self.ws.restore(version)
+                patches[version] = self.ws.diff()
+            if "reconcile" in self.enabled:
+                chosen, summary = self.checks.evidence_store.choose(patches, previous, gap_fn)
+                self.event("selection", previous=previous, selected=chosen, evidence=summary)
+            else:
+                chosen, summary = self.checks.evidence_store.select_best_snapshot(patches, gap_fn=gap_fn)
+            self.ws.restore(chosen)
+            if chosen != previous:
+                self.event("fallback", previous=previous, selected=chosen,
+                           status=summary["status"], reason="evidence_lite selection")
+            return
         chosen, reason = select_frontier(self.ws, self.checks, verdict, use_frontier=("frontier" in self.enabled),
                                          legacy=self.variant == "v0" and not self.enabled)
         if previous != chosen or reason:
             self.event("fallback", previous=previous, selected=chosen, status=self.status(), reason=reason)
+
+    def compact_check(self, arg, result, text):
+        # Raw evidence stays in events.jsonl. Only shorten model-visible duplicates.
+        spec = (arg["kind"], arg["body"], arg["role"])
+        key = ("check", digest(self.ws.diff()), spec, digest(text))
+        if key in self.seen:
+            self.event("repeat_check", version=self.ws.active, probe=digest(arg["body"])[:12])
+            return json.dumps({
+                "classification": result.get("classification"),
+                "verdict": result["verdict"],
+                "note": "Same patch, check and evidence. Change the hypothesis or finish.",
+            })
+        self.seen[key] = len(self.messages)
+        base = result.get("original")
+        if base and len(text) <= 5500:
+            original = ("original", spec, digest(json.dumps(base, sort_keys=True)))
+            if original in self.seen:
+                return json.dumps({**result, "original": {"status": base["status"], "cached": True}},
+                                  ensure_ascii=False)
+            self.seen[original] = len(self.messages)
+        return text
 
     def step(self, msg):
         calls = msg.get("tool_calls", [])
@@ -319,6 +437,7 @@ class Agent:
         for call in calls:
             name, raw = call["function"]["name"], call["function"]["arguments"]
             self.tool_calls += 1
+            result = None
             try:
                 if self.done:
                     raise ValueError("Already submitted")
@@ -332,8 +451,12 @@ class Agent:
             except (KeyError, TypeError, ValueError, AttributeError) as exc:
                 text = "Tool error: " + str(exc)[:400]
             self.event("tool", tool=name, args=raw, output=clip(text, 9000), version=self.ws.active)
+            if "p21" in self.enabled and name == "check" and isinstance(result, dict):
+                text = self.compact_check(arg, result, text)
             sig = (self.ws.active, name, digest(text))
-            if name in {"read", "search", "related"} and sig in self.seen and len(self.messages)-self.seen[sig] < 10:
+            if name in {"read", "search", "related"} and sig in self.seen and (
+                "p21" in self.enabled or len(self.messages)-self.seen[sig] < 10
+            ):
                 text = "Unchanged since the recent identical result above. Use a different query or proceed."
             else:
                 self.seen[sig] = len(self.messages)

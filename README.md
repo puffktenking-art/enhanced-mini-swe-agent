@@ -1,5 +1,7 @@
 # A7-Lite
 
+五题对照实验请看 [Mini 和 P2.1 运行说明](DEV5.md)。`.\dev5.ps1 P21` 只做本地检查，显式加 `-Live` 才会付费运行。
+
 单个 DeepSeek Flash Agent 在固定的公开仓库版本上读取、定位、编辑、验证和提交。V1 移植了团队的部分模块，保留 Lite 的内存工作区和单一主循环。历史实验版本见 [baseline.json](baseline.json)。
 
 ## 12 月 13 日实验版本
@@ -11,23 +13,24 @@
 
 ## 原版 mini 和 mini + Hybrid V2 对照
 
-本地已有一组可复用的 mini 基线 `20261213-211746-649871-mini`。使用下面的 PowerShell 命令检查这三道 Dev 题及初始提示，不调用模型。
+旧基线未隔离 Git 历史。下面的 PowerShell 命令检查五道 Dev 题及初始提示，不调用模型。
 
 ```powershell
-.\a7.ps1 mini-check -Variant hybrid-v2 -Baseline 20261213-211746-649871-mini
+.\dev5.ps1 P0
 ```
 
-以下命令会使用 DeepSeek 和已有 Docker 镜像，仅运行增强组。沿用基线的 40 步、每题 600 秒、单题上限 1 元和批次上限 5 元。不要同时启动原版基线。模型、题目顺序、版本、模板或预算不一致时会中止。
+以下命令会使用 DeepSeek 和已有 Docker 镜像，先运行隔离的原版，再运行增强组。若已有隔离的五题 Mini 报告，只执行第二条。沿用 40 步、每题 600 秒、单题上限 1 元和每批上限 5 元。模型、题目顺序、版本、模板或预算不一致时会中止。
 
 ```powershell
-.\a7.ps1 mini -Variant hybrid-v2 -Baseline 20261213-211746-649871-mini
+.\dev5.ps1 Mini -Live
+.\dev5.ps1 P0 -Live
 ```
 
-运行完成后复制终端最后打印的 ` .\a7.ps1 grade -RunName …` 命令。独立判分后自动生成 `runs/<增强组目录>/mini-comparison.md`。如需重新汇总，使用 `.\a7.ps1 mini-compare -RunName <增强组目录名>`。实际操作时替换尖括号及其内容。
+独立判分后自动生成 `runs/<增强组目录>/mini-comparison.md`。如需重新汇总，使用 `.\a7.ps1 mini-compare -RunName <增强组目录名>`。实际操作时替换尖括号及其内容。
 
 两组都使用 mini 自带的 DefaultAgent、SWE-bench 模板和相同的 DeepSeek 适配器。增强组只在首条用户消息的题面后附加一次导航提示，随对话历史保留。检索只读基准源码和题面，不接入 A7-Lite 的主循环、失败后重定位、其他验证或提交模块。可以在每道题的 `navigation.json` 核对附加内容。使用 `run -Variant hybrid-v2` 会切换到 A7-Lite 主循环，不能隔离检索模块的贡献。
 
-比较同题官方通过数与整轮模型费用。按相同的配置高峰单价重算两组费用，保留各自缓存命中情况，另列原时段估算。通过数增加且统一费率总额不增才算达到本批目标。费用比较不是支付上限。缓存状态、服务端变化和采样随机性仍会影响结果，三题仅作初步验证。
+比较同题官方通过数与整轮模型费用。按相同的配置高峰单价重算两组费用，保留各自缓存命中情况，另列原时段估算。通过数增加且统一费率总额不增才算达到本批目标。缓存状态、服务端变化和采样随机性仍会影响结果，五题仅作初步验证。
 
 ## B 4.2 的 Hybrid V2 实验
 
@@ -113,15 +116,20 @@ Hybrid 仅替换第一次请求前的定位和提示文本。它在本地分别�
 |`-Variant plain`|当前统一主循环关闭全部增强，仍保留基础检索和配对检查。与 b 对比可单独检验 4.2 的增量。v0 另有旧版重试与选择规则。|
 |`-Variant b`|plain + B 4.2（`rank`, `focus`, `links`, `trace`, `followup`）|
 |`-Variant hybrid`|与 b 共用后续流程，仅改首次定位与前三条提示|
+|`-Variant hybrid-v2`|冻结的 Hybrid V2 定位基线（`src/a7lite/navigation/hybrid_v2.py` 保持不变）|
+|`-Variant v2-qual`|Hybrid V2 + 4.6.1 测试有效性预检（`qualify`：拦截缺失测试路径与无效构造探针，避免误触发二次定位）|
+|`-Variant v2-diff`|Hybrid V2 + 4.6.1~4.6.3 差分归因与证据隔离（`qualify`, `diff_verify`, `evidence_lite`，配对预算保护）|
+|`-Variant v2-lite46`|Hybrid V2 + 完整 4.6 Lite 验证与提交控制（`lite46`：`qualify`, `diff_verify`, `evidence_lite`, `auto_submit`）|
 |`-Variant bc`|B 4.2 + C（`validate`, `recover`, `diagnose`）|
 |`-Variant abc`|B 4.2 + C + A（`parse`, `tests`, `probe`, `coverage`）|
 |`-Variant full`|完整 V1（A + B 4.2 + C + B 4.6 `evidence`, `frontier`, `review`）|
-|`-Enable / -Disable`|按组名（`a,b42,c,b46`）或单模块开关逗号拼接覆盖|
+|`-Enable / -Disable`|按组名（`a,b42,c,b46,lite46`）或单模块开关逗号拼接覆盖|
 
 先离线确认生效开关（不花钱）：
 
 ```powershell
-.\a7.ps1 check -Profile full -Variant bc -Disable diagnose
+.\a7.ps1 check -Profile full -Variant v2-lite46
+.\a7.ps1 replay-46
 ```
 
 以终端 Run 行最后一段目录名替换下面的 RUN_NAME。grade 使用已有 WSL docker-d 里的 SWE-bench 环境，对 Dev 预测独立判分并输出 Markdown。若已经判过，只用 report。

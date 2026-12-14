@@ -4,15 +4,20 @@ import json
 import sys
 import time
 import tomllib
+from functools import partial
 from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from a7lite.agent import Agent
+from a7lite.issue.brief import brief
+from a7lite.issue.parser import parse
 from a7lite.deepseek import Flash, read_key
 from a7lite.features import ARMS, resolve as resolve_features
 from a7lite.workspace import load_task
+from a7lite.isolation import POLICY
+from a7lite.verification import docker_run
 
 
 def dump(path, value):
@@ -60,6 +65,8 @@ def main():
         for name in ids:
             task, files = load_task(args.data, name)
             print(name, len(files), "files", task["tree"])
+            if "a_lite" in enabled:
+                print(brief(parse(task["problem_statement"])))
         return
     key = read_key(ROOT)
     folder = ROOT / "runs" / (datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "-" + args.profile)
@@ -67,6 +74,7 @@ def main():
     print("Run:", folder, flush=True)
     dump(folder / "settings.json", {
         "profile": args.profile, "variant": args.variant, "enabled": enabled, "ids": ids, "config": cfg,
+        "isolation": POLICY,
     })
     used, total = 0.0, 0.0
     summaries = []
@@ -91,6 +99,7 @@ def main():
         model = Flash(key, cfg, cap, event)
         try:
             agent = Agent(task, files, cfg, args.profile, model, dest, event,
+                          runner=partial(docker_run, data=args.data, p22="p22" in enabled),
                           variant=args.variant, enable=args.enable, disable=args.disable)
             patch, summary = agent.run()
         finally:

@@ -1,0 +1,4664 @@
+[
+  {
+    "issue": "marshmallow-code__marshmallow-1343",
+    "split": "dev10",
+    "targets": [
+      [
+        "src/marshmallow/schema.py",
+        "BaseSchema._invoke_field_validators",
+        863
+      ]
+    ],
+    "text": "src/marshmallow/schema.py:633-713 BaseSchema._do_load [frame]\nsrc/marshmallow/schema.py:863-905 BaseSchema._invoke_field_validators [frame]\nsrc/marshmallow/fields.py:461-468 Nested._deserialize [frame]",
+    "lite_text": "#1 src/marshmallow/fields.py:461-468 Nested._deserialize (class → method)\n#2 src/marshmallow/schema.py:863-905 BaseSchema._invoke_field_validators (traceback)\n#3 src/marshmallow/marshalling.py:210-305 Unmarshaller.deserialize (class → method)\n#2 used by: src/marshmallow/schema.py:633 BaseSchema._do_load\nIssue call: src/marshmallow/fields.py:587-609 String",
+    "seconds": {
+      "Lite": 0.094,
+      "Hybrid": 0.188
+    },
+    "Original": {
+      "rank": 2,
+      "tokens": 9073,
+      "hits": [
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "Nested",
+          "start": 338
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema._invoke_field_validators",
+          "start": 863
+        },
+        {
+          "path": "src/marshmallow/marshalling.py",
+          "symbol": "Unmarshaller",
+          "start": 165
+        },
+        {
+          "path": "src/marshmallow/marshalling.py",
+          "symbol": "Unmarshaller.deserialize",
+          "start": 210
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema._do_load",
+          "start": 633
+        },
+        {
+          "path": "src/marshmallow/marshalling.py",
+          "symbol": "ErrorStore.call_and_store",
+          "start": 52
+        },
+        {
+          "path": "src/marshmallow/marshalling.py",
+          "symbol": "ErrorStore",
+          "start": 30
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema.load",
+          "start": 573
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 2,
+      "tokens": 105,
+      "hits": [
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "Nested._deserialize",
+          "start": 461,
+          "end": 468,
+          "score": 234.769,
+          "why": "class → method"
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema._invoke_field_validators",
+          "start": 863,
+          "end": 905,
+          "score": 162.478,
+          "why": "traceback"
+        },
+        {
+          "path": "src/marshmallow/marshalling.py",
+          "symbol": "Unmarshaller.deserialize",
+          "start": 210,
+          "end": 305,
+          "score": 159.528,
+          "why": "class → method"
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema._do_load",
+          "start": 633,
+          "end": 713,
+          "score": 158.63,
+          "why": "traceback"
+        },
+        {
+          "path": "src/marshmallow/marshalling.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 308,
+          "score": 154.575,
+          "why": "traceback"
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema.load",
+          "start": 573,
+          "end": 589,
+          "score": 140.822,
+          "why": "traceback"
+        },
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 1304,
+          "score": 139.646,
+          "why": "traceback"
+        },
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "Field.deserialize",
+          "start": 254,
+          "end": 267,
+          "score": 139.395,
+          "why": "class → method"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 2,
+      "tokens": 58,
+      "hits": [
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema._do_load",
+          "start": 633,
+          "end": 713,
+          "why": "frame",
+          "score": 4.79696
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema._invoke_field_validators",
+          "start": 863,
+          "end": 905,
+          "why": "frame",
+          "score": 4.5625
+        },
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "Nested._deserialize",
+          "start": 461,
+          "end": 468,
+          "why": "frame",
+          "score": 4.15936
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema.load",
+          "start": 573,
+          "end": 589,
+          "why": "frame",
+          "score": 3.93333
+        },
+        {
+          "path": "src/marshmallow/marshalling.py",
+          "symbol": "Unmarshaller.deserialize",
+          "start": 210,
+          "end": 305,
+          "why": "frame",
+          "score": 3.88272
+        },
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "Field.deserialize",
+          "start": 254,
+          "end": 267,
+          "why": "frame",
+          "score": 3.44336
+        },
+        {
+          "path": "src/marshmallow/marshalling.py",
+          "symbol": "ErrorStore.call_and_store",
+          "start": 52,
+          "end": 81,
+          "why": "frame",
+          "score": 3.42728
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema.validate",
+          "start": 613,
+          "end": 629,
+          "why": "frame",
+          "score": 3.3102
+        }
+      ]
+    }
+  },
+  {
+    "issue": "marshmallow-code__marshmallow-1359",
+    "split": "dev10",
+    "targets": [
+      [
+        "src/marshmallow/fields.py",
+        "DateTime._bind_to_schema",
+        1113
+      ]
+    ],
+    "text": "src/marshmallow/fields.py:1113-1119 DateTime._bind_to_schema [frame]\nsrc/marshmallow/fields.py:633-639 List._bind_to_schema [frame]\nsrc/marshmallow/schema.py:353-398 BaseSchema.__init__ [frame]",
+    "lite_text": "#1 src/marshmallow/fields.py:633-639 List._bind_to_schema (class → method)\n#2 src/marshmallow/fields.py:1113-1119 DateTime._bind_to_schema (class → method)\n#3 src/marshmallow/schema.py:311-351 BaseSchema.Meta (class → method)\n#1 super: src/marshmallow/fields.py:335 Field._bind_to_schema\n#1 reads base state: src/marshmallow/fields.py:386 Field.context\nIssue call: src/marshmallow/fields.py:598-667 List",
+    "seconds": {
+      "Lite": 0.094,
+      "Hybrid": 0.172
+    },
+    "Original": {
+      "rank": 5,
+      "tokens": 8393,
+      "hits": [
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "DateTime",
+          "start": 1067
+        },
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "List",
+          "start": 598
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema",
+          "start": 225
+        },
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "Tuple",
+          "start": 670
+        },
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "DateTime._bind_to_schema",
+          "start": 1113
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema.__init__",
+          "start": 353
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema._init_fields",
+          "start": 880
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema._bind_field",
+          "start": 957
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 2,
+      "tokens": 127,
+      "hits": [
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "List._bind_to_schema",
+          "start": 633,
+          "end": 639,
+          "score": 242.294,
+          "why": "class → method"
+        },
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "DateTime._bind_to_schema",
+          "start": 1113,
+          "end": 1119,
+          "score": 238.493,
+          "why": "class → method"
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema.Meta",
+          "start": 311,
+          "end": 351,
+          "score": 152.185,
+          "why": "class → method"
+        },
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "Tuple._bind_to_schema",
+          "start": 712,
+          "end": 720,
+          "score": 151.541,
+          "why": "class → method"
+        },
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 1693,
+          "score": 146.658,
+          "why": "traceback"
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 1140,
+          "score": 133.557,
+          "why": "traceback"
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema._init_fields",
+          "start": 880,
+          "end": 948,
+          "score": 122.495,
+          "why": "traceback"
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema.__init__",
+          "start": 353,
+          "end": 398,
+          "score": 121.921,
+          "why": "traceback"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 62,
+      "hits": [
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "DateTime._bind_to_schema",
+          "start": 1113,
+          "end": 1119,
+          "why": "frame",
+          "score": 4.85295
+        },
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "List._bind_to_schema",
+          "start": 633,
+          "end": 639,
+          "why": "frame",
+          "score": 4.11864
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema.__init__",
+          "start": 353,
+          "end": 398,
+          "why": "frame",
+          "score": 3.53097
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema._init_fields",
+          "start": 880,
+          "end": 948,
+          "why": "frame",
+          "score": 3.4698
+        },
+        {
+          "path": "src/marshmallow/schema.py",
+          "symbol": "BaseSchema._bind_field",
+          "start": 957,
+          "end": 979,
+          "why": "frame",
+          "score": 3.36648
+        },
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "List.__init__",
+          "start": 620,
+          "end": 631,
+          "why": "constructor",
+          "score": 1.675
+        },
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "DateTime.__init__",
+          "start": 1106,
+          "end": 1111,
+          "why": "constructor",
+          "score": 1.61925
+        },
+        {
+          "path": "src/marshmallow/fields.py",
+          "symbol": "Tuple._bind_to_schema",
+          "start": 712,
+          "end": 720,
+          "why": "frame",
+          "score": 1.60661
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pvlib__pvlib-python-1072",
+    "split": "dev13",
+    "targets": [
+      [
+        "pvlib/temperature.py",
+        "fuentes",
+        477
+      ]
+    ],
+    "text": "pvlib/temperature.py:477-659 fuentes [frame]\npvlib/iotools/crn.py:43-121 read_crn [lex]\npvlib/solarposition.py:387-467 sun_rise_set_transit_spa [lex]",
+    "lite_text": "#1 pvlib/temperature.py:477-659 fuentes (traceback)\n#2 benchmarks/benchmarks/temperature.py:49-51 Fuentes.time_fuentes (class → method)\n#3 pvlib/temperature.py:1-659 <module> (traceback)",
+    "seconds": {
+      "Lite": 0.172,
+      "Hybrid": 0.469
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 12398,
+      "hits": [
+        {
+          "path": "pvlib/temperature.py",
+          "symbol": "fuentes",
+          "start": 477
+        },
+        {
+          "path": "benchmarks/benchmarks/temperature.py",
+          "symbol": "Fuentes",
+          "start": 41
+        },
+        {
+          "path": "pvlib/iotools/crn.py",
+          "symbol": "read_crn",
+          "start": 43
+        },
+        {
+          "path": "pvlib/solarposition.py",
+          "symbol": "sun_rise_set_transit_spa",
+          "start": 387
+        },
+        {
+          "path": "pvlib/tests/test_temperature.py",
+          "symbol": "test_fuentes",
+          "start": 161
+        },
+        {
+          "path": "pvlib/location.py",
+          "symbol": "Location",
+          "start": 17
+        },
+        {
+          "path": "pvlib/clearsky.py",
+          "symbol": "detect_clearsky",
+          "start": 600
+        },
+        {
+          "path": "pvlib/spa.py",
+          "symbol": "solar_position",
+          "start": 1071
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 57,
+      "hits": [
+        {
+          "path": "pvlib/temperature.py",
+          "symbol": "fuentes",
+          "start": 477,
+          "end": 659,
+          "score": 310.318,
+          "why": "traceback"
+        },
+        {
+          "path": "benchmarks/benchmarks/temperature.py",
+          "symbol": "Fuentes.time_fuentes",
+          "start": 49,
+          "end": 51,
+          "score": 163.311,
+          "why": "class → method"
+        },
+        {
+          "path": "pvlib/temperature.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 659,
+          "score": 159.032,
+          "why": "traceback"
+        },
+        {
+          "path": "pvlib/iotools/crn.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 121,
+          "score": 128.102,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/iotools/crn.py",
+          "symbol": "read_crn",
+          "start": 43,
+          "end": 121,
+          "score": 110.245,
+          "why": "BM25"
+        },
+        {
+          "path": "benchmarks/benchmarks/temperature.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 51,
+          "score": 108.649,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/iotools/srml.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 218,
+          "score": 106.645,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/solarposition.py",
+          "symbol": "sun_rise_set_transit_spa",
+          "start": 387,
+          "end": 467,
+          "score": 104.66,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 52,
+      "hits": [
+        {
+          "path": "pvlib/temperature.py",
+          "symbol": "fuentes",
+          "start": 477,
+          "end": 659,
+          "why": "frame",
+          "score": 4.64
+        },
+        {
+          "path": "pvlib/iotools/crn.py",
+          "symbol": "read_crn",
+          "start": 43,
+          "end": 121,
+          "why": "lex",
+          "score": 1.11272
+        },
+        {
+          "path": "pvlib/solarposition.py",
+          "symbol": "sun_rise_set_transit_spa",
+          "start": 387,
+          "end": 467,
+          "why": "lex",
+          "score": 0.88132
+        },
+        {
+          "path": "benchmarks/benchmarks/temperature.py",
+          "symbol": "Fuentes",
+          "start": 41,
+          "end": 51,
+          "why": "lex",
+          "score": 0.78125
+        },
+        {
+          "path": "benchmarks/benchmarks/temperature.py",
+          "symbol": "Fuentes.time_fuentes",
+          "start": 49,
+          "end": 51,
+          "score": 0.78125,
+          "why": "lite"
+        },
+        {
+          "path": "pvlib/clearsky.py",
+          "symbol": "detect_clearsky",
+          "start": 600,
+          "end": 802,
+          "why": "lex",
+          "score": 0.75579
+        },
+        {
+          "path": "pvlib/iotools/epw.py",
+          "symbol": "parse_epw",
+          "start": 239,
+          "end": 311,
+          "why": "lex",
+          "score": 0.66176
+        },
+        {
+          "path": "pvlib/iotools/tmy.py",
+          "symbol": "read_tmy3",
+          "start": 10,
+          "end": 207,
+          "why": "lex",
+          "score": 0.51189
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pvlib__pvlib-python-1154",
+    "split": "dev13",
+    "targets": [
+      [
+        "pvlib/irradiance.py",
+        "reindl",
+        793
+      ]
+    ],
+    "text": "pvlib/irradiance.py:793-894 reindl [lex]\npvlib/clearsky.py:18-143 ineichen [lex]\npvlib/irradiance.py:2803-2871 dni [lex]",
+    "lite_text": "#1 pvlib/irradiance.py:793-894 reindl (named)\n#2 pvlib/clearsky.py:18-143 ineichen (BM25)\n#3 pvlib/clearsky.py:1-1051 <module> (BM25)",
+    "seconds": {
+      "Lite": 0.188,
+      "Hybrid": 0.516
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 12185,
+      "hits": [
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "reindl",
+          "start": 793
+        },
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "dni",
+          "start": 2803
+        },
+        {
+          "path": "pvlib/clearsky.py",
+          "symbol": "ineichen",
+          "start": 18
+        },
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "dirindex",
+          "start": 1669
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "max_power_point",
+          "start": 2430
+        },
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "get_sky_diffuse",
+          "start": 370
+        },
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "martin_ruiz_diffuse",
+          "start": 278
+        },
+        {
+          "path": "pvlib/singlediode.py",
+          "symbol": "_lambertw_v_from_i",
+          "start": 498
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 59,
+      "hits": [
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "reindl",
+          "start": 793,
+          "end": 894,
+          "score": 152.931,
+          "why": "named"
+        },
+        {
+          "path": "pvlib/clearsky.py",
+          "symbol": "ineichen",
+          "start": 18,
+          "end": 143,
+          "score": 50.915,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/clearsky.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 1051,
+          "score": 49.052,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "dni",
+          "start": 2803,
+          "end": 2871,
+          "score": 46.374,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "dirindex",
+          "start": 1669,
+          "end": 1761,
+          "score": 41.464,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "get_sky_diffuse",
+          "start": 370,
+          "end": 438,
+          "score": 40.058,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/shading.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 193,
+          "score": 38.734,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "dirint",
+          "start": 1426,
+          "end": 1518,
+          "score": 36.58,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 50,
+      "hits": [
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "reindl",
+          "start": 793,
+          "end": 894,
+          "why": "lex",
+          "score": 2.0
+        },
+        {
+          "path": "pvlib/clearsky.py",
+          "symbol": "ineichen",
+          "start": 18,
+          "end": 143,
+          "why": "lex",
+          "score": 1.5625
+        },
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "dni",
+          "start": 2803,
+          "end": 2871,
+          "why": "lex",
+          "score": 1.1845
+        },
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "dirindex",
+          "start": 1669,
+          "end": 1761,
+          "why": "lex",
+          "score": 1.01518
+        },
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "get_sky_diffuse",
+          "start": 370,
+          "end": 438,
+          "why": "lex",
+          "score": 0.88836
+        },
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "dirint",
+          "start": 1426,
+          "end": 1518,
+          "why": "lex",
+          "score": 0.71097
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "max_power_point",
+          "start": 2430,
+          "end": 2489,
+          "why": "lex",
+          "score": 0.70076
+        },
+        {
+          "path": "pvlib/irradiance.py",
+          "symbol": "get_total_irradiance",
+          "start": 301,
+          "end": 367,
+          "why": "lex",
+          "score": 0.52632
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pvlib__pvlib-python-1606",
+    "split": "dev13",
+    "targets": [
+      [
+        "pvlib/tools.py",
+        "_golden_sect_DataFrame",
+        302
+      ]
+    ],
+    "text": "pvlib/tools.py:302-393 _golden_sect_DataFrame [frame]\npvlib/pvsystem.py:2708-2898 singlediode [frame]\npvlib/singlediode.py:633-679 _lambertw [frame]",
+    "lite_text": "#1 pvlib/tools.py:302-393 _golden_sect_DataFrame (traceback)\n#2 pvlib/pvsystem.py:2295-2396 retrieve_sam (named)\n#3 docs/examples/bifacial/plot_bifi_model_mc.py:1-120 <module> (BM25)\nIssue call: pvlib/pvsystem.py:104-1253 PVSystem",
+    "seconds": {
+      "Lite": 0.266,
+      "Hybrid": 0.687
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 14131,
+      "hits": [
+        {
+          "path": "pvlib/tools.py",
+          "symbol": "_golden_sect_DataFrame",
+          "start": 302
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "retrieve_sam",
+          "start": 2295
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "singlediode",
+          "start": 2708
+        },
+        {
+          "path": "docs/examples/bifacial/plot_bifi_model_mc.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "pvlib/singlediode.py",
+          "symbol": "_lambertw",
+          "start": 633
+        },
+        {
+          "path": "pvlib/modelchain.py",
+          "symbol": "ModelChain.run_model",
+          "start": 1748
+        },
+        {
+          "path": "pvlib/solarposition.py",
+          "symbol": "spa_c",
+          "start": 132
+        },
+        {
+          "path": "pvlib/clearsky.py",
+          "symbol": "detect_clearsky",
+          "start": 647
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 82,
+      "hits": [
+        {
+          "path": "pvlib/tools.py",
+          "symbol": "_golden_sect_DataFrame",
+          "start": 302,
+          "end": 393,
+          "score": 281.41,
+          "why": "traceback"
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "retrieve_sam",
+          "start": 2295,
+          "end": 2396,
+          "score": 253.033,
+          "why": "named"
+        },
+        {
+          "path": "docs/examples/bifacial/plot_bifi_model_mc.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 120,
+          "score": 240.374,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "singlediode",
+          "start": 2708,
+          "end": 2898,
+          "score": 215.855,
+          "why": "traceback"
+        },
+        {
+          "path": "pvlib/modelchain.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 2062,
+          "score": 214.296,
+          "why": "traceback"
+        },
+        {
+          "path": "pvlib/modelchain.py",
+          "symbol": "ModelChain.with_sapm",
+          "start": 595,
+          "end": 672,
+          "score": 212.899,
+          "why": "class → method"
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 3399,
+          "score": 211.752,
+          "why": "traceback"
+        },
+        {
+          "path": "pvlib/singlediode.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 690,
+          "score": 203.536,
+          "why": "traceback"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 53,
+      "hits": [
+        {
+          "path": "pvlib/tools.py",
+          "symbol": "_golden_sect_DataFrame",
+          "start": 302,
+          "end": 393,
+          "why": "frame",
+          "score": 5.05
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "singlediode",
+          "start": 2708,
+          "end": 2898,
+          "why": "frame",
+          "score": 4.8545
+        },
+        {
+          "path": "pvlib/singlediode.py",
+          "symbol": "_lambertw",
+          "start": 633,
+          "end": 679,
+          "why": "frame",
+          "score": 3.71076
+        },
+        {
+          "path": "pvlib/modelchain.py",
+          "symbol": "ModelChain._singlediode",
+          "start": 762,
+          "end": 788,
+          "why": "frame",
+          "score": 3.42294
+        },
+        {
+          "path": "pvlib/modelchain.py",
+          "symbol": "ModelChain.run_model",
+          "start": 1748,
+          "end": 1817,
+          "why": "frame",
+          "score": 3.35629
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "PVSystem.first_solar_spectral_loss",
+          "start": 884,
+          "end": 933,
+          "why": "frame",
+          "score": 2.47961
+        },
+        {
+          "path": "pvlib/modelchain.py",
+          "symbol": "ModelChain.run_model_from_poa",
+          "start": 1819,
+          "end": 1879,
+          "why": "frame",
+          "score": 2.398
+        },
+        {
+          "path": "pvlib/modelchain.py",
+          "symbol": "ModelChain.desoto",
+          "start": 790,
+          "end": 791,
+          "why": "frame",
+          "score": 1.99506
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pvlib__pvlib-python-1707",
+    "split": "dev13",
+    "targets": [
+      [
+        "pvlib/iam.py",
+        "physical",
+        94
+      ]
+    ],
+    "text": "pvlib/iam.py:94-218 physical [lex]\npvlib/iam.py:776-826 schlick [lex]\npvlib/iam.py:27-91 ashrae [lex]",
+    "lite_text": "#1 pvlib/iam.py:94-218 physical (named)\n#2 pvlib/iam.py:1-893 <module> (BM25)\n#3 pvlib/iam.py:776-826 schlick (BM25)",
+    "seconds": {
+      "Lite": 0.218,
+      "Hybrid": 0.562
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 9569,
+      "hits": [
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "physical",
+          "start": 94
+        },
+        {
+          "path": "docs/examples/reflections/plot_diffuse_aoi_correction.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "schlick",
+          "start": 776
+        },
+        {
+          "path": "pvlib/tests/test_iam.py",
+          "symbol": "test_physical_noar",
+          "start": 61
+        },
+        {
+          "path": "pvlib/tests/test_iam.py",
+          "symbol": "test_physical_ar",
+          "start": 54
+        },
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "ashrae",
+          "start": 27
+        },
+        {
+          "path": "pvlib/tools.py",
+          "symbol": "_degrees_to_index",
+          "start": 405
+        },
+        {
+          "path": "pvlib/tests/conftest.py",
+          "symbol": "cec_module_cs5p_220m",
+          "start": 340
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 50,
+      "hits": [
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "physical",
+          "start": 94,
+          "end": 218,
+          "score": 153.131,
+          "why": "named"
+        },
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 893,
+          "score": 70.566,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "schlick",
+          "start": 776,
+          "end": 826,
+          "score": 66.869,
+          "why": "BM25"
+        },
+        {
+          "path": "docs/examples/reflections/plot_diffuse_aoi_correction.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 119,
+          "score": 66.708,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "ashrae",
+          "start": 27,
+          "end": 91,
+          "score": 57.081,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "marion_integrate",
+          "start": 633,
+          "end": 773,
+          "score": 49.19,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "martin_ruiz",
+          "start": 221,
+          "end": 298,
+          "score": 47.393,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "interp",
+          "start": 409,
+          "end": 487,
+          "score": 46.76,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 41,
+      "hits": [
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "physical",
+          "start": 94,
+          "end": 218,
+          "why": "lex",
+          "score": 2.0
+        },
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "schlick",
+          "start": 776,
+          "end": 826,
+          "why": "lex",
+          "score": 1.42228
+        },
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "ashrae",
+          "start": 27,
+          "end": 91,
+          "why": "lex",
+          "score": 1.11272
+        },
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "martin_ruiz",
+          "start": 221,
+          "end": 298,
+          "why": "lex",
+          "score": 0.84483
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "PVSystem.get_iam",
+          "start": 406,
+          "end": 435,
+          "why": "lex",
+          "score": 0.82757
+        },
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "marion_integrate",
+          "start": 633,
+          "end": 773,
+          "why": "lex",
+          "score": 0.7898
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "Array.get_iam",
+          "start": 1508,
+          "end": 1548,
+          "why": "lex",
+          "score": 0.72531
+        },
+        {
+          "path": "pvlib/iam.py",
+          "symbol": "interp",
+          "start": 409,
+          "end": 487,
+          "why": "lex",
+          "score": 0.67568
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pvlib__pvlib-python-1854",
+    "split": "dev13",
+    "targets": [
+      [
+        "pvlib/pvsystem.py",
+        "PVSystem.__init__",
+        194
+      ]
+    ],
+    "text": "pvlib/pvsystem.py:194-243 PVSystem.__init__ [constructor]\npvlib/pvsystem.py:945-983 Array.__init__ [constructor]\npvlib/pvsystem.py:76-888 PVSystem [name]",
+    "lite_text": "#1 pvlib/pvsystem.py:194-243 PVSystem.__init__ (class → method)\n#2 pvlib/pvsystem.py:945-983 Array.__init__ (class → method)\n#3 pvlib/pvsystem.py:1361-1394 FixedMount (named)\nIssue call: pvlib/pvsystem.py:891-1330 Array",
+    "seconds": {
+      "Lite": 0.25,
+      "Hybrid": 0.578
+    },
+    "Original": {
+      "rank": 4,
+      "tokens": 12169,
+      "hits": [
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "PVSystem",
+          "start": 76
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "Array",
+          "start": 891
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "FixedMount",
+          "start": 1361
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "PVSystem.__init__",
+          "start": 194
+        },
+        {
+          "path": "docs/examples/bifacial/plot_bifi_model_mc.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "pvlib/modelchain.py",
+          "symbol": "ModelChain._check_multiple_input",
+          "start": 1579
+        },
+        {
+          "path": "pvlib/location.py",
+          "symbol": "Location",
+          "start": 17
+        },
+        {
+          "path": "pvlib/tools.py",
+          "symbol": "_degrees_to_index",
+          "start": 408
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 77,
+      "hits": [
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "PVSystem.__init__",
+          "start": 194,
+          "end": 243,
+          "score": 244.597,
+          "why": "class → method"
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "Array.__init__",
+          "start": 945,
+          "end": 983,
+          "score": 198.709,
+          "why": "class → method"
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "FixedMount",
+          "start": 1361,
+          "end": 1394,
+          "score": 160.588,
+          "why": "named"
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 3012,
+          "score": 107.949,
+          "why": "BM25"
+        },
+        {
+          "path": "docs/examples/bifacial/plot_bifi_model_mc.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 127,
+          "score": 98.098,
+          "why": "BM25"
+        },
+        {
+          "path": "pvlib/location.py",
+          "symbol": "Location.__init__",
+          "start": 58,
+          "end": 80,
+          "score": 83.38,
+          "why": "class → method"
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "PVSystem.get_ac",
+          "start": 744,
+          "end": 813,
+          "score": 81.665,
+          "why": "BM25"
+        },
+        {
+          "path": "docs/examples/irradiance-transposition/plot_mixed_orientation.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 49,
+          "score": 79.026,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 50,
+      "hits": [
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "PVSystem.__init__",
+          "start": 194,
+          "end": 243,
+          "why": "constructor",
+          "score": 3.04348
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "Array.__init__",
+          "start": 945,
+          "end": 983,
+          "why": "constructor",
+          "score": 2.61909
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "PVSystem",
+          "start": 76,
+          "end": 888,
+          "why": "name",
+          "score": 1.65
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "FixedMount",
+          "start": 1361,
+          "end": 1394,
+          "why": "lex",
+          "score": 1.28205
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "PVSystem.get_ac",
+          "start": 744,
+          "end": 813,
+          "why": "lex",
+          "score": 0.84483
+        },
+        {
+          "path": "pvlib/pvsystem.py",
+          "symbol": "Array",
+          "start": 891,
+          "end": 1330,
+          "why": "lex",
+          "score": 0.78125
+        },
+        {
+          "path": "pvlib/modelchain.py",
+          "symbol": "ModelChain._check_multiple_input",
+          "start": 1579,
+          "end": 1603,
+          "why": "lex",
+          "score": 0.72531
+        },
+        {
+          "path": "pvlib/tools.py",
+          "symbol": "_degrees_to_index",
+          "start": 408,
+          "end": 463,
+          "why": "lex",
+          "score": 0.47376
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pydicom__pydicom-1139",
+    "split": "dev10",
+    "targets": [],
+    "text": "pydicom/valuerep.py:609-827 PersonName [name~]\npydicom/util/codify.py:284-363 main [lex]\npydicom/dataset.py:197-2168 Dataset [lex]",
+    "lite_text": "#1 examples/metadata_processing/plot_anonymize.py:1-92 <module> (BM25)\n#2 pydicom/dataset.py:1446-1508 Dataset.decompress (class → method)\n#3 pydicom/util/codify.py:284-363 main (BM25)\nIssue call: pydicom/dataset.py:197-2168 Dataset",
+    "seconds": {
+      "Lite": 0.157,
+      "Hybrid": 0.766
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 11768,
+      "hits": [
+        {
+          "path": "pydicom/util/codify.py",
+          "symbol": "main",
+          "start": 284
+        },
+        {
+          "path": "pydicom/util/codify.py",
+          "symbol": "code_dataset",
+          "start": 199
+        },
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset",
+          "start": 197
+        },
+        {
+          "path": "pydicom/sequence.py",
+          "symbol": "Sequence",
+          "start": 20
+        },
+        {
+          "path": "pydicom/multival.py",
+          "symbol": "MultiValue",
+          "start": 12
+        },
+        {
+          "path": "pydicom/__init__.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "DataElement",
+          "start": 91
+        },
+        {
+          "path": "pydicom/valuerep.py",
+          "symbol": "_decode_personname",
+          "start": 546
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 79,
+      "hits": [
+        {
+          "path": "examples/metadata_processing/plot_anonymize.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 92,
+          "score": 54.597,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset.decompress",
+          "start": 1446,
+          "end": 1508,
+          "score": 52.155,
+          "why": "class → method"
+        },
+        {
+          "path": "pydicom/util/codify.py",
+          "symbol": "main",
+          "start": 284,
+          "end": 363,
+          "score": 49.613,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/sequence.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 102,
+          "score": 46.75,
+          "why": "BM25"
+        },
+        {
+          "path": "examples/input_output/plot_write_dicom.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 76,
+          "score": 46.509,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 748,
+          "score": 46.419,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/multival.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 93,
+          "score": 46.082,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/util/codify.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 367,
+          "score": 45.158,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 49,
+      "hits": [
+        {
+          "path": "pydicom/valuerep.py",
+          "symbol": "PersonName",
+          "start": 609,
+          "end": 827,
+          "why": "name~",
+          "score": 1.77062
+        },
+        {
+          "path": "pydicom/util/codify.py",
+          "symbol": "main",
+          "start": 284,
+          "end": 363,
+          "why": "lex",
+          "score": 1.42228
+        },
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset",
+          "start": 197,
+          "end": 2168,
+          "why": "lex",
+          "score": 1.0
+        },
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset.decompress",
+          "start": 1446,
+          "end": 1508,
+          "why": "lex",
+          "score": 0.94681
+        },
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset.__delattr__",
+          "start": 505,
+          "end": 543,
+          "why": "lex",
+          "score": 0.88612
+        },
+        {
+          "path": "pydicom/util/codify.py",
+          "symbol": "code_dataset",
+          "start": 199,
+          "end": 233,
+          "why": "lex",
+          "score": 0.80664
+        },
+        {
+          "path": "pydicom/filereader.py",
+          "symbol": "dcmread",
+          "start": 766,
+          "end": 873,
+          "why": "lex",
+          "score": 0.59028
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "DataElement._convert",
+          "start": 470,
+          "end": 498,
+          "why": "lex",
+          "score": 0.5264
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pydicom__pydicom-1256",
+    "split": "dev10",
+    "targets": [
+      [
+        "pydicom/jsonrep.py",
+        "JsonDataElementConverter.get_sequence_item",
+        189
+      ]
+    ],
+    "text": "pydicom/jsonrep.py:189-232 JsonDataElementConverter.get_sequence_item [frame]\npydicom/jsonrep.py:110-158 JsonDataElementConverter.get_element_values [lex]\npydicom/dataelem.py:284-371 DataElement.to_json_dict [lex]",
+    "lite_text": "#1 pydicom/jsonrep.py:110-158 JsonDataElementConverter.get_element_values (class → method)\n#2 pydicom/jsonrep.py:1-273 <module> (traceback)\n#3 pydicom/jsonrep.py:189-232 JsonDataElementConverter.get_sequence_item (traceback)\n#3 used by: pydicom/jsonrep.py:160 JsonDataElementConverter.get_regular_element_value",
+    "seconds": {
+      "Lite": 0.172,
+      "Hybrid": 0.938
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 12689,
+      "hits": [
+        {
+          "path": "pydicom/jsonrep.py",
+          "symbol": "JsonDataElementConverter.get_sequence_item",
+          "start": 189
+        },
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset.from_json",
+          "start": 2225
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "DataElement.to_json_dict",
+          "start": 284
+        },
+        {
+          "path": "pydicom/jsonrep.py",
+          "symbol": "JsonDataElementConverter",
+          "start": 54
+        },
+        {
+          "path": "pydicom/pixel_data_handlers/gdcm_handler.py",
+          "symbol": "get_pixeldata",
+          "start": 215
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "DataElement",
+          "start": 104
+        },
+        {
+          "path": "pydicom/waveforms/numpy_handler.py",
+          "symbol": "multiplex_array",
+          "start": 141
+        },
+        {
+          "path": "pydicom/encaps.py",
+          "symbol": "encapsulate",
+          "start": 657
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 3,
+      "tokens": 87,
+      "hits": [
+        {
+          "path": "pydicom/jsonrep.py",
+          "symbol": "JsonDataElementConverter.get_element_values",
+          "start": 110,
+          "end": 158,
+          "score": 152.093,
+          "why": "class → method"
+        },
+        {
+          "path": "pydicom/jsonrep.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 273,
+          "score": 151.641,
+          "why": "traceback"
+        },
+        {
+          "path": "pydicom/jsonrep.py",
+          "symbol": "JsonDataElementConverter.get_sequence_item",
+          "start": 189,
+          "end": 232,
+          "score": 109.911,
+          "why": "traceback"
+        },
+        {
+          "path": "pydicom/pixel_data_handlers/gdcm_handler.py",
+          "symbol": "get_pixeldata",
+          "start": 215,
+          "end": 305,
+          "score": 72.296,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "DataElement.to_json_dict",
+          "start": 284,
+          "end": 371,
+          "score": 72.138,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset.from_json",
+          "start": 2225,
+          "end": 2274,
+          "score": 72.117,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/env_info.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 50,
+          "score": 66.755,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/waveforms/numpy_handler.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 214,
+          "score": 65.091,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 58,
+      "hits": [
+        {
+          "path": "pydicom/jsonrep.py",
+          "symbol": "JsonDataElementConverter.get_sequence_item",
+          "start": 189,
+          "end": 232,
+          "why": "frame",
+          "score": 3.17228
+        },
+        {
+          "path": "pydicom/jsonrep.py",
+          "symbol": "JsonDataElementConverter.get_element_values",
+          "start": 110,
+          "end": 158,
+          "why": "lex",
+          "score": 1.38784
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "DataElement.to_json_dict",
+          "start": 284,
+          "end": 371,
+          "why": "lex",
+          "score": 1.06518
+        },
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset.from_json",
+          "start": 2225,
+          "end": 2274,
+          "why": "lex",
+          "score": 1.05769
+        },
+        {
+          "path": "pydicom/jsonrep.py",
+          "symbol": "JsonDataElementConverter",
+          "start": 54,
+          "end": 273,
+          "why": "lex",
+          "score": 1.05
+        },
+        {
+          "path": "pydicom/pixel_data_handlers/gdcm_handler.py",
+          "symbol": "get_pixeldata",
+          "start": 215,
+          "end": 305,
+          "why": "lex",
+          "score": 1.01518
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "DataElement.from_json",
+          "start": 230,
+          "end": 282,
+          "why": "lex",
+          "score": 0.77531
+        },
+        {
+          "path": "pydicom/env_info.py",
+          "symbol": "main",
+          "start": 18,
+          "end": 31,
+          "why": "lex",
+          "score": 0.60249
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pydicom__pydicom-1413",
+    "split": "dev10",
+    "targets": [
+      [
+        "pydicom/dataelem.py",
+        "DataElement.value",
+        434
+      ]
+    ],
+    "text": "pydicom/dataelem.py:434-449 DataElement.value [options]\npydicom/util/codify.py:140-222 code_sequence [lex]\npydicom/util/codify.py:78-137 code_dataelem [lex]",
+    "lite_text": "#1 pydicom/util/codify.py:1-478 <module> (BM25)\n#2 pydicom/util/codify.py:140-222 code_sequence (BM25)\n#3 pydicom/filewriter.py:1-1183 <module> (BM25)\nIssue call: pydicom/dataset.py:2037-2052 Dataset.save_as",
+    "seconds": {
+      "Lite": 0.188,
+      "Hybrid": 1.047
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 13866,
+      "hits": [
+        {
+          "path": "pydicom/util/codify.py",
+          "symbol": "code_sequence",
+          "start": 140
+        },
+        {
+          "path": "pydicom/util/codify.py",
+          "symbol": "code_dataelem",
+          "start": 78
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "DataElement",
+          "start": 111
+        },
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset.add_new",
+          "start": 431
+        },
+        {
+          "path": "pydicom/filewriter.py",
+          "symbol": "dcmwrite",
+          "start": 864
+        },
+        {
+          "path": "pydicom/filereader.py",
+          "symbol": "dcmread",
+          "start": 878
+        },
+        {
+          "path": "pydicom/filebase.py",
+          "symbol": "DicomIO",
+          "start": 29
+        },
+        {
+          "path": "pydicom/waveforms/numpy_handler.py",
+          "symbol": "multiplex_array",
+          "start": 144
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 79,
+      "hits": [
+        {
+          "path": "pydicom/util/codify.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 478,
+          "score": 69.138,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/util/codify.py",
+          "symbol": "code_sequence",
+          "start": 140,
+          "end": 222,
+          "score": 63.6,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/filewriter.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 1183,
+          "score": 60.642,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "DataElement._convert_value",
+          "start": 496,
+          "end": 515,
+          "score": 59.137,
+          "why": "class → method"
+        },
+        {
+          "path": "pydicom/filebase.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 221,
+          "score": 58.448,
+          "why": "BM25"
+        },
+        {
+          "path": "examples/memory_dataset.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 84,
+          "score": 58.288,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/filewriter.py",
+          "symbol": "dcmwrite",
+          "start": 864,
+          "end": 1119,
+          "score": 57.962,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 861,
+          "score": 57.784,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 51,
+      "hits": [
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "DataElement.value",
+          "start": 434,
+          "end": 449,
+          "why": "options",
+          "score": 2.31313
+        },
+        {
+          "path": "pydicom/util/codify.py",
+          "symbol": "code_sequence",
+          "start": 140,
+          "end": 222,
+          "why": "lex",
+          "score": 1.78125
+        },
+        {
+          "path": "pydicom/util/codify.py",
+          "symbol": "code_dataelem",
+          "start": 78,
+          "end": 137,
+          "why": "lex",
+          "score": 1.06534
+        },
+        {
+          "path": "pydicom/filewriter.py",
+          "symbol": "dcmwrite",
+          "start": 864,
+          "end": 1119,
+          "why": "lex",
+          "score": 0.91661
+        },
+        {
+          "path": "pydicom/multival.py",
+          "symbol": "MultiValue",
+          "start": 17,
+          "end": 139,
+          "why": "name",
+          "score": 0.80638
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "DataElement",
+          "start": 111,
+          "end": 708,
+          "why": "lex",
+          "score": 0.69103
+        },
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset.add_new",
+          "start": 431,
+          "end": 455,
+          "why": "lex",
+          "score": 0.64247
+        },
+        {
+          "path": "pydicom/waveforms/numpy_handler.py",
+          "symbol": "multiplex_array",
+          "start": 144,
+          "end": 220,
+          "why": "lex",
+          "score": 0.63218
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pydicom__pydicom-1694",
+    "split": "dev10",
+    "targets": [
+      [
+        "pydicom/dataset.py",
+        "Dataset.to_json_dict",
+        2460
+      ]
+    ],
+    "text": "pydicom/dataset.py:2460-2506 Dataset.to_json_dict [API]\npydicom/dataset.py:853-948 Dataset.__getitem__ [frame]\npydicom/values.py:710-802 convert_value [frame]",
+    "lite_text": "#1 pydicom/dataset.py:2460-2506 Dataset.to_json_dict (traceback)\n#2 pydicom/dataset.py:853-948 Dataset.__getitem__ (class → method)\n#3 pydicom/valuerep.py:1258-1296 IS.__new__ (class → method)\n#1 used by: pydicom/dataset.py:2508 Dataset.to_json\n#2 used by: pydicom/dataset.py:726 Dataset.get\nIssue call: pydicom/dataelem.py:786-892 DataElement_from_raw",
+    "seconds": {
+      "Lite": 0.281,
+      "Hybrid": 1.047
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 12995,
+      "hits": [
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset.to_json_dict",
+          "start": 2460
+        },
+        {
+          "path": "pydicom/valuerep.py",
+          "symbol": "IS",
+          "start": 1251
+        },
+        {
+          "path": "pydicom/values.py",
+          "symbol": "convert_value",
+          "start": 710
+        },
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset.__getitem__",
+          "start": 853
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "DataElement_from_raw",
+          "start": 786
+        },
+        {
+          "path": "pydicom/values.py",
+          "symbol": "convert_IS_string",
+          "start": 290
+        },
+        {
+          "path": "pydicom/filereader.py",
+          "symbol": "dcmread",
+          "start": 897
+        },
+        {
+          "path": "pydicom/jsonrep.py",
+          "symbol": "JsonDataElementConverter",
+          "start": 84
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 119,
+      "hits": [
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset.to_json_dict",
+          "start": 2460,
+          "end": 2506,
+          "score": 261.437,
+          "why": "traceback"
+        },
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset.__getitem__",
+          "start": 853,
+          "end": 948,
+          "score": 166.919,
+          "why": "class → method"
+        },
+        {
+          "path": "pydicom/valuerep.py",
+          "symbol": "IS.__new__",
+          "start": 1258,
+          "end": 1296,
+          "score": 162.552,
+          "why": "class → method"
+        },
+        {
+          "path": "pydicom/values.py",
+          "symbol": "convert_value",
+          "start": 710,
+          "end": 802,
+          "score": 160.207,
+          "why": "traceback"
+        },
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 2916,
+          "score": 157.258,
+          "why": "traceback"
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "DataElement_from_raw",
+          "start": 786,
+          "end": 892,
+          "score": 156.987,
+          "why": "traceback"
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 892,
+          "score": 154.834,
+          "why": "traceback"
+        },
+        {
+          "path": "pydicom/values.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 854,
+          "score": 150.362,
+          "why": "traceback"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 51,
+      "hits": [
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset.to_json_dict",
+          "start": 2460,
+          "end": 2506,
+          "why": "API",
+          "score": 5.0
+        },
+        {
+          "path": "pydicom/dataset.py",
+          "symbol": "Dataset.__getitem__",
+          "start": 853,
+          "end": 948,
+          "why": "frame",
+          "score": 4.10228
+        },
+        {
+          "path": "pydicom/values.py",
+          "symbol": "convert_value",
+          "start": 710,
+          "end": 802,
+          "why": "frame",
+          "score": 3.84696
+        },
+        {
+          "path": "pydicom/dataelem.py",
+          "symbol": "DataElement_from_raw",
+          "start": 786,
+          "end": 892,
+          "why": "frame",
+          "score": 3.60333
+        },
+        {
+          "path": "pydicom/values.py",
+          "symbol": "convert_IS_string",
+          "start": 290,
+          "end": 348,
+          "why": "frame",
+          "score": 3.48178
+        },
+        {
+          "path": "pydicom/valuerep.py",
+          "symbol": "DSdecimal.__init__",
+          "start": 1124,
+          "end": 1184,
+          "why": "frame",
+          "score": 2.58374
+        },
+        {
+          "path": "pydicom/valuerep.py",
+          "symbol": "IS.__new__",
+          "start": 1258,
+          "end": 1296,
+          "why": "frame",
+          "score": 1.82143
+        },
+        {
+          "path": "pydicom/valuerep.py",
+          "symbol": "DSdecimal.__new__",
+          "start": 1094,
+          "end": 1122,
+          "why": "frame",
+          "score": 1.39699
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pydicom__pydicom-901",
+    "split": "dev10",
+    "targets": [
+      [
+        "pydicom/config.py",
+        "debug",
+        113
+      ]
+    ],
+    "text": "pydicom/config.py:113-128 debug [lex]\npydicom/pixel_data_handlers/pillow_handler.py:83-219 get_pixeldata [lex]\npydicom/dicomdir.py:59-101 DicomDir.parse_records [lex]",
+    "lite_text": "#1 pydicom/config.py:1-132 <module> (BM25)\n#2 pydicom/pixel_data_handlers/pillow_handler.py:1-219 <module> (BM25)\n#3 pydicom/config.py:113-128 debug (BM25)",
+    "seconds": {
+      "Lite": 0.156,
+      "Hybrid": 0.563
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 11104,
+      "hits": [
+        {
+          "path": "pydicom/config.py",
+          "symbol": "debug",
+          "start": 113
+        },
+        {
+          "path": "pydicom/config.py",
+          "symbol": "<module>",
+          "start": 64
+        },
+        {
+          "path": "pydicom/dicomdir.py",
+          "symbol": "DicomDir.parse_records",
+          "start": 59
+        },
+        {
+          "path": "pydicom/pixel_data_handlers/pillow_handler.py",
+          "symbol": "get_pixeldata",
+          "start": 83
+        },
+        {
+          "path": "pydicom/dicomdir.py",
+          "symbol": "DicomDir",
+          "start": 8
+        },
+        {
+          "path": "pydicom/filereader.py",
+          "symbol": "data_element_generator",
+          "start": 34
+        },
+        {
+          "path": "pydicom/encaps.py",
+          "symbol": "get_frame_offsets",
+          "start": 12
+        },
+        {
+          "path": "pydicom/pixel_data_handlers/gdcm_handler.py",
+          "symbol": "get_pixeldata",
+          "start": 175
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 3,
+      "tokens": 58,
+      "hits": [
+        {
+          "path": "pydicom/config.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 132,
+          "score": 88.587,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/pixel_data_handlers/pillow_handler.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 219,
+          "score": 56.381,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/config.py",
+          "symbol": "debug",
+          "start": 113,
+          "end": 128,
+          "score": 49.829,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/pixel_data_handlers/pillow_handler.py",
+          "symbol": "get_pixeldata",
+          "start": 83,
+          "end": 219,
+          "score": 48.098,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/pixel_data_handlers/jpeg_ls_handler.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 146,
+          "score": 47.405,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/dicomdir.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 101,
+          "score": 44.666,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/dicomdir.py",
+          "symbol": "DicomDir.parse_records",
+          "start": 59,
+          "end": 101,
+          "score": 42.131,
+          "why": "BM25"
+        },
+        {
+          "path": "pydicom/filereader.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 946,
+          "score": 40.504,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 53,
+      "hits": [
+        {
+          "path": "pydicom/config.py",
+          "symbol": "debug",
+          "start": 113,
+          "end": 128,
+          "why": "lex",
+          "score": 1.64103
+        },
+        {
+          "path": "pydicom/pixel_data_handlers/pillow_handler.py",
+          "symbol": "get_pixeldata",
+          "start": 83,
+          "end": 219,
+          "why": "lex",
+          "score": 1.37473
+        },
+        {
+          "path": "pydicom/dicomdir.py",
+          "symbol": "DicomDir.parse_records",
+          "start": 59,
+          "end": 101,
+          "why": "lex",
+          "score": 1.01416
+        },
+        {
+          "path": "pydicom/pixel_data_handlers/jpeg_ls_handler.py",
+          "symbol": "get_pixeldata",
+          "start": 63,
+          "end": 146,
+          "why": "lex",
+          "score": 0.83034
+        },
+        {
+          "path": "pydicom/pixel_data_handlers/gdcm_handler.py",
+          "symbol": "get_pixeldata",
+          "start": 175,
+          "end": 253,
+          "why": "lex",
+          "score": 0.66992
+        },
+        {
+          "path": "pydicom/filereader.py",
+          "symbol": "data_element_generator",
+          "start": 34,
+          "end": 261,
+          "why": "lex",
+          "score": 0.63629
+        },
+        {
+          "path": "pydicom/filereader.py",
+          "symbol": "dcmread",
+          "start": 748,
+          "end": 855,
+          "why": "lex",
+          "score": 0.5672
+        },
+        {
+          "path": "pydicom/dicomdir.py",
+          "symbol": "DicomDir",
+          "start": 8,
+          "end": 101,
+          "why": "lex",
+          "score": 0.54348
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pylint-dev__astroid-1196",
+    "split": "dev10",
+    "targets": [
+      [
+        "astroid/nodes/node_classes.py",
+        "Dict.getitem",
+        2349
+      ]
+    ],
+    "text": "astroid/nodes/node_classes.py:2349-2374 Dict.getitem [API]\nastroid/nodes/node_classes.py:2248-2279 Dict.__init__ [frame]\nastroid/exceptions.py:238-239 AstroidIndexError [name]",
+    "lite_text": "#1 astroid/nodes/node_classes.py:2349-2374 Dict.getitem (named)\n#2 astroid/nodes/node_classes.py:1-5434 <module> (traceback)\n#3 astroid/exceptions.py:238-239 AstroidIndexError (named)",
+    "seconds": {
+      "Lite": 0.297,
+      "Hybrid": 0.703
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 10746,
+      "hits": [
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "Dict.getitem",
+          "start": 2349
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "Dict",
+          "start": 2235
+        },
+        {
+          "path": "astroid/exceptions.py",
+          "symbol": "AstroidIndexError",
+          "start": 238
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "Dict.__init__",
+          "start": 2248
+        },
+        {
+          "path": "astroid/arguments.py",
+          "symbol": "CallSite",
+          "start": 14
+        },
+        {
+          "path": "astroid/nodes/scoped_nodes/scoped_nodes.py",
+          "symbol": "ClassDef.getitem",
+          "start": 2721
+        },
+        {
+          "path": "astroid/bases.py",
+          "symbol": "Instance",
+          "start": 268
+        },
+        {
+          "path": "astroid/__init__.py",
+          "symbol": "<module>",
+          "start": 1
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 60,
+      "hits": [
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "Dict.getitem",
+          "start": 2349,
+          "end": 2374,
+          "score": 177.381,
+          "why": "named"
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 5434,
+          "score": 142.856,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/exceptions.py",
+          "symbol": "AstroidIndexError",
+          "start": 238,
+          "end": 239,
+          "score": 136.401,
+          "why": "named"
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "Dict.__init__",
+          "start": 2248,
+          "end": 2279,
+          "score": 112.473,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/arguments.py",
+          "symbol": "CallSite.infer_argument",
+          "start": 153,
+          "end": 306,
+          "score": 93.092,
+          "why": "class → method"
+        },
+        {
+          "path": "astroid/arguments.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 306,
+          "score": 91.66,
+          "why": "BM25"
+        },
+        {
+          "path": "astroid/builder.py",
+          "symbol": "extract_node",
+          "start": 359,
+          "end": 441,
+          "score": 80.973,
+          "why": "BM25"
+        },
+        {
+          "path": "astroid/nodes/scoped_nodes/scoped_nodes.py",
+          "symbol": "ClassDef.getitem",
+          "start": 2721,
+          "end": 2772,
+          "score": 78.284,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 55,
+      "hits": [
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "Dict.getitem",
+          "start": 2349,
+          "end": 2374,
+          "why": "API",
+          "score": 5.0
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "Dict.__init__",
+          "start": 2248,
+          "end": 2279,
+          "why": "frame",
+          "score": 2.82696
+        },
+        {
+          "path": "astroid/exceptions.py",
+          "symbol": "AstroidIndexError",
+          "start": 238,
+          "end": 239,
+          "why": "name",
+          "score": 1.98205
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "Const.getitem",
+          "start": 1942,
+          "end": 1976,
+          "why": "frame",
+          "score": 1.08363
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "List.getitem",
+          "start": 3409,
+          "end": 3415,
+          "why": "frame",
+          "score": 0.80315
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "Tuple.getitem",
+          "start": 4171,
+          "end": 4177,
+          "why": "frame",
+          "score": 0.8031
+        },
+        {
+          "path": "astroid/builder.py",
+          "symbol": "extract_node",
+          "start": 359,
+          "end": 441,
+          "why": "lex",
+          "score": 0.7898
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "Dict",
+          "start": 2235,
+          "end": 2382,
+          "why": "lex",
+          "score": 0.78125
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pylint-dev__astroid-1268",
+    "split": "dev13",
+    "targets": [],
+    "text": "astroid/nodes/as_string.py:54-56 AsStringVisitor.__call__ [frame]\nastroid/nodes/node_ng.py:218-221 NodeNG.accept [frame]\nastroid/nodes/node_ng.py:607-609 NodeNG.as_string [frame]",
+    "lite_text": "#1 astroid/nodes/as_string.py:1-659 <module> (traceback)\n#2 astroid/nodes/as_string.py:54-56 AsStringVisitor.__call__ (class → method)\n#3 astroid/nodes/node_classes.py:4328-4329 Unknown.qname (class → method)\nIssue call: astroid/nodes/node_classes.py:4319-4333 Unknown",
+    "seconds": {
+      "Lite": 0.281,
+      "Hybrid": 0.609
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 9504,
+      "hits": [
+        {
+          "path": "astroid/nodes/as_string.py",
+          "symbol": "AsStringVisitor.__call__",
+          "start": 54
+        },
+        {
+          "path": "astroid/nodes/as_string.py",
+          "symbol": "AsStringVisitor",
+          "start": 48
+        },
+        {
+          "path": "astroid/nodes/node_ng.py",
+          "symbol": "NodeNG.accept",
+          "start": 218
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "Unknown",
+          "start": 4319
+        },
+        {
+          "path": "astroid/nodes/node_ng.py",
+          "symbol": "NodeNG.as_string",
+          "start": 607
+        },
+        {
+          "path": "tests/testdata/python3/data/package/import_package_subpackage_module.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "astroid/util.py",
+          "symbol": "Uninferable",
+          "start": 34
+        },
+        {
+          "path": "astroid/nodes/__init__.py",
+          "symbol": "<module>",
+          "start": 1
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 84,
+      "hits": [
+        {
+          "path": "astroid/nodes/as_string.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 659,
+          "score": 137.916,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/nodes/as_string.py",
+          "symbol": "AsStringVisitor.__call__",
+          "start": 54,
+          "end": 56,
+          "score": 132.597,
+          "why": "class → method"
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "Unknown.qname",
+          "start": 4328,
+          "end": 4329,
+          "score": 123.759,
+          "why": "class → method"
+        },
+        {
+          "path": "astroid/nodes/node_ng.py",
+          "symbol": "NodeNG.accept",
+          "start": 218,
+          "end": 221,
+          "score": 121.442,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/nodes/node_ng.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 770,
+          "score": 117.713,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/nodes/node_ng.py",
+          "symbol": "NodeNG.as_string",
+          "start": 607,
+          "end": 609,
+          "score": 105.271,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/modutils.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 667,
+          "score": 46.813,
+          "why": "BM25"
+        },
+        {
+          "path": "astroid/builder.py",
+          "symbol": "AstroidBuilder.file_build",
+          "start": 104,
+          "end": 140,
+          "score": 46.785,
+          "why": "class → method"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 55,
+      "hits": [
+        {
+          "path": "astroid/nodes/as_string.py",
+          "symbol": "AsStringVisitor.__call__",
+          "start": 54,
+          "end": 56,
+          "why": "frame",
+          "score": 4.47125
+        },
+        {
+          "path": "astroid/nodes/node_ng.py",
+          "symbol": "NodeNG.accept",
+          "start": 218,
+          "end": 221,
+          "why": "frame",
+          "score": 3.76696
+        },
+        {
+          "path": "astroid/nodes/node_ng.py",
+          "symbol": "NodeNG.as_string",
+          "start": 607,
+          "end": 609,
+          "why": "frame",
+          "score": 3.43333
+        },
+        {
+          "path": "astroid/nodes/as_string.py",
+          "symbol": "AsStringVisitor.__init__",
+          "start": 51,
+          "end": 52,
+          "why": "constructor",
+          "score": 1.56242
+        },
+        {
+          "path": "astroid/nodes/as_string.py",
+          "symbol": "AsStringVisitor",
+          "start": 48,
+          "end": 644,
+          "why": "name",
+          "score": 1.48125
+        },
+        {
+          "path": "astroid/nodes/as_string.py",
+          "symbol": "AsStringVisitor.visit_classdef",
+          "start": 176,
+          "end": 187,
+          "why": "lex",
+          "score": 0.70723
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "Unknown",
+          "start": 4319,
+          "end": 4333,
+          "why": "lex",
+          "score": 0.64103
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "Unknown.qname",
+          "start": 4328,
+          "end": 4329,
+          "score": 0.64103,
+          "why": "lite"
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pylint-dev__astroid-1333",
+    "split": "dev10",
+    "targets": [
+      [
+        "astroid/modutils.py",
+        "_get_relative_base_path",
+        274
+      ],
+      [
+        "astroid/modutils.py",
+        "modpath_from_file_with_callback",
+        308
+      ]
+    ],
+    "text": "astroid/modutils.py:401-459 get_module_part [lex]\nastroid/builder.py:115-151 AstroidBuilder.file_build [lex]\nastroid/__init__.py:1-170 <module> [lite]",
+    "lite_text": "#1 astroid/__init__.py:1-170 <module> (traceback)\n#2 astroid/nodes/__init__.py:1-309 <module> (traceback)\n#3 astroid/nodes/scoped_nodes/__init__.py:1-43 <module> (traceback)",
+    "seconds": {
+      "Lite": 0.266,
+      "Hybrid": 0.672
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 10221,
+      "hits": [
+        {
+          "path": "astroid/__init__.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "astroid/nodes/scoped_nodes/__init__.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "astroid/nodes/__init__.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "tests/testdata/python3/data/module1abs/__init__.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "tests/testdata/python3/data/conditional_import/__init__.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "tests/testdata/python3/data/__init__.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "astroid/builder.py",
+          "symbol": "AstroidBuilder.file_build",
+          "start": 115
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "If",
+          "start": 3010
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 64,
+      "hits": [
+        {
+          "path": "astroid/__init__.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 170,
+          "score": 146.026,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/nodes/__init__.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 309,
+          "score": 119.492,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/nodes/scoped_nodes/__init__.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 43,
+          "score": 115.04,
+          "why": "traceback"
+        },
+        {
+          "path": "doc/conf.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 257,
+          "score": 87.849,
+          "why": "BM25"
+        },
+        {
+          "path": "astroid/modutils.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 674,
+          "score": 86.393,
+          "why": "BM25"
+        },
+        {
+          "path": "astroid/modutils.py",
+          "symbol": "get_module_part",
+          "start": 401,
+          "end": 459,
+          "score": 74.113,
+          "why": "BM25"
+        },
+        {
+          "path": "astroid/builder.py",
+          "symbol": "AstroidBuilder.file_build",
+          "start": 115,
+          "end": 151,
+          "score": 73.267,
+          "why": "BM25"
+        },
+        {
+          "path": "script/bump_changelog.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 155,
+          "score": 71.806,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 48,
+      "hits": [
+        {
+          "path": "astroid/modutils.py",
+          "symbol": "get_module_part",
+          "start": 401,
+          "end": 459,
+          "why": "lex",
+          "score": 1.46667
+        },
+        {
+          "path": "astroid/builder.py",
+          "symbol": "AstroidBuilder.file_build",
+          "start": 115,
+          "end": 151,
+          "why": "lex",
+          "score": 1.20438
+        },
+        {
+          "path": "astroid/__init__.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 170,
+          "score": 1.05,
+          "why": "lite"
+        },
+        {
+          "path": "astroid/nodes/__init__.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 309,
+          "score": 0.83125,
+          "why": "lite"
+        },
+        {
+          "path": "astroid/modutils.py",
+          "symbol": "get_module_files",
+          "start": 462,
+          "end": 496,
+          "why": "lex",
+          "score": 0.71401
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "If.is_sys_guard",
+          "start": 3124,
+          "end": 3151,
+          "why": "lex",
+          "score": 0.71176
+        },
+        {
+          "path": "astroid/builder.py",
+          "symbol": "AstroidBuilder",
+          "start": 72,
+          "end": 275,
+          "why": "lex",
+          "score": 0.69103
+        },
+        {
+          "path": "astroid/nodes/scoped_nodes/__init__.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 43,
+          "score": 0.69103,
+          "why": "lite"
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pylint-dev__astroid-1866",
+    "split": "dev13",
+    "targets": [
+      [
+        "astroid/brain/brain_builtin_inference.py",
+        "_infer_str_format_call",
+        927
+      ]
+    ],
+    "text": "astroid/brain/brain_builtin_inference.py:927-961 _infer_str_format_call [frame]\nastroid/nodes/node_ng.py:138-194 NodeNG.infer [frame]\nastroid/inference_tip.py:32-47 _inference_tip_cached [frame]",
+    "lite_text": "#1 astroid/brain/brain_builtin_inference.py:927-961 _infer_str_format_call (traceback)\n#2 astroid/inference_tip.py:1-90 <module> (traceback)\n#3 astroid/nodes/node_ng.py:138-194 NodeNG.infer (class → method)\n#3 used by: astroid/nodes/node_ng.py:602 NodeNG.inferred",
+    "seconds": {
+      "Lite": 0.312,
+      "Hybrid": 0.718
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 11788,
+      "hits": [
+        {
+          "path": "astroid/brain/brain_builtin_inference.py",
+          "symbol": "_infer_str_format_call",
+          "start": 927
+        },
+        {
+          "path": "astroid/nodes/node_ng.py",
+          "symbol": "NodeNG",
+          "start": 59
+        },
+        {
+          "path": "astroid/nodes/node_ng.py",
+          "symbol": "NodeNG.infer",
+          "start": 138
+        },
+        {
+          "path": "astroid/inference_tip.py",
+          "symbol": "_inference_tip_cached",
+          "start": 32
+        },
+        {
+          "path": "tests/testdata/python3/data/package/import_package_subpackage_module.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "astroid/nodes/scoped_nodes/scoped_nodes.py",
+          "symbol": "FunctionDef.bool_value",
+          "start": 1744
+        },
+        {
+          "path": "astroid/__init__.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "If",
+          "start": 3062
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 84,
+      "hits": [
+        {
+          "path": "astroid/brain/brain_builtin_inference.py",
+          "symbol": "_infer_str_format_call",
+          "start": 927,
+          "end": 961,
+          "score": 187.087,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/inference_tip.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 90,
+          "score": 159.426,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/nodes/node_ng.py",
+          "symbol": "NodeNG.infer",
+          "start": 138,
+          "end": 194,
+          "score": 159.374,
+          "why": "class → method"
+        },
+        {
+          "path": "astroid/nodes/node_ng.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 811,
+          "score": 157.079,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/nodes/scoped_nodes/scoped_nodes.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 3089,
+          "score": 149.678,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/inference_tip.py",
+          "symbol": "_inference_tip_cached",
+          "start": 32,
+          "end": 47,
+          "score": 138.148,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/nodes/scoped_nodes/scoped_nodes.py",
+          "symbol": "FunctionDef.infer_call_result",
+          "start": 1680,
+          "end": 1742,
+          "score": 128.421,
+          "why": "class → method"
+        },
+        {
+          "path": "astroid/brain/brain_builtin_inference.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 1002,
+          "score": 128.01,
+          "why": "traceback"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 58,
+      "hits": [
+        {
+          "path": "astroid/brain/brain_builtin_inference.py",
+          "symbol": "_infer_str_format_call",
+          "start": 927,
+          "end": 961,
+          "why": "frame",
+          "score": 4.84
+        },
+        {
+          "path": "astroid/nodes/node_ng.py",
+          "symbol": "NodeNG.infer",
+          "start": 138,
+          "end": 194,
+          "why": "frame",
+          "score": 4.04205
+        },
+        {
+          "path": "astroid/inference_tip.py",
+          "symbol": "_inference_tip_cached",
+          "start": 32,
+          "end": 47,
+          "why": "frame",
+          "score": 3.81014
+        },
+        {
+          "path": "astroid/nodes/scoped_nodes/scoped_nodes.py",
+          "symbol": "FunctionDef.bool_value",
+          "start": 1744,
+          "end": 1751,
+          "why": "frame",
+          "score": 2.54531
+        },
+        {
+          "path": "astroid/nodes/scoped_nodes/scoped_nodes.py",
+          "symbol": "FunctionDef.infer_call_result",
+          "start": 1680,
+          "end": 1742,
+          "why": "frame",
+          "score": 1.50629
+        },
+        {
+          "path": "astroid/nodes/scoped_nodes/scoped_nodes.py",
+          "symbol": "ClassDef.infer_call_result",
+          "start": 2272,
+          "end": 2299,
+          "why": "frame",
+          "score": 0.91078
+        },
+        {
+          "path": "astroid/nodes/scoped_nodes/scoped_nodes.py",
+          "symbol": "Lambda.infer_call_result",
+          "start": 1177,
+          "end": 1186,
+          "why": "frame",
+          "score": 0.8917
+        },
+        {
+          "path": "astroid/nodes/node_ng.py",
+          "symbol": "NodeNG",
+          "start": 59,
+          "end": 811,
+          "why": "lex",
+          "score": 0.78125
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pylint-dev__astroid-1978",
+    "split": "dev10",
+    "targets": [
+      [
+        "astroid/raw_building.py",
+        "InspectBuilder.imported_member",
+        443
+      ]
+    ],
+    "text": "astroid/raw_building.py:443-480 InspectBuilder.imported_member [frame]\nastroid/nodes/node_classes.py:3189-3216 If.is_sys_guard [lex]\nastroid/raw_building.py:380-441 InspectBuilder.object_build [lite]",
+    "lite_text": "#1 astroid/raw_building.py:380-441 InspectBuilder.object_build (class → method)\n#2 astroid/raw_building.py:443-480 InspectBuilder.imported_member (traceback)\n#3 astroid/raw_building.py:1-579 <module> (traceback)\n#1 used by: astroid/raw_building.py:350 InspectBuilder.inspect_build",
+    "seconds": {
+      "Lite": 0.266,
+      "Hybrid": 0.75
+    },
+    "Original": {
+      "rank": 2,
+      "tokens": 11790,
+      "hits": [
+        {
+          "path": "astroid/raw_building.py",
+          "symbol": "InspectBuilder",
+          "start": 338
+        },
+        {
+          "path": "astroid/raw_building.py",
+          "symbol": "InspectBuilder.imported_member",
+          "start": 443
+        },
+        {
+          "path": "astroid/brain/brain_gi.py",
+          "symbol": "_import_gi_module",
+          "start": 157
+        },
+        {
+          "path": "tests/testdata/python3/data/package/import_package_subpackage_module.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "If.is_sys_guard",
+          "start": 3189
+        },
+        {
+          "path": "astroid/decorators.py",
+          "symbol": "cachedproperty.__init__",
+          "start": 64
+        },
+        {
+          "path": "astroid/builder.py",
+          "symbol": "AstroidBuilder",
+          "start": 64
+        },
+        {
+          "path": "astroid/__init__.py",
+          "symbol": "<module>",
+          "start": 1
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 2,
+      "tokens": 78,
+      "hits": [
+        {
+          "path": "astroid/raw_building.py",
+          "symbol": "InspectBuilder.object_build",
+          "start": 380,
+          "end": 441,
+          "score": 122.273,
+          "why": "class → method"
+        },
+        {
+          "path": "astroid/raw_building.py",
+          "symbol": "InspectBuilder.imported_member",
+          "start": 443,
+          "end": 480,
+          "score": 121.634,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/raw_building.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 579,
+          "score": 111.687,
+          "why": "traceback"
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "If.is_sys_guard",
+          "start": 3189,
+          "end": 3216,
+          "score": 62.122,
+          "why": "BM25"
+        },
+        {
+          "path": "astroid/brain/brain_gi.py",
+          "symbol": "_import_gi_module",
+          "start": 157,
+          "end": 207,
+          "score": 61.724,
+          "why": "BM25"
+        },
+        {
+          "path": "astroid/interpreter/_import/util.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 108,
+          "score": 53.587,
+          "why": "BM25"
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "If.is_typing_guard",
+          "start": 3218,
+          "end": 3238,
+          "score": 52.82,
+          "why": "BM25"
+        },
+        {
+          "path": "astroid/interpreter/_import/util.py",
+          "symbol": "is_namespace",
+          "start": 17,
+          "end": 108,
+          "score": 51.409,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 55,
+      "hits": [
+        {
+          "path": "astroid/raw_building.py",
+          "symbol": "InspectBuilder.imported_member",
+          "start": 443,
+          "end": 480,
+          "why": "frame",
+          "score": 3.52125
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "If.is_sys_guard",
+          "start": 3189,
+          "end": 3216,
+          "why": "lex",
+          "score": 1.2345
+        },
+        {
+          "path": "astroid/raw_building.py",
+          "symbol": "InspectBuilder.object_build",
+          "start": 380,
+          "end": 441,
+          "score": 1.18,
+          "why": "lite"
+        },
+        {
+          "path": "astroid/brain/brain_gi.py",
+          "symbol": "_import_gi_module",
+          "start": 157,
+          "end": 207,
+          "why": "lex",
+          "score": 1.01518
+        },
+        {
+          "path": "astroid/nodes/node_classes.py",
+          "symbol": "If.is_typing_guard",
+          "start": 3218,
+          "end": 3238,
+          "why": "lex",
+          "score": 0.89483
+        },
+        {
+          "path": "astroid/raw_building.py",
+          "symbol": "InspectBuilder",
+          "start": 338,
+          "end": 480,
+          "why": "lex",
+          "score": 0.78125
+        },
+        {
+          "path": "astroid/decorators.py",
+          "symbol": "cachedproperty.__init__",
+          "start": 64,
+          "end": 75,
+          "why": "lex",
+          "score": 0.72982
+        },
+        {
+          "path": "astroid/interpreter/_import/util.py",
+          "symbol": "is_namespace",
+          "start": 17,
+          "end": 108,
+          "why": "lex",
+          "score": 0.71097
+        }
+      ]
+    }
+  },
+  {
+    "issue": "pyvista__pyvista-4315",
+    "split": "dev13",
+    "targets": [
+      [
+        "pyvista/core/grid.py",
+        "RectilinearGrid.__init__",
+        126
+      ]
+    ],
+    "text": "pyvista/utilities/errors.py:276-384 Report [lex]\npyvista/core/grid.py:126-156 RectilinearGrid.__init__ [constructor]\npyvista/examples/downloads.py:2497-2562 download_kitchen [lex]",
+    "lite_text": "#1 pyvista/utilities/errors.py:276-384 Report (BM25)\n#2 examples/00-load/create-unstructured-surface.py:1-202 <module> (BM25)\n#3 examples/00-load/create-polyhedron.py:1-196 <module> (BM25)\nIssue call: pyvista/core/grid.py:64-393 RectilinearGrid",
+    "seconds": {
+      "Lite": 0.797,
+      "Hybrid": 1.969
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 12755,
+      "hits": [
+        {
+          "path": "pyvista/utilities/errors.py",
+          "symbol": "Report",
+          "start": 276
+        },
+        {
+          "path": "examples/00-load/create-unstructured-surface.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "pyvista/examples/downloads.py",
+          "symbol": "download_kitchen",
+          "start": 2497
+        },
+        {
+          "path": "examples/00-load/create-polyhedron.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "pyvista/core/pointset.py",
+          "symbol": "UnstructuredGrid.cells_dict",
+          "start": 1602
+        },
+        {
+          "path": "pyvista/core/pointset.py",
+          "symbol": "UnstructuredGrid.celltypes",
+          "start": 1738
+        },
+        {
+          "path": "pyvista/utilities/cells.py",
+          "symbol": "create_mixed_cells",
+          "start": 96
+        },
+        {
+          "path": "pyvista/utilities/fileio.py",
+          "symbol": "save_meshio",
+          "start": 486
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 77,
+      "hits": [
+        {
+          "path": "pyvista/utilities/errors.py",
+          "symbol": "Report",
+          "start": 276,
+          "end": 384,
+          "score": 176.103,
+          "why": "BM25"
+        },
+        {
+          "path": "examples/00-load/create-unstructured-surface.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 202,
+          "score": 95.697,
+          "why": "BM25"
+        },
+        {
+          "path": "examples/00-load/create-polyhedron.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 196,
+          "score": 83.189,
+          "why": "BM25"
+        },
+        {
+          "path": "pyvista/examples/downloads.py",
+          "symbol": "download_kitchen",
+          "start": 2497,
+          "end": 2562,
+          "score": 83.163,
+          "why": "BM25"
+        },
+        {
+          "path": "pyvista/core/pointset.py",
+          "symbol": "UnstructuredGrid.cells_dict",
+          "start": 1602,
+          "end": 1642,
+          "score": 75.834,
+          "why": "BM25"
+        },
+        {
+          "path": "pyvista/core/pointset.py",
+          "symbol": "UnstructuredGrid.celltypes",
+          "start": 1738,
+          "end": 1802,
+          "score": 75.421,
+          "why": "BM25"
+        },
+        {
+          "path": "examples/02-plot/chart_basics.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 166,
+          "score": 70.419,
+          "why": "BM25"
+        },
+        {
+          "path": "pyvista/core/grid.py",
+          "symbol": "RectilinearGrid.x",
+          "start": 275,
+          "end": 298,
+          "score": 69.705,
+          "why": "class → method"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 2,
+      "tokens": 51,
+      "hits": [
+        {
+          "path": "pyvista/utilities/errors.py",
+          "symbol": "Report",
+          "start": 276,
+          "end": 384,
+          "why": "lex",
+          "score": 2.0
+        },
+        {
+          "path": "pyvista/core/grid.py",
+          "symbol": "RectilinearGrid.__init__",
+          "start": 126,
+          "end": 156,
+          "why": "constructor",
+          "score": 1.55208
+        },
+        {
+          "path": "pyvista/examples/downloads.py",
+          "symbol": "download_kitchen",
+          "start": 2497,
+          "end": 2562,
+          "why": "lex",
+          "score": 1.1845
+        },
+        {
+          "path": "pyvista/core/pointset.py",
+          "symbol": "UnstructuredGrid.cells_dict",
+          "start": 1602,
+          "end": 1642,
+          "why": "lex",
+          "score": 0.9434
+        },
+        {
+          "path": "pyvista/core/pointset.py",
+          "symbol": "UnstructuredGrid.celltypes",
+          "start": 1738,
+          "end": 1802,
+          "why": "lex",
+          "score": 0.7898
+        },
+        {
+          "path": "examples/00-load/create-unstructured-surface.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 202,
+          "score": 0.78125,
+          "why": "lite"
+        },
+        {
+          "path": "examples/00-load/create-unstructured-surface.py",
+          "symbol": "<module>",
+          "start": 117,
+          "end": 128,
+          "why": "lex",
+          "score": 0.78125
+        },
+        {
+          "path": "examples/00-load/create-polyhedron.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 196,
+          "score": 0.64103,
+          "why": "lite"
+        }
+      ]
+    }
+  },
+  {
+    "issue": "sqlfluff__sqlfluff-1517",
+    "split": "dev13",
+    "targets": [
+      [
+        "src/sqlfluff/core/parser/helpers.py",
+        "check_still_complete",
+        21
+      ]
+    ],
+    "text": "src/sqlfluff/cli/commands.py:307-412 lint [frame]\nsrc/sqlfluff/core/parser/segments/base.py:752-872 BaseSegment.parse [frame]\nsrc/sqlfluff/core/parser/helpers.py:21-35 check_still_complete [frame]",
+    "lite_text": "#1 src/sqlfluff/cli/commands.py:307-412 lint (traceback)\n#2 src/sqlfluff/core/parser/segments/base.py:752-872 BaseSegment.parse (traceback)\n#3 src/sqlfluff/core/linter/linter.py:180-218 Linter._parse_tokens (class → method)\n#3 used by: src/sqlfluff/core/linter/linter.py:296 Linter.parse_rendered\nIssue call: src/sqlfluff/core/linter/linter.py:783-792 Linter.lint_string_wrapped",
+    "seconds": {
+      "Lite": 0.406,
+      "Hybrid": 0.875
+    },
+    "Original": {
+      "rank": 2,
+      "tokens": 8138,
+      "hits": [
+        {
+          "path": "src/sqlfluff/cli/commands.py",
+          "symbol": "lint",
+          "start": 307
+        },
+        {
+          "path": "src/sqlfluff/core/parser/helpers.py",
+          "symbol": "check_still_complete",
+          "start": 21
+        },
+        {
+          "path": "src/sqlfluff/core/linter/linter.py",
+          "symbol": "Linter.parse_rendered",
+          "start": 296
+        },
+        {
+          "path": "src/sqlfluff/core/parser/segments/base.py",
+          "symbol": "BaseSegment.parse",
+          "start": 752
+        },
+        {
+          "path": "src/sqlfluff/core/linter/linter.py",
+          "symbol": "Linter",
+          "start": 57
+        },
+        {
+          "path": "src/sqlfluff/core/parser/parser.py",
+          "symbol": "Parser",
+          "start": 12
+        },
+        {
+          "path": "src/sqlfluff/core/parser/parser.py",
+          "symbol": "Parser.parse",
+          "start": 22
+        },
+        {
+          "path": "src/sqlfluff/core/linter/linter.py",
+          "symbol": "Linter.parse_string",
+          "start": 580
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 4,
+      "tokens": 116,
+      "hits": [
+        {
+          "path": "src/sqlfluff/cli/commands.py",
+          "symbol": "lint",
+          "start": 307,
+          "end": 412,
+          "score": 167.718,
+          "why": "traceback"
+        },
+        {
+          "path": "src/sqlfluff/core/parser/segments/base.py",
+          "symbol": "BaseSegment.parse",
+          "start": 752,
+          "end": 872,
+          "score": 159.198,
+          "why": "traceback"
+        },
+        {
+          "path": "src/sqlfluff/core/linter/linter.py",
+          "symbol": "Linter._parse_tokens",
+          "start": 180,
+          "end": 218,
+          "score": 158.659,
+          "why": "class → method"
+        },
+        {
+          "path": "src/sqlfluff/core/parser/helpers.py",
+          "symbol": "check_still_complete",
+          "start": 21,
+          "end": 35,
+          "score": 158.259,
+          "why": "traceback"
+        },
+        {
+          "path": "src/sqlfluff/core/linter/linter.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 873,
+          "score": 157.086,
+          "why": "traceback"
+        },
+        {
+          "path": "src/sqlfluff/core/linter/linter.py",
+          "symbol": "Linter.parse_rendered",
+          "start": 296,
+          "end": 332,
+          "score": 154.356,
+          "why": "traceback"
+        },
+        {
+          "path": "src/sqlfluff/core/parser/parser.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 33,
+          "score": 152.416,
+          "why": "traceback"
+        },
+        {
+          "path": "src/sqlfluff/core/parser/parser.py",
+          "symbol": "Parser.parse",
+          "start": 22,
+          "end": 33,
+          "score": 151.827,
+          "why": "class → method"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 3,
+      "tokens": 56,
+      "hits": [
+        {
+          "path": "src/sqlfluff/cli/commands.py",
+          "symbol": "lint",
+          "start": 307,
+          "end": 412,
+          "why": "frame",
+          "score": 4.8
+        },
+        {
+          "path": "src/sqlfluff/core/parser/segments/base.py",
+          "symbol": "BaseSegment.parse",
+          "start": 752,
+          "end": 872,
+          "why": "frame",
+          "score": 4.50228
+        },
+        {
+          "path": "src/sqlfluff/core/parser/helpers.py",
+          "symbol": "check_still_complete",
+          "start": 21,
+          "end": 35,
+          "why": "frame",
+          "score": 4.49473
+        },
+        {
+          "path": "src/sqlfluff/core/linter/linter.py",
+          "symbol": "Linter._parse_tokens",
+          "start": 180,
+          "end": 218,
+          "why": "frame",
+          "score": 3.94967
+        },
+        {
+          "path": "src/sqlfluff/core/linter/linter.py",
+          "symbol": "Linter.parse_rendered",
+          "start": 296,
+          "end": 332,
+          "why": "frame",
+          "score": 3.84836
+        },
+        {
+          "path": "src/sqlfluff/core/parser/parser.py",
+          "symbol": "Parser.parse",
+          "start": 22,
+          "end": 33,
+          "why": "frame",
+          "score": 3.75097
+        },
+        {
+          "path": "src/sqlfluff/core/linter/linter.py",
+          "symbol": "Linter.parse_string",
+          "start": 580,
+          "end": 607,
+          "why": "frame",
+          "score": 3.521
+        },
+        {
+          "path": "src/sqlfluff/core/linter/linter.py",
+          "symbol": "Linter.lint_string",
+          "start": 651,
+          "end": 674,
+          "why": "frame",
+          "score": 3.36734
+        }
+      ]
+    }
+  },
+  {
+    "issue": "sqlfluff__sqlfluff-1625",
+    "split": "dev13",
+    "targets": [
+      [
+        "src/sqlfluff/rules/L031.py",
+        "Rule_L031._lint_aliases_in_join",
+        149
+      ]
+    ],
+    "text": "src/sqlfluff/rules/L031.py:149-219 Rule_L031._lint_aliases_in_join [lex]\nsrc/sqlfluff/rules/L028.py:47-97 Rule_L028._lint_references_and_aliases [lex]\nsrc/sqlfluff/rules/L020.py:9-117 Rule_L020 [lex]",
+    "lite_text": "#1 src/sqlfluff/rules/L031.py:149-219 Rule_L031._lint_aliases_in_join (BM25)\n#2 src/sqlfluff/rules/L028.py:1-108 <module> (BM25)\n#3 src/sqlfluff/rules/L028.py:47-97 Rule_L028._lint_references_and_aliases (class → method)\n#1 used by: src/sqlfluff/rules/L031.py:49 Rule_L031._eval",
+    "seconds": {
+      "Lite": 0.296,
+      "Hybrid": 0.766
+    },
+    "Original": {
+      "rank": 1,
+      "tokens": 8993,
+      "hits": [
+        {
+          "path": "src/sqlfluff/rules/L031.py",
+          "symbol": "Rule_L031._lint_aliases_in_join",
+          "start": 149
+        },
+        {
+          "path": "src/sqlfluff/rules/L031.py",
+          "symbol": "Rule_L031",
+          "start": 12
+        },
+        {
+          "path": "src/sqlfluff/rules/L020.py",
+          "symbol": "Rule_L020",
+          "start": 9
+        },
+        {
+          "path": "test/rules/std_L020_test.py",
+          "symbol": "test__rules__std_L020_one_aliases_two_duplicate",
+          "start": 19
+        },
+        {
+          "path": "src/sqlfluff/rules/L028.py",
+          "symbol": "Rule_L028",
+          "start": 9
+        },
+        {
+          "path": "src/sqlfluff/rules/L044.py",
+          "symbol": "Rule_L044",
+          "start": 15
+        },
+        {
+          "path": "src/sqlfluff/rules/L026.py",
+          "symbol": "Rule_L026",
+          "start": 10
+        },
+        {
+          "path": "src/sqlfluff/rules/L028.py",
+          "symbol": "Rule_L028._lint_references_and_aliases",
+          "start": 47
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 101,
+      "hits": [
+        {
+          "path": "src/sqlfluff/rules/L031.py",
+          "symbol": "Rule_L031._lint_aliases_in_join",
+          "start": 149,
+          "end": 219,
+          "score": 65.481,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/rules/L028.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 108,
+          "score": 58.386,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/rules/L028.py",
+          "symbol": "Rule_L028._lint_references_and_aliases",
+          "start": 47,
+          "end": 97,
+          "score": 56.46,
+          "why": "class → method"
+        },
+        {
+          "path": "src/sqlfluff/rules/L020.py",
+          "symbol": "Rule_L020._lint_references_and_aliases",
+          "start": 52,
+          "end": 84,
+          "score": 55.498,
+          "why": "class → method"
+        },
+        {
+          "path": "src/sqlfluff/rules/L020.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 117,
+          "score": 54.811,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/rules/L044.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 143,
+          "score": 54.133,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/rules/L031.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 219,
+          "score": 53.949,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/rules/L026.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 97,
+          "score": 53.711,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 70,
+      "hits": [
+        {
+          "path": "src/sqlfluff/rules/L031.py",
+          "symbol": "Rule_L031._lint_aliases_in_join",
+          "start": 149,
+          "end": 219,
+          "why": "lex",
+          "score": 2.0
+        },
+        {
+          "path": "src/sqlfluff/rules/L028.py",
+          "symbol": "Rule_L028._lint_references_and_aliases",
+          "start": 47,
+          "end": 97,
+          "why": "lex",
+          "score": 1.05769
+        },
+        {
+          "path": "src/sqlfluff/rules/L020.py",
+          "symbol": "Rule_L020",
+          "start": 9,
+          "end": 117,
+          "why": "lex",
+          "score": 0.78125
+        },
+        {
+          "path": "src/sqlfluff/rules/L020.py",
+          "symbol": "Rule_L020._lint_references_and_aliases",
+          "start": 52,
+          "end": 84,
+          "why": "lex",
+          "score": 0.77284
+        },
+        {
+          "path": "src/sqlfluff/rules/L031.py",
+          "symbol": "Rule_L031",
+          "start": 12,
+          "end": 219,
+          "why": "lex",
+          "score": 0.64103
+        },
+        {
+          "path": "src/sqlfluff/core/rules/analysis/select.py",
+          "symbol": "get_select_statement_info",
+          "start": 21,
+          "end": 97,
+          "why": "lex",
+          "score": 0.6172
+        },
+        {
+          "path": "src/sqlfluff/rules/L028.py",
+          "symbol": "Rule_L028",
+          "start": 9,
+          "end": 108,
+          "why": "lex",
+          "score": 0.54348
+        },
+        {
+          "path": "src/sqlfluff/rules/L044.py",
+          "symbol": "Rule_L044",
+          "start": 15,
+          "end": 143,
+          "why": "lex",
+          "score": 0.4717
+        }
+      ]
+    }
+  },
+  {
+    "issue": "sqlfluff__sqlfluff-1733",
+    "split": "dev13",
+    "targets": [
+      [
+        "src/sqlfluff/rules/L039.py",
+        "Rule_L039._eval",
+        33
+      ]
+    ],
+    "text": "examples/01_basic_api_usage.py:1-50 <module> [lite]\nsrc/sqlfluff/rules/L018.py:10-151 Rule_L018 [lex]\nsrc/sqlfluff/rules/L018.py:42-151 Rule_L018._eval [lex]",
+    "lite_text": "#1 examples/01_basic_api_usage.py:1-50 <module> (BM25)\n#2 src/sqlfluff/rules/L018.py:42-151 Rule_L018._eval (class → method)\n#3 src/sqlfluff/rules/L018.py:1-151 <module> (BM25)",
+    "seconds": {
+      "Lite": 0.344,
+      "Hybrid": 0.828
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 11031,
+      "hits": [
+        {
+          "path": "examples/01_basic_api_usage.py",
+          "symbol": "<module>",
+          "start": 1
+        },
+        {
+          "path": "src/sqlfluff/rules/L018.py",
+          "symbol": "Rule_L018",
+          "start": 10
+        },
+        {
+          "path": "src/sqlfluff/rules/L044.py",
+          "symbol": "Rule_L044",
+          "start": 15
+        },
+        {
+          "path": "src/sqlfluff/rules/L004.py",
+          "symbol": "Rule_L004",
+          "start": 12
+        },
+        {
+          "path": "src/sqlfluff/rules/L022.py",
+          "symbol": "Rule_L022",
+          "start": 11
+        },
+        {
+          "path": "src/sqlfluff/rules/L003.py",
+          "symbol": "Rule_L003",
+          "start": 16
+        },
+        {
+          "path": "src/sqlfluff/rules/L009.py",
+          "symbol": "Rule_L009",
+          "start": 11
+        },
+        {
+          "path": "test/cli/commands_test.py",
+          "symbol": "generic_roundtrip_test",
+          "start": 333
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 67,
+      "hits": [
+        {
+          "path": "examples/01_basic_api_usage.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 50,
+          "score": 71.709,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/rules/L018.py",
+          "symbol": "Rule_L018._eval",
+          "start": 42,
+          "end": 151,
+          "score": 63.934,
+          "why": "class → method"
+        },
+        {
+          "path": "src/sqlfluff/rules/L018.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 151,
+          "score": 63.035,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/rules/L003.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 799,
+          "score": 61.23,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/rules/L044.py",
+          "symbol": "Rule_L044._analyze_result_columns",
+          "start": 78,
+          "end": 127,
+          "score": 60.929,
+          "why": "class → method"
+        },
+        {
+          "path": "src/sqlfluff/rules/L022.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 194,
+          "score": 60.419,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/core/rules/config_info.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 111,
+          "score": 60.357,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/rules/L022.py",
+          "symbol": "Rule_L022._eval",
+          "start": 40,
+          "end": 194,
+          "score": 59.882,
+          "why": "class → method"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 57,
+      "hits": [
+        {
+          "path": "examples/01_basic_api_usage.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 50,
+          "score": 1.0,
+          "why": "lite"
+        },
+        {
+          "path": "src/sqlfluff/rules/L018.py",
+          "symbol": "Rule_L018",
+          "start": 10,
+          "end": 151,
+          "why": "lex",
+          "score": 1.0
+        },
+        {
+          "path": "src/sqlfluff/rules/L018.py",
+          "symbol": "Rule_L018._eval",
+          "start": 42,
+          "end": 151,
+          "why": "lex",
+          "score": 0.99677
+        },
+        {
+          "path": "src/sqlfluff/rules/L044.py",
+          "symbol": "Rule_L044",
+          "start": 15,
+          "end": 145,
+          "why": "lex",
+          "score": 0.78125
+        },
+        {
+          "path": "src/sqlfluff/rules/L009.py",
+          "symbol": "Rule_L009",
+          "start": 11,
+          "end": 105,
+          "why": "lex",
+          "score": 0.7168
+        },
+        {
+          "path": "src/sqlfluff/rules/L003.py",
+          "symbol": "Rule_L003._process_current_line",
+          "start": 430,
+          "end": 785,
+          "why": "lex",
+          "score": 0.64648
+        },
+        {
+          "path": "src/sqlfluff/rules/L003.py",
+          "symbol": "Rule_L003",
+          "start": 16,
+          "end": 799,
+          "why": "lex",
+          "score": 0.64103
+        },
+        {
+          "path": "src/sqlfluff/rules/L022.py",
+          "symbol": "Rule_L022",
+          "start": 11,
+          "end": 194,
+          "why": "lex",
+          "score": 0.54348
+        }
+      ]
+    }
+  },
+  {
+    "issue": "sqlfluff__sqlfluff-1763",
+    "split": "dev13",
+    "targets": [
+      [
+        "src/sqlfluff/core/linter/linted_file.py",
+        "LintedFile.persist_tree",
+        486
+      ]
+    ],
+    "text": "src/sqlfluff/rules/L022.py:40-194 Rule_L022._eval [lex]\nsrc/sqlfluff/rules/L022.py:11-194 Rule_L022 [lex]\nsrc/sqlfluff/core/templaters/jinja.py:175-302 JinjaTemplater.process [lex]",
+    "lite_text": "#1 src/sqlfluff/core/rules/config_info.py:1-111 <module> (BM25)\n#2 src/sqlfluff/rules/L022.py:40-194 Rule_L022._eval (class → method)\n#3 src/sqlfluff/rules/L022.py:1-194 <module> (BM25)\nIssue call: src/sqlfluff/core/parser/grammar/base.py:860-870 Ref.keyword",
+    "seconds": {
+      "Lite": 0.438,
+      "Hybrid": 0.954
+    },
+    "Original": {
+      "rank": null,
+      "tokens": 13283,
+      "hits": [
+        {
+          "path": "src/sqlfluff/rules/L022.py",
+          "symbol": "Rule_L022",
+          "start": 11
+        },
+        {
+          "path": "src/sqlfluff/rules/L018.py",
+          "symbol": "Rule_L018",
+          "start": 10
+        },
+        {
+          "path": "src/sqlfluff/rules/L022.py",
+          "symbol": "Rule_L022._eval",
+          "start": 40
+        },
+        {
+          "path": "src/sqlfluff/core/templaters/jinja.py",
+          "symbol": "JinjaTemplater",
+          "start": 25
+        },
+        {
+          "path": "src/sqlfluff/rules/L003.py",
+          "symbol": "Rule_L003",
+          "start": 16
+        },
+        {
+          "path": "src/sqlfluff/rules/L028.py",
+          "symbol": "Rule_L028",
+          "start": 9
+        },
+        {
+          "path": "src/sqlfluff/core/templaters/jinja.py",
+          "symbol": "JinjaTemplater.process",
+          "start": 175
+        },
+        {
+          "path": "src/sqlfluff/rules/L004.py",
+          "symbol": "Rule_L004",
+          "start": 12
+        }
+      ]
+    },
+    "Lite": {
+      "rank": null,
+      "tokens": 89,
+      "hits": [
+        {
+          "path": "src/sqlfluff/core/rules/config_info.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 111,
+          "score": 245.874,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/rules/L022.py",
+          "symbol": "Rule_L022._eval",
+          "start": 40,
+          "end": 194,
+          "score": 170.038,
+          "why": "class → method"
+        },
+        {
+          "path": "src/sqlfluff/rules/L022.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 194,
+          "score": 169.307,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/rules/L018.py",
+          "symbol": "Rule_L018._eval",
+          "start": 42,
+          "end": 151,
+          "score": 162.001,
+          "why": "class → method"
+        },
+        {
+          "path": "src/sqlfluff/rules/L003.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 799,
+          "score": 160.894,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/core/templaters/jinja.py",
+          "symbol": "JinjaTemplater.process",
+          "start": 175,
+          "end": 302,
+          "score": 160.085,
+          "why": "class → method"
+        },
+        {
+          "path": "src/sqlfluff/rules/L018.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 151,
+          "score": 159.808,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/rules/L003.py",
+          "symbol": "Rule_L003._process_current_line",
+          "start": 430,
+          "end": 785,
+          "score": 155.94,
+          "why": "class → method"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": null,
+      "tokens": 64,
+      "hits": [
+        {
+          "path": "src/sqlfluff/rules/L022.py",
+          "symbol": "Rule_L022._eval",
+          "start": 40,
+          "end": 194,
+          "why": "lex",
+          "score": 1.42228
+        },
+        {
+          "path": "src/sqlfluff/rules/L022.py",
+          "symbol": "Rule_L022",
+          "start": 11,
+          "end": 194,
+          "why": "lex",
+          "score": 1.0
+        },
+        {
+          "path": "src/sqlfluff/core/templaters/jinja.py",
+          "symbol": "JinjaTemplater.process",
+          "start": 175,
+          "end": 302,
+          "why": "lex",
+          "score": 0.88836
+        },
+        {
+          "path": "src/sqlfluff/rules/L018.py",
+          "symbol": "Rule_L018._eval",
+          "start": 42,
+          "end": 151,
+          "why": "lex",
+          "score": 0.80664
+        },
+        {
+          "path": "src/sqlfluff/rules/L018.py",
+          "symbol": "Rule_L018",
+          "start": 10,
+          "end": 151,
+          "why": "lex",
+          "score": 0.78125
+        },
+        {
+          "path": "src/sqlfluff/cli/commands.py",
+          "symbol": "core_options",
+          "start": 143,
+          "end": 203,
+          "why": "lex",
+          "score": 0.65723
+        },
+        {
+          "path": "src/sqlfluff/core/templaters/jinja.py",
+          "symbol": "JinjaTemplater",
+          "start": 25,
+          "end": 423,
+          "why": "lex",
+          "score": 0.54348
+        },
+        {
+          "path": "src/sqlfluff/rules/L003.py",
+          "symbol": "Rule_L003._process_current_line",
+          "start": 430,
+          "end": 785,
+          "why": "lex",
+          "score": 0.49607
+        }
+      ]
+    }
+  },
+  {
+    "issue": "sqlfluff__sqlfluff-2419",
+    "split": "dev13",
+    "targets": [
+      [
+        "src/sqlfluff/rules/L060.py",
+        "Rule_L060._eval",
+        40
+      ]
+    ],
+    "text": "src/sqlfluff/rules/L060.py:40-62 Rule_L060._eval [options]\nsrc/sqlfluff/core/rules/base.py:848-896 RuleSet.register [lex]\nsrc/sqlfluff/rules/L060.py:11-62 Rule_L060 [lex]",
+    "lite_text": "#1 src/sqlfluff/rules/L060.py:40-62 Rule_L060._eval (class → method)\n#2 src/sqlfluff/rules/L060.py:1-62 <module> (BM25)\n#3 src/sqlfluff/core/rules/base.py:848-896 RuleSet.register (class → method)",
+    "seconds": {
+      "Lite": 0.391,
+      "Hybrid": 1.109
+    },
+    "Original": {
+      "rank": 2,
+      "tokens": 9529,
+      "hits": [
+        {
+          "path": "src/sqlfluff/rules/L060.py",
+          "symbol": "Rule_L060",
+          "start": 11
+        },
+        {
+          "path": "src/sqlfluff/rules/L060.py",
+          "symbol": "Rule_L060._eval",
+          "start": 40
+        },
+        {
+          "path": "src/sqlfluff/core/rules/base.py",
+          "symbol": "RuleSet",
+          "start": 777
+        },
+        {
+          "path": "src/sqlfluff/core/errors.py",
+          "symbol": "SQLLintError",
+          "start": 148
+        },
+        {
+          "path": "src/sqlfluff/core/rules/base.py",
+          "symbol": "BaseRule",
+          "start": 414
+        },
+        {
+          "path": "src/sqlfluff/core/rules/base.py",
+          "symbol": "RuleSet.register",
+          "start": 848
+        },
+        {
+          "path": "src/sqlfluff/cli/commands.py",
+          "symbol": "core_options",
+          "start": 171
+        },
+        {
+          "path": "src/sqlfluff/rules/L004.py",
+          "symbol": "Rule_L004",
+          "start": 12
+        }
+      ]
+    },
+    "Lite": {
+      "rank": 1,
+      "tokens": 70,
+      "hits": [
+        {
+          "path": "src/sqlfluff/rules/L060.py",
+          "symbol": "Rule_L060._eval",
+          "start": 40,
+          "end": 62,
+          "score": 74.023,
+          "why": "class → method"
+        },
+        {
+          "path": "src/sqlfluff/rules/L060.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 62,
+          "score": 72.097,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/core/rules/base.py",
+          "symbol": "RuleSet.register",
+          "start": 848,
+          "end": 896,
+          "score": 45.915,
+          "why": "class → method"
+        },
+        {
+          "path": "src/sqlfluff/core/rules/base.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 990,
+          "score": 43.83,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/core/errors.py",
+          "symbol": "<module>",
+          "start": 1,
+          "end": 201,
+          "score": 43.105,
+          "why": "BM25"
+        },
+        {
+          "path": "src/sqlfluff/core/rules/base.py",
+          "symbol": "BaseRule.crawl",
+          "start": 479,
+          "end": 628,
+          "score": 43.074,
+          "why": "class → method"
+        },
+        {
+          "path": "src/sqlfluff/core/errors.py",
+          "symbol": "SQLLintError.__init__",
+          "start": 164,
+          "end": 174,
+          "score": 43.061,
+          "why": "class → method"
+        },
+        {
+          "path": "src/sqlfluff/cli/commands.py",
+          "symbol": "core_options",
+          "start": 171,
+          "end": 279,
+          "score": 42.017,
+          "why": "BM25"
+        }
+      ]
+    },
+    "Hybrid": {
+      "rank": 1,
+      "tokens": 59,
+      "hits": [
+        {
+          "path": "src/sqlfluff/rules/L060.py",
+          "symbol": "Rule_L060._eval",
+          "start": 40,
+          "end": 62,
+          "why": "options",
+          "score": 3.98125
+        },
+        {
+          "path": "src/sqlfluff/core/rules/base.py",
+          "symbol": "RuleSet.register",
+          "start": 848,
+          "end": 896,
+          "why": "lex",
+          "score": 1.10769
+        },
+        {
+          "path": "src/sqlfluff/rules/L060.py",
+          "symbol": "Rule_L060",
+          "start": 11,
+          "end": 62,
+          "why": "lex",
+          "score": 1.0
+        },
+        {
+          "path": "src/sqlfluff/cli/commands.py",
+          "symbol": "core_options",
+          "start": 171,
+          "end": 279,
+          "why": "lex",
+          "score": 0.71097
+        },
+        {
+          "path": "src/sqlfluff/core/rules/base.py",
+          "symbol": "RuleSet",
+          "start": 777,
+          "end": 990,
+          "why": "lex",
+          "score": 0.69103
+        },
+        {
+          "path": "src/sqlfluff/core/rules/base.py",
+          "symbol": "BaseRule.crawl",
+          "start": 479,
+          "end": 628,
+          "why": "lex",
+          "score": 0.5962
+        },
+        {
+          "path": "src/sqlfluff/core/errors.py",
+          "symbol": "SQLLintError",
+          "start": 148,
+          "end": 197,
+          "why": "lex",
+          "score": 0.59348
+        },
+        {
+          "path": "src/sqlfluff/rules/L004.py",
+          "symbol": "Rule_L004._eval",
+          "start": 47,
+          "end": 104,
+          "why": "lex",
+          "score": 0.59273
+        }
+      ]
+    }
+  }
+]

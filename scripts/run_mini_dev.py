@@ -19,6 +19,7 @@ sys.path.insert(0, str(MINI_SRC))
 
 from a7lite.deepseek import fee, rate_period, read_key
 from a7lite.workspace import digest, load_task
+from a7lite.isolation import POLICY, GIT_MOUNT, bootstrap
 from mini_pair import PLAIN, ENHANCED, HEADER, check_task, compatible, folder as run_folder, read
 from minisweagent import __version__
 from minisweagent.agents.default import DefaultAgent
@@ -190,7 +191,7 @@ def main():
     ids = resolve_ids(cfg, args.data, args.task, args.tasks, args.all_dev)
     specs = get_config_from_spec(str(builtin_config_dir / "benchmarks/swebench.yaml"))
     variant = ENHANCED if args.hybrid_v2 else PLAIN
-    settings = dict(profile="mini", variant=variant, step_limit=step_limit, ids=ids, config=cfg)
+    settings = dict(profile="mini", variant=variant, step_limit=step_limit, ids=ids, config=cfg, isolation=POLICY)
     if not ids or len(ids) != len(set(ids)):
         p.error("Supply unique task IDs")
     if args.baseline:
@@ -248,7 +249,7 @@ def main():
             wall_time_limit_seconds=cfg["seconds"],
             output_path=dest / "trajectory.json",
         )
-        run_args = ["--rm", "--network=none", "--memory=3g", "--cpus=2", "--pids-limit=256"]
+        run_args = ["--rm", "--network=none", "--memory=3g", "--cpus=2", "--pids-limit=256", *GIT_MOUNT]
         if os.name == "nt":
             env = WslDockerEnvironment(
                 distribution="docker-d", image=task["image"], cwd="/testbed",
@@ -268,10 +269,8 @@ def main():
         patch = ""
         exit_status = "Error"
         try:
-            check = env.execute({
-                "command": f"test \"$(git rev-parse 'HEAD^{{tree}}')\" = '{task['tree']}' && git diff --quiet HEAD --"
-            })
-            if check["returncode"]:
+            check = env.execute({"command": bootstrap(task, args.data)})
+            if check["returncode"] or "A7_TREE_ISOLATED" not in check["output"]:
                 raise RuntimeError("Container checkout mismatch: " + check["output"][-300:])
             agent = DefaultAgent(model, env, **agent_cfg)
             result = agent.run(task["problem_statement"], **kwargs)

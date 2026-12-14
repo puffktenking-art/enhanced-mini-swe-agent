@@ -5,20 +5,26 @@ GROUPS = {
     "c": ("validate", "recover", "diagnose"),
     "b46": ("evidence", "frontier", "review"),
 }
+LITE46 = ("qualify", "diff_verify", "evidence_lite", "auto_submit")
+EXPERIMENTS = ("manual", "behavior", "reconcile", "refocus", "p21", "a_lite")
+ALIASES = {"lite46": LITE46}
 ARMS = {
     "v0": (), "plain": (), "b": ("b42",), "bc": ("b42", "c"), "abc": ("b42", "c", "a"),
     "full": tuple(GROUPS), "hybrid": ("b42", "hybrid"),
     "hybrid-v2": ("b42", "hybrid-v2"),
+    "v2-qual": ("b42", "hybrid-v2", "qualify"),
+    "v2-diff": ("b42", "hybrid-v2", "qualify", "diff_verify", "evidence_lite"),
+    "v2-lite46": ("b42", "hybrid-v2", "lite46"),
 }
 
 
 def resolve(variant, profile, enable="", disable=""):
     def expand(names):
         names = set(filter(None, (n.strip().lower() for n in names)))
-        valid = set(GROUPS).union(*GROUPS.values(), {"hybrid", "hybrid-v2"})
+        valid = set(GROUPS).union(*GROUPS.values(), set(ALIASES), *ALIASES.values(), EXPERIMENTS, {"hybrid", "hybrid-v2"})
         if names - valid:
             raise ValueError("Unknown module: " + ", ".join(sorted(names - valid)))
-        return {s for n in names for s in GROUPS.get(n, (n,))}
+        return {s for n in names for s in GROUPS.get(n, ALIASES.get(n, (n,)))}
 
     on = expand(ARMS[variant]) | expand(enable.split(","))
     off = expand(disable.split(","))
@@ -26,7 +32,7 @@ def resolve(variant, profile, enable="", disable=""):
     if profile == "basic":
         on -= expand(["a", "b42"])
     if profile != "full":
-        on -= expand(["b46", "coverage"])
+        on -= expand(["b46", "lite46", "coverage"])
     if profile in {"search", "basic"}:
         on -= expand(["probe", "diagnose", "followup"])
     if "rank" not in on:
@@ -35,4 +41,16 @@ def resolve(variant, profile, enable="", disable=""):
         on -= expand(["b42", "hybrid", "hybrid-v2"])
     if {"hybrid", "hybrid-v2"} <= on:
         raise ValueError("Select one of hybrid and hybrid-v2")
+    if on.intersection(EXPERIMENTS):
+        if not {"qualify", "diff_verify", "evidence_lite"} <= on or "auto_submit" in on or "review" in on:
+            raise ValueError("Use the full v2-diff profile without automatic submission or review gates")
+        if "refocus" in on and "followup" not in on:
+            raise ValueError("refocus requires followup")
+        if "p21" in on and ("behavior" not in on or on.intersection({"reconcile", "refocus"})):
+            raise ValueError("Use P2.1 with behavior and without P3/P4")
+        if "a_lite" in on and (on - {"manual"}) != (
+            expand(ARMS["v2-diff"]) | {"behavior", "p21", "a_lite"}
+        ):
+            raise ValueError("P2.2-A requires the unchanged P2.1 features plus a_lite")
+        on.add("manual")
     return frozenset(on)

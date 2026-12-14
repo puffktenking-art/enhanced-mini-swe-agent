@@ -7,9 +7,14 @@ import shlex
 import subprocess
 import time
 import uuid
+from functools import partial
 from .evidence import qualify_check
-from .issue.quality import coverage_gap, validate_probe
+from .issue.quality import coverage_gap, packages, validate_probe
+from .verification_lite import EvidenceStore, FeedbackCompressor, classify_pair, preflight_check, qualify_execution
 from .workspace import digest
+from .isolation import DEFAULT_DATA, GIT_MOUNT, bootstrap
+from .verification_lite.revision import RevisionStore, revise
+from .verification_lite.issue_match import matches_issue
 
 
 def command(kind, body):
@@ -30,21 +35,19 @@ def command(kind, body):
     raise ValueError("Use probe or one repository pytest path, optionally with ::Class::test")
 
 
-def docker_run(task, patch, kind, body, seconds=45):
+def docker_run(task, patch, kind, body, seconds=45, *, data=DEFAULT_DATA):
     docker = ["wsl.exe", "-d", "docker-d", "--", "docker"] if os.name == "nt" else ["docker"]
     name = "a7lite-" + uuid.uuid4().hex
     script = """set -e
 export PATH=/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/bin:$PATH
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH=/testbed:/testbed/src
-test "$(git rev-parse 'HEAD^{tree}')" = 'TREE_HASH' || { echo 'Tree mismatch'; exit 92; }
-git diff --quiet HEAD -- || { echo 'Dirty checkout'; exit 93; }
-""".replace("TREE_HASH", task["tree"])
+""" + bootstrap(task, data)
     if patch:
         script += "printf %s " + base64.b64encode(patch.encode()).decode() + " | base64 -d | git apply -\n"
     script += "echo A7_CHECK_BEGIN\n" + command(kind, body) + "\n"
     argv = docker + ["run", "--pull=never", "--rm", "--network=none", "--name", name,
-                     "--memory=3g", "--pids-limit=256", "--cpus=2", "-i", "-w", "/testbed",
+                     "--memory=3g", "--pids-limit=256", "--cpus=2", *GIT_MOUNT, "-i", "-w", "/testbed",
                      task["image"], "timeout", "-k", "2", str(seconds), "bash", "-s"]
     try:
         p = subprocess.run(argv, input=script.encode(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -81,13 +84,24 @@ def verdict(pairs):
 
 class Checks:
     def __init__(self, task, limit, deadline, event, runner=docker_run, *,
-                 validate_probes=False, qualify_evidence=False, allowed_packages=None, require_coverage=False):
+                 validate_probes=False, qualify_evidence=False, allowed_packages=None, require_coverage=False,
+                 repo_files=None, lite_qualify=False, lite_diff=False, lite_evidence=False,
+                 behavior=False, reconcile=False, p21=False):
         self.task, self.limit, self.deadline = task, limit, deadline
         self.event, self.runner = event, runner
         self.validate_probes = validate_probes
         self.qualify_evidence = qualify_evidence
         self.require_coverage = require_coverage
         self.allowed_packages = set(allowed_packages or ())
+        self.repo_files = set(repo_files or ())
+        self.lite_qualify = lite_qualify
+        self.lite_diff = lite_diff
+        self.lite_evidence = lite_evidence
+        self.behavior, self.reconcile = behavior, reconcile
+        self.p21 = p21
+        self.project_packages = packages(self.repo_files) if p21 else set()
+        self.evidence_store = RevisionStore() if reconcile else (EvidenceStore() if lite_evidence else None)
+        self.compressor = FeedbackCompressor() if lite_diff else None
         self.cache, self.specs, self.rejected = {}, {}, []
         self.runs = 0
 
@@ -107,12 +121,48 @@ class Checks:
         command(kind, body)
         if role not in ("issue", "control"):
             raise ValueError("Use issue or control")
-        if self.validate_probes and kind == "probe" and self.allowed_packages:
+        if self.lite_qualify:
+            ok, reason = preflight_check(
+                kind,
+                body,
+                repo_files=self.repo_files,
+                allowed_packages=self.allowed_packages,
+            )
+            if not ok:
+                self.rejected.append({"kind": kind, "role": role, "reason": reason, "preflight": True})
+                self.event("check_rejected", kind=kind, role=role, reason=reason, preflight=True)
+                return {"original": None, "candidate": None, "verdict": self.status(patch),
+                        "qualified": False, "classification": "INVALID_TEST", "rejected_reason": reason}
+        elif self.validate_probes and kind == "probe" and self.allowed_packages:
             validate_probe(body, self.allowed_packages)
         if self.specs.get((kind, body)) not in (None, role):
             raise ValueError("Check role is fixed")
+        if self.evidence_store is not None:
+            ok_budget, _, budget_msg = self.evidence_store.can_start_pair(
+                self.limit - self.runs,
+                (digest(""), kind, body) in self.cache,
+                (digest(patch), kind, body) in self.cache,
+            )
+            if not ok_budget:
+                self.event("check_rejected", kind=kind, role=role, reason=budget_msg, budget=True)
+                raise ValueError(budget_msg)
         base = self.observe("", kind, body)
-        if self.qualify_evidence:
+        matched_before = False
+        def reported(result):
+            return (self.p21 and role == "issue" and kind == "probe"
+                    and matches_issue(self.task["problem_statement"], body, result, self.project_packages))
+        if self.lite_qualify:
+            ok, cat, reason = qualify_execution(kind, body, base, role, before_result=None)
+            if not ok and cat == "INVALID_TEST" and reported(base):
+                matched_before = ok = True
+                self.event("issue_match", probe=digest(body)[:12], sha=digest(patch))
+            if not ok:
+                self.rejected.append({"kind": kind, "role": role, "reason": reason, "base": base, "classification": cat})
+                self.event("check_rejected", kind=kind, role=role, reason=reason,
+                           base_status=base.get("status"), classification=cat)
+                return {"original": base, "candidate": None, "verdict": self.status(patch),
+                        "qualified": False, "classification": cat, "rejected_reason": reason}
+        elif self.qualify_evidence:
             ok, reason = qualify_check(role, kind, base)
             if not ok:
                 self.rejected.append({"kind": kind, "role": role, "reason": reason, "base": base})
@@ -120,9 +170,50 @@ class Checks:
                 return {"original": base, "candidate": None, "verdict": self.status(patch),
                         "qualified": False, "rejected_reason": reason}
         self.specs[(kind, body)] = role
+        if (self.reconcile or self.p21) and not patch:
+            return dict(original=base, candidate=None, verdict="UNKNOWN",
+                        classification="REPRODUCED" if role == "issue" else "BASE_CONTROL",
+                        retry_action="rerun_after_edit")
         now = self.observe(patch, kind, body)
         out = {"original": base, "candidate": now, "verdict": self.status(patch)}
-        if self.qualify_evidence:
+        if self.lite_diff or self.evidence_store is not None:
+            diff_verdict = classify_pair(kind, body, role, base, now,
+                                         matched_before=matched_before, matched_after=reported(now))
+            if self.behavior or self.reconcile:
+                diff_verdict = revise(diff_verdict, kind, role, body, base, now, patch, self.behavior, self.reconcile)
+            if self.lite_diff:
+                out["classification"] = diff_verdict["classification"]
+                out["diff_summary"] = diff_verdict["summary"]
+                out["retry_action"] = diff_verdict["retry_action"]
+                if diff_verdict["classification"] in {"INVALID_TEST", "ENV_ERROR"}:
+                    out["qualified"] = False
+                # P2.1 only shortens identical results for the same patch in Agent.step.
+                if not self.p21 and (compressed := self.compressor.annotate(diff_verdict)):
+                    out["compressed_feedback"] = compressed
+                    out["candidate"] = {
+                        "status": now.get("status", "unknown"),
+                        "returncode": now.get("returncode"),
+                        "output": compressed,
+                    }
+            if self.evidence_store is not None:
+                self.evidence_store.record(digest(patch), role, kind, body, diff_verdict)
+                if self.reconcile and kind == "probe" and role == "issue":
+                    conflicts = self.evidence_store.reconcile(digest(patch), body, now)
+                    if conflicts:
+                        out["conflicts"] = "Conflicting expected values for the same input. Verify the contract."
+                        self.event("evidence_conflict", sha=digest(patch), probes=conflicts)
+                        if not self.evidence_store.by_sha[digest(patch)][kind, body]["valid"]:
+                            out.update(classification="UNCERTAIN", retry_action="check_test",
+                                       diff_summary=out["conflicts"])
+                if (self.behavior or self.reconcile) and out.get("classification") == "UNCERTAIN":
+                    self.event("inconclusive", sha=digest(patch), reason=out["diff_summary"])
+                if diff_verdict["classification"] in {"INVALID_TEST", "ENV_ERROR"}:
+                    self.specs.pop((kind, body), None)
+                out["verdict"] = self.status(patch)
+                out["evidence_summary"] = self.evidence_store.snapshot_summary(
+                    digest(patch), has_patch=bool(patch), coverage_gap=self.gap(patch)
+                )
+        elif self.qualify_evidence:
             out["qualified"] = True
         return out
 
@@ -135,12 +226,27 @@ class Checks:
         return rows
 
     def gap(self, patch):
-        if self.require_coverage and patch and verdict(self.pairs(patch)) == "VERIFIED":
+        if not (self.require_coverage and patch):
+            return ""
+        if self.evidence_store is not None:
+            summary = self.evidence_store.snapshot_summary(digest(patch), has_patch=True)
+            if summary["status"] == "VERIFIED":
+                return coverage_gap(patch, self.passing_bodies(patch, "issue"))
+            return ""
+        if verdict(self.pairs(patch)) == "VERIFIED":
             return coverage_gap(patch, self.passing_bodies(patch, "issue"))
         return ""
 
     def status(self, patch):
-        return verdict(self.pairs(patch)) if patch and not self.gap(patch) else "UNKNOWN"
+        if not patch:
+            return "UNKNOWN"
+        if self.evidence_store is not None:
+            summary = self.evidence_store.snapshot_summary(digest(patch), has_patch=True)
+            raw = summary["status"]
+            if raw == "VERIFIED":
+                return "UNKNOWN" if self.gap(patch) else "VERIFIED"
+            return "FAILED" if raw == "FAILED" else "UNKNOWN"
+        return verdict(self.pairs(patch)) if not self.gap(patch) else "UNKNOWN"
 
     def passing_bodies(self, patch, role="issue"):
         sha = digest(patch)
@@ -148,5 +254,23 @@ class Checks:
                 if r == role and self.cache.get((sha, kind, body), {}).get("status") == "pass"]
 
     def refresh(self, patch):
-        for kind, body in self.specs:
+        for kind, body in list(self.specs):
+            if self.reconcile or self.p21:
+                # Do not lose results of last-minute checks or replay obsolete probes.
+                current = self.evidence_store.by_sha.get(digest(patch), {})
+                if (kind, body) in current:
+                    continue
+                if self.evidence_store.can_start_pair(self.limit - self.runs, True, False)[0]:
+                    self.run(patch, kind, body, self.specs[kind, body])
+                continue
+            if self.evidence_store is not None and self.evidence_store.is_invalid(kind, body):
+                continue
+            if self.evidence_store is not None:
+                ok_budget, _, _ = self.evidence_store.can_start_pair(
+                    self.limit - self.runs,
+                    (digest(""), kind, body) in self.cache,
+                    (digest(patch), kind, body) in self.cache,
+                )
+                if not ok_budget:
+                    continue
             self.observe(patch, kind, body)

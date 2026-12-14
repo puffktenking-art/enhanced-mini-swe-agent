@@ -34,6 +34,8 @@ def folder(name):
 
 
 def compatible(base, new):
+    if base.get("isolation") != new.get("isolation"):
+        raise ValueError("Different Git isolation policies. Run a fresh plain mini baseline first.")
     if base["variant"] != PLAIN or new["variant"] != ENHANCED:
         raise ValueError("Expected plain mini vs mini + Hybrid V2")
     if not base["ids"] or len(set(base["ids"])) != len(base["ids"]) or base["ids"] != new["ids"]:

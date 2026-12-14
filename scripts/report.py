@@ -11,6 +11,43 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def compare_p21(run, cfg, current):
+    """Only the grader can see the frozen reference. Never pass prior results to the agent."""
+    from mini_pair import collect
+    ids = cfg["ids"]
+    base = run.parent / "20261214-165143-164752-full"
+    left = "P2.1"
+    right = "P2.2-A"
+    added = {"a_lite"}
+    skip = [f"未对比 {left}。缺少可核对的同题基线或配置不一致。", ""]
+    try:
+        old = read(base / "settings.json")
+        if (any(old.get(k) != cfg.get(k) for k in ("profile", "variant", "isolation", "config"))
+                or set(old["enabled"]) | added != set(cfg["enabled"])
+                or set(old["enabled"]) & added
+                or [i for i in old["ids"] if i in ids] != ids):
+            return skip
+        previous = collect(base, old)
+        if any(read(base / i / "task.json") != read(run / i / "task.json")
+               or previous[i]["models"] != current[i]["models"] for i in ids):
+            return skip
+    except (OSError, ValueError, KeyError):
+        return skip
+    rows = ["## 同题对比", "", f"对照组 [{left}](../{base.name}/report.md)，仅统计本次 {len(ids)} 题。"
+            "费用统一按高峰费率估算。", ""]
+    if ids != old["ids"]:
+        rows += ["本轮是开发子集，不能用来估计完整解题率。", ""]
+    rows += [f"|题目|{left} 通过|{right} 通过|请求变化|{left} 元|{right} 元|费用变化（元）|",
+             "|---|---:|---:|---:|---:|---:|---:|"]
+    def total(data):
+        return {key: sum(data[i][key] for i in ids) for key in ("solved", "calls", "normalized")}
+    for i in [*ids, None]:
+        a, b = (previous[i], current[i]) if i else (total(previous), total(current))
+        rows.append(f"|{i or '合计'}|{a['solved']}|{b['solved']}|{b['calls']-a['calls']:+d}|"
+                    f"{a['normalized']:.5f}|{b['normalized']:.5f}|{b['normalized']-a['normalized']:+.5f}|")
+    return [*rows, "", "## 本轮详情", ""]
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("run", help="directory name under runs")
@@ -61,13 +98,32 @@ def main():
     total = len(cfg["ids"])
     price = summary["estimated_cny"]
     variant = cfg.get("variant", "v0")
+    experiment = []
+    if "manual" in cfg.get("enabled", []):
+        enabled = set(cfg["enabled"])
+        switches = [key for key in ("behavior", "reconcile", "refocus", "p21", "a_lite") if key in enabled]
+        stages = {"": "P1", "behavior": "P2", "behavior,reconcile": "P3",
+                  "behavior,reconcile,refocus": "P4", "behavior,p21": "P2.1", "behavior,p21,a_lite": "P2.2-A"}
+        variant += " · " + stages.get(",".join(switches), "custom")
+        experiment.append("附加开关 " + "、".join(["manual", *switches]))
+    if cfg.get("isolation"):
+        experiment.append("Git 隔离策略 " + cfg["isolation"])
+    if graded == total and ("manual" in cfg.get("enabled", []) or cfg.get("profile") == "mini"):
+        from mini_pair import collect
+        usage = collect(run, cfg)
+        cost = sum(r["normalized"] for r in usage.values())
+        calls = sum(r["calls"] for r in usage.values())
+        tokens = sum(r["tokens"] for r in usage.values())
+        experiment += [f"统一高峰费率 ¥{cost:.6f}，共 {calls} 次模型请求，{tokens:,} tokens。", ""]
+        if "a_lite" in cfg.get("enabled", []):
+            experiment += compare_p21(run, cfg, usage)
     header = [f"# A7-Lite · {cfg['profile']} · {variant} · {cfg['config']['model']}", "",
               f"计划 {total} 题，已生成 {len(predictions)} 份预测，已判分 {graded} 题，解出 {solved} 题。"
               f"模型费用估算 ¥{price:.5f}。", ""]
     footer = ["", "内部自检只使用公开检查。独立判分以 SWE-bench 的 resolved 为准。"
               "模型费用依据缓存和时段估算，以平台账单为准。耗时不含后续独立判分。",
               "", "每题的 events.jsonl 记录工具输入输出、用量和快照。final.diff 为导出补丁。"]
-    report = "\n".join(header + rows + footer) + "\n"
+    report = "\n".join(header + experiment + rows + footer) + "\n"
     print(report)
     (run / "report.md").write_text(report, encoding="utf-8")
 
