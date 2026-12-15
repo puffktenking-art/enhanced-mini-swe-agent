@@ -14,11 +14,21 @@ from .navigation.context import FollowUp, Navigation
 from .navigation.refocus import Refocus
 from .verification_lite.revision import BEHAVIOR
 from .verification_lite.issue_match import P21_PROMPT
+from .verification_lite.lean_checks import shorten_output
+from .verification_lite.balance import boundary_risk, comparable_incumbent, issue_settings, mentions_boundary
+from .verification_lite.control_selection import choose_control, public_catalog
 from .verification_lite import evaluate_submission
 from .evidence import ProgressTracker, diagnose_check, select_frontier
+from .algo import (
+    flexible_search,
+    nearby_test_nodes,
+    run_repo_regressions,
+    run_submit_review,
+    test_excerpt,
+)
 
 
-def tools_for(profile):
+def tools_for(profile, *, lean=False, algo=False):
     tools = []
 
     def add(name, doc, **props):
@@ -42,7 +52,23 @@ def tools_for(profile):
             kind="probe or pytest",
             body="Python with a top-level assert, or one pytest path including optional ::node",
             role="issue to reproduce bug or control to preserve existing behavior")
+    if algo:
+        add("inspect", "Run unlimited short Python diagnostics in the container (no assert required, not verification evidence).",
+            code="short Python script to print runtime values, tracebacks, or state")
     add("submit", "Finish the task with a nonempty source patch.")
+    if lean or algo:
+        for tool in tools:
+            definition = tool["function"]
+            props = definition["parameters"]["properties"]
+            if definition["name"] == "search":
+                props["mode"]["enum"] = ["grep", "ranked"]
+                props["scope"]["enum"] = ["source", "tests"]
+            elif definition["name"] == "check":
+                props["kind"]["enum"] = ["probe", "pytest"]
+                props["role"]["enum"] = ["issue", "control"]
+                props["body"]["description"] = "Python with an observable assert or one pytest node with optional -k."
+            elif lean and definition["name"] == "read":
+                props["reread"] = {"type": "boolean", "description": "Set true to show previously read lines again."}
     return tools
 
 
@@ -90,6 +116,12 @@ class Agent:
         self.deadline = self.start + cfg["seconds"]
         self.variant = variant
         self.enabled = resolve_features(variant, profile, enable, disable)
+        self.lean = "lean" in self.enabled
+        self.balance = "balance" in self.enabled
+        self.control_select = "control_select" in self.enabled
+        self.algo = "algo" in self.enabled
+        self.request_limit = cfg["max_steps"] if self.balance else None
+        self.repair_started = False
         self.ws = Workspace(
             files,
             validate_edit=("validate" in self.enabled),
@@ -115,6 +147,9 @@ class Agent:
             behavior=("behavior" in self.enabled),
             reconcile=("reconcile" in self.enabled),
             p21=("p21" in self.enabled),
+            lean=self.lean,
+            balance=self.balance,
+            algo=self.algo,
         )
         self.index = None
         self.followup = None
@@ -159,7 +194,7 @@ class Agent:
                 first = self.get_index().find(issue, k=3)
                 context += "\nNavigation clues (verify by reading): " + json.dumps([clues(issue), first])
             if "tests" in self.enabled or "behavior" in self.enabled:
-                rec_tests = recommend_tests(self.get_index(), issue, first)
+                rec_tests = recommend_tests(self.get_index(), issue, first, prefer_nearby=self.lean)
                 if "behavior" in self.enabled:
                     rec_tests = [node for node in rec_tests if len(node) <= 160][:1]
                 if rec_tests:
@@ -181,9 +216,28 @@ class Agent:
                     system += P21_PROMPT if "p21" in self.enabled else BEHAVIOR
             elif "qualify" in self.enabled or "auto_submit" in self.enabled:
                 system += "\nUse existing repository pytest paths for control checks; invalid setups are excluded and VERIFIED solutions auto-submit."
+        if self.algo:
+            system += "\nUse inspect freely for runtime debugging before editing; automated repo regression and final review run on submit."
         self.messages = [{"role": "system", "content": system},
                          {"role": "user", "content": task["repo"] + "\n" + clip(issue, 11000) + context}]
-        self.tools = tools_for(profile)
+        self.tools = tools_for(profile, lean=self.lean, algo=self.algo)
+        if self.control_select:
+            self.controls = public_catalog(self.get_index())
+            self.last_control_hint = None
+        if self.algo:
+            self._initial_index = self.get_index()
+            self._title = issue.partition("\n")[0][:240]
+            self._suggested_tests = set()
+            self._algo_base_cache = {}
+            self._algo_regress_cache = {}
+            self._algo_regressed_shas = set()
+            self._think_reviewed = False
+        if self.lean or self.algo:
+            self.schemas = {x["function"]["name"]: x["function"]["parameters"] for x in self.tools}
+        if self.lean:
+            self.read_lines = {}
+            self.last_progress = 0
+            self.closeout_reminder = False
         self.allowed = {x["function"]["name"] for x in self.tools}
         self.tool_calls = 0
         self.done = False
@@ -263,6 +317,64 @@ class Agent:
             pass
         state = self.status()
         self.event("review", version=w.active, status=state)
+        if self.algo and w.diff():
+            sha = digest(w.diff())
+            if sha not in self._algo_regress_cache:
+                regress = run_repo_regressions(
+                    self.checks.task,
+                    w.files,
+                    w.base,
+                    w.diff(),
+                    self._initial_index,
+                    self.checks.runner,
+                    self._algo_base_cache,
+                    self.deadline,
+                )
+                self._algo_regress_cache[sha] = regress
+                self.event("auto_regression", version=w.active, sha=sha, **regress)
+            else:
+                regress = self._algo_regress_cache[sha]
+            if regress["regressions"] and sha not in self._algo_regressed_shas:
+                self._algo_regressed_shas.add(sha)
+                return {
+                    "review": "REGRESSION",
+                    "auto_regressions": regress["regressions"],
+                    "next": "Automated repository regression failed on tests that passed on base. Fix them before submitting.",
+                }
+            if not regress["regressions"] and not self._think_reviewed and self.model is not None:
+                room = self.deadline - time.monotonic()
+                if room >= 20 and self.model.calls + 1 < self.cfg["max_steps"]:
+                    self._think_reviewed = True
+                    verdict_rev, reason_rev = run_submit_review(
+                        self.model,
+                        self.cfg,
+                        self.checks.task["problem_statement"],
+                        w.diff(),
+                        self._lite_summary(w.diff()),
+                        {"targets": regress["targets"], "passed": regress["passed"], "regressions": 0},
+                        room,
+                    )
+                    self.event("submit_review", version=w.active, verdict=verdict_rev, reason=reason_rev)
+                    if verdict_rev == "NEEDS_FIX" and reason_rev:
+                        return {
+                            "review": state,
+                            "reasoning_review": reason_rev,
+                            "next": "Pre-submit review flagged a potential issue. Fix it if valid, or submit again if complete.",
+                        }
+            return None
+        if self.balance and not self.repair_started:
+            advice = self._repair_evidence(w.diff())
+            if advice and time.monotonic() + 35 < self.deadline and (
+                self.model.reserved < self.model.cap
+            ):
+                self.repair_started = True
+                self.request_limit += self.cfg.get("repair_requests", 3)
+                self.model.request_limit = self.request_limit
+                self.checks.limit += self.cfg.get("repair_checks", 3)
+                self.event("repair_window", version=w.active, status=state,
+                           evidence=advice, max_requests=self.request_limit, max_checks=self.checks.limit)
+                return {"review": state, "evidence": advice,
+                        "next": "Use one focused check or revision, then submit the best supported patch."}
         missing = not self.checks.specs or len(set(self.checks.specs.values())) < 2
         gap = self.checks.gap(w.diff())
         if gap:
@@ -308,32 +420,119 @@ class Agent:
             return out
         return None
 
+    def _repair_evidence(self, patch):
+        sha = digest(patch)
+        entries = self.checks.evidence_store.by_sha.get(sha, {})
+        for tag in ("REGRESSION", "PATCH_FAILURE"):
+            for (kind, body), row in entries.items():
+                if row["classification"] == tag and row["valid"]:
+                    result = self.checks.cache.get((sha, kind, body), {})
+                    return {"classification": tag, "check": clip(body, 420),
+                            "failure": clip(result.get("output", ""), 520)}
+        if self.status() != "VERIFIED":
+            return None
+        risk = boundary_risk(self.ws.files, patch)
+        if not risk:
+            return None
+        settings = issue_settings(risk, [body for (kind, body), row in entries.items()
+                                        if kind == "probe" and row["classification"] == "FIXED"])
+        if any(row["classification"] in {"CONTROL_PASS", "FIXED"} and
+               mentions_boundary(risk, kind, body, self.ws.base, settings)
+               for (kind, body), row in entries.items()):
+            return None
+        note = risk.message()
+        if settings:
+            note += " Retain the reported input settings: " + ", ".join(
+                f"{key}={value!r}" for key, value in settings.items()
+            )[:150] + "."
+        return {"classification": "BOUNDARY_UNCHECKED", "boundary": note}
+
+    def _control_hint(self, patch):
+        base = {body: entry["status"] for (sha, kind, body), entry in self.checks.cache.items()
+                if kind == "pytest" and sha == digest("")}
+        hint = choose_control(self.ws.files, patch, self.checks.task["problem_statement"], self.controls,
+                              base, original_files=self.ws.base)
+        if hint and hint != self.last_control_hint:
+            self.event("control_suggestion", version=self.ws.active, **hint)
+            self.last_control_hint = hint
+            return hint
+        return None
+
     def dispatch(self, name, arg):
         if name not in self.allowed:
             raise ValueError("Tool unavailable")
+        if self.lean or self.algo:
+            schema = self.schemas[name]
+            props = schema["properties"]
+            if arg.keys() - props.keys() or set(schema["required"]) - arg.keys():
+                raise ValueError(f"Use fields {', '.join(props) or '(none)'} for {name}.")
+            types = {"integer": int, "string": str, "boolean": bool}
+            for field, value in arg.items():
+                expected = props[field]
+                if type(value) is not types[expected["type"]]:
+                    raise ValueError(f"{field} must be {expected['type']}.")
+                if "enum" in expected and value not in expected["enum"]:
+                    raise ValueError(f"{field}: use {' or '.join(expected['enum'])}.")
         w = self.ws
         if name == "search":
             tests = arg["scope"] == "tests"
+            if arg["mode"] == "grep" and self.algo:
+                return flexible_search(w.files, arg["query"], tests)
             if arg["mode"] == "grep" or self.profile == "basic":
                 return grep(w.files, arg["query"], tests)
             return self.get_index().find(arg["query"], tests)
+        if name == "inspect":
+            room = int(self.deadline - time.monotonic()) - 10
+            if room < 2:
+                raise ValueError("Time budget exhausted before observation.")
+            res = self.checks.runner(self.checks.task, w.diff(), "inspect", arg["code"], min(room, 45))
+            self.event("observation", sha=digest(w.diff()), returncode=res.get("returncode"))
+            return {
+                "classification": "OBSERVATION_ONLY",
+                "returncode": res.get("returncode"),
+                "output": res.get("output", ""),
+                "note": "Diagnostic observation only; not verification evidence.",
+            }
         if name == "read":
-            res = w.read(**arg)
+            res = w.read(arg["path"], arg["start"], arg["count"])
             if self.followup is not None:
                 self.followup.mark_read(arg["path"], int(arg["start"]), int(arg["count"]))
             return res
         if name == "related":
             return self.get_index().related(**arg)
         if name in ("restore", "edit"):
+            edit_line = None
             if name == "restore":
                 w.restore(**arg)
             else:
+                if self.algo and arg["path"] in w.files and arg["old"] in w.files[arg["path"]]:
+                    edit_line = w.files[arg["path"]].count("\n", 0, w.files[arg["path"]].index(arg["old"])) + 1
                 w.edit(**arg)
+                if self.lean:
+                    self.last_progress = self.model.calls
             self.index = None
             diff = w.diff()
             (self.out / (w.active + ".diff")).write_text(diff, encoding="utf-8", newline="\n")
             self.event("snapshot", version=w.active, sha=digest(diff))
-            return {"snapshot": w.active, "diff": clip(diff, 2300)}
+            result = {"snapshot": w.active, "diff": clip(diff, 2300)}
+            if self.algo and name == "edit" and edit_line is not None:
+                path = arg["path"]
+                if path not in self._suggested_tests and len(self._suggested_tests) < 2:
+                    self._suggested_tests.add(path)
+                    nodes = nearby_test_nodes(self._initial_index, path, edit_line, self._title)
+                    if nodes:
+                        result["related_public_tests"] = nodes
+                        sample = test_excerpt(self._initial_index, w.base, nodes[0])
+                        if sample:
+                            result["first_test_excerpt"] = sample
+            if self.balance and name == "edit" and (risk := boundary_risk(w.files, diff)):
+                result["check_hint"] = risk.message()
+            if self.control_select and diff:
+                if hint := self._control_hint(diff):
+                    result["control_hint"] = hint
+            elif self.control_select:
+                self.last_control_hint = None
+            return result
         if name == "diff":
             return dict(diff=w.diff(), status=self.status(), snapshot=w.active)
         if name == "check":
@@ -347,6 +546,10 @@ class Agent:
                 if res.get("qualified") is False:
                     if res.get("original"):
                         self._attach_diagnosis(res, res["original"], "")
+                    if (self.control_select and arg["role"] == "control" and arg["kind"] == "pytest"
+                            and (self.last_control_hint or {}).get("test") == arg["body"] and w.diff()):
+                        if hint := self._control_hint(w.diff()):
+                            res["control_hint"] = hint
                 elif cand and cand.get("status") == "fail":
                     self._attach_diagnosis(res, cand, w.diff(), res.get("original"),
                                            arg["body"] if arg["kind"] == "probe" else "")
@@ -382,6 +585,14 @@ class Agent:
     def select(self):
         if self.profile != "full":
             return
+        if self.balance and self.ws.diff():
+            active = self.ws.active
+            history = [(version, digest(self.ws.diff(version))) for version in self.ws.history]
+            winner = comparable_incumbent(history, self.checks.evidence_store, digest(self.ws.diff()))
+            if winner and winner != active:
+                self.ws.restore(winner)
+                self.event("fallback", previous=active, selected=winner, reason="same-test regression")
+                return
         if "p21" in self.enabled and self.ws.diff():
             # Keep the submitted edit. Incomplete local checks cannot overrule the agent.
             self.event("selection", selected=self.ws.active, reason="kept active patch")
@@ -420,6 +631,17 @@ class Agent:
                 "note": "Same patch, check and evidence. Change the hypothesis or finish.",
             })
         self.seen[key] = len(self.messages)
+        if self.lean:
+            result = dict(result)
+            for side in ("original", "candidate"):
+                if result.get(side) and result[side].get("output"):
+                    result[side] = {**result[side], "output": shorten_output(result[side]["output"])}
+            if result.get("verdict") == "VERIFIED":
+                result["next"] = "The issue and control checks passed. Review the diff and submit."
+            elif result.get("classification") == "REPRODUCED":
+                result["next"] = ("Reuse this check after the edit. Choose a nearby existing test or assert one "
+                                  "behavior the changed code must preserve.")
+            text = json.dumps(result, ensure_ascii=False)
         base = result.get("original")
         if base and len(text) <= 5500:
             original = ("original", spec, digest(json.dumps(base, sort_keys=True)))
@@ -428,6 +650,23 @@ class Agent:
                                   ensure_ascii=False)
             self.seen[original] = len(self.messages)
         return text
+
+    def compact_read(self, arg, text):
+        seen = self.read_lines.setdefault(arg["path"], {})
+        lines = text.splitlines()
+        fresh = []
+        for line in lines:
+            number, _, _ = line.partition(":")
+            if line != seen.get(number) or arg.get("reread"):
+                fresh.append(line)
+        # Only remember source lines actually shown to the model.
+        if len("\n".join(fresh)) <= 5200:
+            seen.update((line.partition(":")[0], line) for line in fresh)
+        skipped = len(lines) - len(fresh)
+        if skipped:
+            self.event("read_overlap", path=arg["path"], omitted=skipped, version=self.ws.active)
+            fresh.insert(0, f"{arg['path']}: {skipped} unchanged lines already shown. Set reread=true if needed.")
+        return "\n".join(fresh)
 
     def step(self, msg):
         calls = msg.get("tool_calls", [])
@@ -453,20 +692,40 @@ class Agent:
             self.event("tool", tool=name, args=raw, output=clip(text, 9000), version=self.ws.active)
             if "p21" in self.enabled and name == "check" and isinstance(result, dict):
                 text = self.compact_check(arg, result, text)
+            if self.lean and name == "read" and isinstance(result, str):
+                text = self.compact_read(arg, result)
             sig = (self.ws.active, name, digest(text))
-            if name in {"read", "search", "related"} and sig in self.seen and (
+            if name in {"read", "search", "related"} and sig in self.seen and not (
+                self.lean and name == "read" and isinstance(result, str) and arg.get("reread")
+            ) and (
                 "p21" in self.enabled or len(self.messages)-self.seen[sig] < 10
             ):
                 text = "Unchanged since the recent identical result above. Use a different query or proceed."
             else:
                 self.seen[sig] = len(self.messages)
-            self.messages.append({"role": "tool", "tool_call_id": call["id"], "content": clip(text)})
+            # Preserve requested read lines (already <= 120 lines) instead of clipping out the middle.
+            content = clip(text, 24000) if name == "read" else clip(text)
+            self.messages.append({"role": "tool", "tool_call_id": call["id"], "content": content})
+        if self.lean and not self.done and self.model.calls - self.last_progress >= 8:
+            self.last_progress = self.model.calls
+            guidance = ("Form one concrete hypothesis from the current evidence. Reproduce it or make a focused edit."
+                        if not self.ws.diff() else
+                        "Use the existing checks to resolve the remaining uncertainty, then finish with the best patch.")
+            self.event("closeout_hint", requests=self.model.calls, has_patch=bool(self.ws.diff()))
+            self.messages.append({"role": "user", "content": guidance})
 
     def run(self):
         reason = "StepLimit"
         try:
-            for i in range(self.cfg["max_steps"]):
-                if i == self.cfg["max_steps"] - 3:
+            ceiling = self.cfg["max_steps"] + (self.cfg.get("repair_requests", 3) if self.balance else 0)
+            for i in range(ceiling):
+                if self.balance and self.model.calls >= self.request_limit:
+                    break
+                limit = self.request_limit if self.balance else self.cfg["max_steps"]
+                if self.lean and not self.closeout_reminder and self.model.calls >= limit - 3:
+                    self.closeout_reminder = True
+                    self.messages.append({"role": "user", "content": "At most 3 requests left. Review evidence and submit."})
+                elif not self.lean and i == self.cfg["max_steps"] - 3:
                     self.messages.append({"role": "user", "content": "3 requests left. Finish and submit a patch."})
                 msg = self.model.query(self.messages, self.tools, self.deadline - time.monotonic())
                 self.step(msg)

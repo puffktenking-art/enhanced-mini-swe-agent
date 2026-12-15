@@ -57,13 +57,7 @@ def _action(issue: IssueContext) -> str:
 def _check(issue: IssueContext) -> str:
     if issue.expected == "unknown":
         return "Confirm expected output in source/tests before asserting it."
-    if re.search(r"\b(?:\w*warnings?|stderr|stdout|logs?)\b", issue.actual, re.I):
-        return "Confirm the trigger fires. Check side effects and retained diagnostics."
-    if re.search(r"\b(?:path|directory|folder|package|load file|file not found)\b", issue.actual, re.I):
-        return "Trace the first wrong path. Compare failing and working layouts."
-    if re.search(r"\b(?:iterat\w+|iterable|generator|cursor|stream)\b", issue.expected, re.I):
-        return "Check normal use, exhaustion and repeated use against the existing API."
-    return "Compare the failing input with one nearby working case."
+    return "Compare the failing case with a nearby working case and verify side effects."
 
 
 def brief(issue: IssueContext) -> str:

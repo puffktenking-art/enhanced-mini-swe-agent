@@ -1,8 +1,10 @@
 # No credentials in this file. Monetary units are RMB.
 model = "deepseek-flash"
+temperature = 0.0
 max_steps = 40
 seconds = 600
-max_output = 1536
+max_output = 3072
+retry_transient = true
 per_issue_cny = 1.0
 batch_cny = 5.0
 max_checks = 12

@@ -1,0 +1,6 @@
+[
+  {"id": "django__django-11049", "stratum": "输入验证与报错提示"},
+  {"id": "sympy__sympy-12236", "stratum": "数学计算结果"},
+  {"id": "scikit-learn__scikit-learn-25500", "stratum": "非默认配置兼容"},
+  {"id": "sphinx-doc__sphinx-11445", "stratum": "文档结构与输出"}
+]

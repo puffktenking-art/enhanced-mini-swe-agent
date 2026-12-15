@@ -6,7 +6,7 @@ GROUPS = {
     "b46": ("evidence", "frontier", "review"),
 }
 LITE46 = ("qualify", "diff_verify", "evidence_lite", "auto_submit")
-EXPERIMENTS = ("manual", "behavior", "reconcile", "refocus", "p21", "a_lite")
+EXPERIMENTS = ("manual", "behavior", "reconcile", "refocus", "p21", "a_lite", "lean", "balance", "control_select", "algo")
 ALIASES = {"lite46": LITE46}
 ARMS = {
     "v0": (), "plain": (), "b": ("b42",), "bc": ("b42", "c"), "abc": ("b42", "c", "a"),
@@ -48,9 +48,13 @@ def resolve(variant, profile, enable="", disable=""):
             raise ValueError("refocus requires followup")
         if "p21" in on and ("behavior" not in on or on.intersection({"reconcile", "refocus"})):
             raise ValueError("Use P2.1 with behavior and without P3/P4")
-        if "a_lite" in on and (on - {"manual"}) != (
+        if "balance" in on and "lean" not in on:
+            raise ValueError("balance requires lean")
+        if "control_select" in on and "balance" not in on:
+            raise ValueError("control_select requires balance")
+        if on.intersection({"a_lite", "lean", "algo"}) and (on - {"manual", "lean", "balance", "control_select", "algo"}) != (
             expand(ARMS["v2-diff"]) | {"behavior", "p21", "a_lite"}
         ):
-            raise ValueError("P2.2-A requires the unchanged P2.1 features plus a_lite")
+            raise ValueError("Use P2.2-A as the base for a_lite, lean, or algo")
         on.add("manual")
     return frozenset(on)

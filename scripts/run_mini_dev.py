@@ -2,9 +2,11 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
 import time
 import tomllib
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,6 +20,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(MINI_SRC))
 
 from a7lite.deepseek import fee, rate_period, read_key
+from a7lite.responses import PROFILES, ResponsesWire, configure as configure_api, read_api_key, read_proxy_key, resolve_auto_model
 from a7lite.workspace import digest, load_task
 from a7lite.isolation import POLICY, GIT_MOUNT, bootstrap
 from mini_pair import PLAIN, ENHANCED, HEADER, check_task, compatible, folder as run_folder, read
@@ -26,12 +29,61 @@ from minisweagent.agents.default import DefaultAgent
 from minisweagent.config import builtin_config_dir, get_config_from_spec
 from minisweagent.environments.docker import DockerEnvironment
 from minisweagent.environments.wsl_docker import WslDockerEnvironment
-from minisweagent.exceptions import FormatError, LimitsExceeded
+from minisweagent.exceptions import FormatError, InterruptAgentFlow, LimitsExceeded
 from minisweagent.models.utils.actions_toolcall import (
     BASH_TOOL,
     format_toolcall_observation_messages,
     parse_toolcall_actions,
 )
+
+
+class MiniWslDockerEnvironment(WslDockerEnvironment):
+    """Keep WSL running across model requests and stop inference if the container is lost."""
+
+    def _start_container(self):
+        self._wsl_session = subprocess.Popen(
+            ["wsl.exe", "-d", self.distribution, "--exec", "/bin/cat"],
+            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+        try:
+            super()._start_container()
+        except BaseException:
+            self._close_wsl_session()
+            raise
+
+    def _close_wsl_session(self):
+        session = getattr(self, "_wsl_session", None)
+        if session is None:
+            return
+        self._wsl_session = None
+        session.stdin.close()
+        try:
+            session.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            session.kill()
+            session.wait()
+
+    def cleanup(self):
+        try:
+            super().cleanup()
+        finally:
+            self._close_wsl_session()
+
+    def execute(self, action, cwd="", *, timeout=None):
+        result = super().execute(action, cwd, timeout=timeout)
+        output = result["output"].strip()
+        lost = (
+            output.startswith(f"Error response from daemon: No such container: {self.container_id}")
+            or output.startswith(f"Error response from daemon: container {self.container_id} is not running")
+            or output.startswith("Cannot connect to the Docker daemon")
+        )
+        if result["returncode"] and lost:
+            raise InterruptAgentFlow(
+                {"role": "exit", "content": "Docker container unavailable. Stopped inference.",
+                 "extra": {"exit_status": "ContainerUnavailable", "submission": ""}}
+            )
+        return result
 
 
 class DeepSeekMiniModel:
@@ -43,11 +95,19 @@ class DeepSeekMiniModel:
         self.format_error_template = format_error_template
         self.calls = self.tokens = 0
         self.cost = self.reserved = 0.0
+        self.wire_api = cfg.get("wire_api") or ("responses" if cfg.get("api_base") else "direct")
+        self.wire = ResponsesWire() if self.wire_api == "responses" else None
+        headers = {"Authorization": "Bearer " + key}
+        if cfg.get("api_profile") == "opencode":
+            # OpenCode Go requires a stable per-conversation session id and a
+            # non-generic user agent; see https://opencode.ai/docs/console/go/.
+            headers["x-opencode-session"] = os.getenv("OPENCODE_SESSION_ID", "").strip() or uuid.uuid4().hex
+            headers["User-Agent"] = "a7-lite-mini/1.0"
         self.client = httpx.Client(
-            base_url="https://api.deepseek.com",
+            base_url=cfg.get("api_base", "https://api.deepseek.com"),
             trust_env=False,
             transport=transport,
-            headers={"Authorization": "Bearer " + key},
+            headers=headers,
         )
 
     def close(self):
@@ -77,11 +137,14 @@ class DeepSeekMiniModel:
             "messages": prepared,
             "tools": [BASH_TOOL],
             "tool_choice": "auto",
-            "thinking": {"type": "disabled"},
             "max_tokens": self.cfg["max_output"],
             "stream": False,
         }
-        raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
+        if "temperature" in self.cfg and self.cfg["temperature"] is not None:
+            data["temperature"] = self.cfg["temperature"]
+        if self.wire_api == "direct":
+            data["thinking"] = {"type": "disabled"}
+        raw = json.dumps(self.wire.encode(data) if self.wire else data, ensure_ascii=False, separators=(",", ":")).encode()
         period = rate_period(datetime.now(timezone(timedelta(hours=8))))
         maximum = fee({"prompt_tokens": len(raw) + 4096, "completion_tokens": data["max_tokens"]}, self.cfg["peak"])
         if self.reserved + maximum > self.cap:
@@ -89,14 +152,30 @@ class DeepSeekMiniModel:
                                   "extra": {"exit_status": "CostLimit", "submission": ""}})
         self.calls += 1
         self.reserved += maximum
-        try:
-            response = self.client.post("/chat/completions", content=raw,
-                                        headers={"Content-Type": "application/json"}, timeout=75)
-        except httpx.HTTPError as exc:
-            raise RuntimeError("ProviderNetworkError " + type(exc).__name__) from None
-        if response.status_code != 200:
-            raise RuntimeError(f"DeepSeek HTTP {response.status_code}")
+        transient = {429, 500, 502, 503, 504}
+        label = (
+            "SophNet" if self.cfg.get("api_profile") == "sophnet"
+            else "OpenCode" if self.cfg.get("api_profile") == "opencode"
+            else ("Sub2API" if self.wire else "DeepSeek")
+        )
+        for attempt in range(5):
+            last = attempt == 4
+            try:
+                response = self.client.post("responses" if self.wire else "chat/completions", content=raw,
+                                            headers={"Content-Type": "application/json"}, timeout=75)
+            except httpx.HTTPError as exc:
+                if last:
+                    raise RuntimeError("ProviderNetworkError " + type(exc).__name__) from None
+                time.sleep(min(30, 4 * 2 ** attempt))
+                continue
+            if response.status_code == 200:
+                break
+            if response.status_code not in transient or last:
+                raise RuntimeError(f"{label} HTTP {response.status_code}")
+            time.sleep(min(60, 5 * 2 ** attempt))
         payload = response.json()
+        if self.wire:
+            payload = self.wire.decode(payload)
         usage = payload["usage"]
         cost = fee(usage, self.cfg[period])
         peak = fee(usage, self.cfg["peak"])
@@ -173,7 +252,9 @@ def configure_prompt(agent_cfg, navigation):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--live", action="store_true", help="bill DeepSeek for mini-SWE baseline")
+    p.add_argument("--live", action="store_true", help="enable paid inference for mini-SWE baseline")
+    p.add_argument("--api-provider", choices=PROFILES, default="direct")
+    p.add_argument("--model", default="", help="override configured model id")
     p.add_argument("--hybrid-v2", action="store_true", help="only add offline initial hints to mini")
     p.add_argument("--baseline", help="match settings and inputs of this prior plain mini run")
     p.add_argument("--task", help="one Dev instance id")
@@ -182,16 +263,22 @@ def main():
     p.add_argument("--step-limit", type=int, default=0, help="override step_limit (default: cfg max_steps)")
     p.add_argument("--batch-cny", type=float, default=0.0, help="override batch_cny from config")
     p.add_argument("--data", type=Path, default=ROOT.parent / "benchmark-dev")
+    p.add_argument("--dataset-split", choices=["dev", "test"], default="dev")
     args = p.parse_args()
 
     cfg = tomllib.loads((ROOT / "configs/dev.toml").read_text(encoding="utf-8"))
+    configure_api(ROOT, cfg, args.api_provider)
+    if args.model:
+        cfg["model"] = args.model
     if args.batch_cny > 0:
         cfg["batch_cny"] = args.batch_cny
     step_limit = args.step_limit if args.step_limit > 0 else cfg["max_steps"]
     ids = resolve_ids(cfg, args.data, args.task, args.tasks, args.all_dev)
     specs = get_config_from_spec(str(builtin_config_dir / "benchmarks/swebench.yaml"))
     variant = ENHANCED if args.hybrid_v2 else PLAIN
-    settings = dict(profile="mini", variant=variant, step_limit=step_limit, ids=ids, config=cfg, isolation=POLICY)
+    settings = dict(profile="mini", variant=variant, step_limit=step_limit, ids=ids, config=cfg,
+                    isolation=POLICY, dataset_split=args.dataset_split)
+    print("Model:", cfg["model"], "Provider:", args.api_provider, "Pricing:", cfg.get("pricing", "direct"))
     if not ids or len(ids) != len(set(ids)):
         p.error("Supply unique task IDs")
     if args.baseline:
@@ -215,7 +302,11 @@ def main():
                 print(hints["text"])
         return 0
 
-    key = read_key(ROOT)
+    key = read_api_key(ROOT, cfg) if cfg.get("api_base") else read_key(ROOT)
+    if cfg.get("api_base") and (not cfg.get("model") or cfg.get("model").lower() == "auto"):
+        chosen, available = resolve_auto_model(cfg, key)
+        settings["config"]["model"] = chosen
+        print(f"Auto-selected model: {chosen} (from {len(available)} permitted models)", flush=True)
     folder = ROOT / "runs" / (datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "-mini")
     folder.mkdir(parents=True, exist_ok=False)
     print("Run:", folder, flush=True)
@@ -251,7 +342,7 @@ def main():
         )
         run_args = ["--rm", "--network=none", "--memory=3g", "--cpus=2", "--pids-limit=256", *GIT_MOUNT]
         if os.name == "nt":
-            env = WslDockerEnvironment(
+            env = MiniWslDockerEnvironment(
                 distribution="docker-d", image=task["image"], cwd="/testbed",
                 env=specs["environment"]["env"], timeout=60, run_args=run_args,
             )
@@ -276,10 +367,14 @@ def main():
             result = agent.run(task["problem_statement"], **kwargs)
             exit_status = result.get("exit_status", "Unknown")
             patch = result.get("submission", "")
-            if not patch.strip():
-                diff_out = env.execute({"command": "git diff"})
-                if diff_out["returncode"] == 0 and diff_out["output"].strip():
-                    patch = diff_out["output"]
+            if not patch.strip() and exit_status != "ContainerUnavailable":
+                try:
+                    diff_out = env.execute({"command": "git diff"})
+                except InterruptAgentFlow as exc:
+                    exit_status = exc.messages[-1].get("extra", {}).get("exit_status", "Error")
+                else:
+                    if diff_out["returncode"] == 0 and diff_out["output"].strip():
+                        patch = diff_out["output"]
         finally:
             model.close()
             env.cleanup()
@@ -311,6 +406,9 @@ def main():
         with (folder / "predictions.jsonl").open("a", encoding="utf-8") as f:
             f.write(json.dumps(pred) + "\n")
         print(json.dumps(summary), flush=True)
+        if exit_status == "ContainerUnavailable":
+            print("Docker container unavailable. Batch stopped. Treat this run as incomplete.", flush=True)
+            return 2
     if len(summaries) != len(ids):
         print("Incomplete run. Do not compare partial results.")
         return 2

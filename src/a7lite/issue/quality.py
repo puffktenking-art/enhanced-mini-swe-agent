@@ -12,12 +12,16 @@ def packages(files):
             for p in files if p.endswith(".py") and not is_test(p)}
 
 
-def recommend(index, issue, hits):
+def recommend(index, issue, hits, *, prefer_nearby=False):
     """A's proximity and title overlap, using B's original public test addresses."""
     names = {part for h in hits[:3] for part in h["symbol"].split(".")
              if len(part.strip("_")) >= 4 and part not in {"<module>", "main", "test", "self"}}
     title = set(words(issue.partition("\n")[0]))
     keys = set(words(issue[:1300]))
+    modules = {}
+    if prefer_nearby:
+        for i, hit in enumerate(hits[:3]):
+            modules.setdefault(PurePosixPath(hit["path"]).stem, 3 - i)
     found = []
     for info, tf, length, calls in index.entries:
         path, symbol = info["path"], info["symbol"]
@@ -31,6 +35,9 @@ def recommend(index, issue, hits):
             continue
         node = "::".join((path, *symbol.split(".")))
         score = (bool(refs), len(title & overlap), refs, len(keys & overlap), -length)
+        if prefer_nearby:
+            test_module = PurePosixPath(path).stem.removeprefix("test_").removeprefix("unittest_")
+            score = (bool(refs), modules.get(test_module, 0), *score[1:])
         found.append((score, node))
     return [node for _, node in sorted(found, reverse=True)[:2]]
 

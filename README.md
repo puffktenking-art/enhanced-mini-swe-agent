@@ -92,7 +92,9 @@ Hybrid 仅替换第一次请求前的定位和提示文本。它在本地分别�
 
 分别为校验本地 Git 数据、离线单元测试、历史轨迹离线回放校验、容器导入与定位检查、查看已有结果。这些操作无需 API。若系统限制脚本执行，可以单次启动 `powershell -NoProfile -ExecutionPolicy Bypass -File .\a7.ps1 test`。
 
-**只有 run 和 mini 命令会调用付费模型。** 将一行密钥存入 secrets/deepseek.txt 或在进程中设置 DEEPSEEK_API_KEY，环境变量优先。配置文件和日志不需要密钥。不要提交密钥、历史轨迹或运行目录。
+**只有 run 和 mini 命令会调用付费模型。** 默认通过官方 DeepSeek 直连运行 deepseek-flash，密钥沿用 secrets/deepseek.txt 或 DEEPSEEK_API_KEY。显式传入 -ApiProvider openai 或 -ApiProvider deepseek 可复现实验曾使用的 Sub2API 两个入口。dev5.ps1 支持相同参数。
+
+代理费用按本地参考费率估算。若已知代理费率，可在 configs/dev.toml 的 [proxy_rates] 下按模型入口填写 deepseek 或 openai，对应的三个数依次为每百万非缓存输入、缓存输入和输出 token 的人民币单价。原版 mini 和增强版采用同一入口和费率才可进行成本对照。
 
 单题、默认三题或全量 Dev 命令按需选择。每次 run/mini 创建新的目录，前一轮不会覆盖。每轮有独立预算，重跑会重新计费。
 
@@ -104,7 +106,7 @@ Hybrid 仅替换第一次请求前的定位和提示文本。它在本地分别�
 .\a7.ps1 mini -AllDev
 ```
 
-其中 `-AllDev` 会运行上级目录 `benchmark-dev` 中的全部 Dev 题（目前共 10 题，也可直接修改 `configs/dev.toml` 的 `dev` 列表，或用 `-Tasks "id1,id2"` 指定多题，用 `-MaxChecks 12` 调整检查上限）。`mini` 使用未修改的原版 `mini-swe-agent`（`DefaultAgent` + `swebench.yaml` + `docker-d`）配合相同的 `deepseek-flash` 模型与步数/费用上限做同条件对照，跑出的目录同样支持 `.\a7.ps1 grade -RunName RUN_NAME` 与 `.\a7.ps1 report -RunName RUN_NAME`。
+其中 `-AllDev` 会运行上级目录 `benchmark-dev` 中的全部 Dev 题（目前共 23 题，也可直接修改 `configs/dev.toml` 的 `dev` 列表，或用 `-Tasks "id1,id2"` 指定多题，用 `-MaxChecks 12` 调整检查上限）。`mini` 使用未修改的原版 `mini-swe-agent`（`DefaultAgent` + `swebench.yaml` + `docker-d`）配合相同的 `deepseek-flash` 模型与步数/费用上限做同条件对照，跑出的目录同样支持 `.\a7.ps1 grade -RunName RUN_NAME` 与 `.\a7.ps1 report -RunName RUN_NAME`。
 
 ## 消融开关（A / B4.2 / C / B4.6）
 

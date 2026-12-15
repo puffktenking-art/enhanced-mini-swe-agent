@@ -1,9 +1,12 @@
-"""DeepSeek Chat Completions, Flash non-thinking. No automatic paid retries."""
+"""DeepSeek Chat Completions and the Responses gateway."""
 import json
 import os
+import time
+import uuid
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import httpx
+from .responses import ResponsesWire
 
 
 class StopRun(Exception):
@@ -35,39 +38,105 @@ def rate_period(now):
 
 class Flash:
     def __init__(self, key, cfg, cap, event, transport=None):
-        if cfg["model"] != "deepseek-flash":
+        self.wire_api = cfg.get("wire_api") or ("responses" if cfg.get("api_base") else "direct")
+        self.wire = ResponsesWire() if self.wire_api == "responses" else None
+        if self.wire_api == "direct" and cfg["model"] != "deepseek-flash":
             raise ValueError("This profile is for deepseek-flash")
         self.cfg, self.cap, self.event = cfg, cap, event
+        self.request_limit = cfg.get("max_steps")
         self.calls = self.tokens = 0
         self.cost = self.reserved = 0.0
-        self.client = httpx.Client(base_url="https://api.deepseek.com", trust_env=False, transport=transport,
-                                   headers={"Authorization": "Bearer " + key})
+        headers = {"Authorization": "Bearer " + key}
+        if cfg.get("api_profile") == "opencode":
+            # OpenCode Go requires a stable per-conversation session id and a
+            # non-generic user agent; see https://opencode.ai/docs/console/go/.
+            headers["x-opencode-session"] = os.getenv("OPENCODE_SESSION_ID", "").strip() or uuid.uuid4().hex
+            headers["User-Agent"] = "a7-lite/1.0"
+        self.client = httpx.Client(base_url=cfg.get("api_base", "https://api.deepseek.com"), trust_env=False, transport=transport,
+                                   headers=headers)
 
     def close(self):
         self.client.close()
 
-    def query(self, messages, tools, seconds):
+    def _request(self, raw, maximum, seconds):
+        retries = self.cfg.get("retry_transient", False)
+        deadline = time.monotonic() + seconds
+        provider = (
+            "SophNet" if self.cfg.get("api_profile") == "sophnet"
+            else "OpenCode" if self.cfg.get("api_profile") == "opencode"
+            else ("Sub2API" if self.wire else "DeepSeek")
+        )
+        connection_errors = (httpx.ConnectTimeout, httpx.ConnectError, httpx.PoolTimeout)
+        for attempt in range(3 if retries else 1):
+            remaining = deadline - time.monotonic()
+            if remaining < 3:
+                raise StopRun("TimeLimit")
+            if retries and self.request_limit is not None and self.calls >= self.request_limit:
+                raise StopRun("StepLimit")
+            if self.reserved + maximum > self.cap:
+                raise StopRun("CostLimit")
+            self.calls += 1
+            self.reserved += maximum
+            period = rate_period(datetime.now(timezone(timedelta(hours=8))))
+            delay = 0.75 * 2**attempt
+            try:
+                response = self.client.post(
+                    "responses" if self.wire else "chat/completions", content=raw,
+                    headers={"Content-Type": "application/json"}, timeout=min(110 if retries else 75, remaining),
+                )
+            except httpx.HTTPError as exc:
+                reason = "ProviderNetworkError " + type(exc).__name__
+                retryable = isinstance(exc, (*connection_errors, httpx.ReadTimeout, httpx.RemoteProtocolError))
+                possible_charge = not isinstance(exc, connection_errors)
+            else:
+                if response.status_code == 200:
+                    return response, period
+                reason = f"{provider} HTTP {response.status_code}"
+                retryable = response.status_code in (429, 502, 503, 504)
+                possible_charge = response.status_code != 429
+                retry_after = response.headers.get("Retry-After", "")
+                if len(retry_after) <= 9 and retry_after.isascii() and retry_after.isdecimal():
+                    delay = max(delay, int(retry_after))
+            if not retries:
+                raise StopRun(reason)
+            if not possible_charge:
+                self.reserved -= maximum
+            again = (retryable and attempt < 2 and (self.request_limit is None or self.calls < self.request_limit)
+                     and self.reserved + maximum <= self.cap and time.monotonic() + delay + 3 < deadline)
+            self.event("api_attempt_failed", call=self.calls, reason=reason, retry=again,
+                       possible_charge=possible_charge, reserved_cny=maximum if possible_charge else 0)
+            if not again:
+                raise StopRun(reason)
+            time.sleep(delay)
+
+    def query(self, messages, tools, seconds, *, model_override=None, thinking=False):
         if seconds < 3:
             raise StopRun("TimeLimit")
-        data = dict(model=self.cfg["model"], messages=messages, tools=tools, tool_choice="auto",
-                    thinking={"type": "disabled"}, max_tokens=self.cfg["max_output"], stream=False)
-        raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
-        period = rate_period(datetime.now(timezone(timedelta(hours=8))))
+        data = dict(
+            model=model_override or self.cfg["model"],
+            messages=messages,
+            max_tokens=self.cfg["max_output"],
+            stream=False,
+        )
+        if tools:
+            data["tools"] = tools
+            data["tool_choice"] = "auto"
+        elif self.wire:
+            data["tools"] = []
+            data["tool_choice"] = "auto"
+        if "temperature" in self.cfg and self.cfg["temperature"] is not None:
+            data["temperature"] = self.cfg["temperature"]
+        if self.wire_api == "direct":
+            data["thinking"] = {"type": "enabled" if thinking else "disabled"}
+        raw = json.dumps(self.wire.encode(data) if self.wire else data, ensure_ascii=False, separators=(",", ":")).encode()
         # Reserve before the call. Bytes + protocol margin overestimate input tokens.
         maximum = fee({"prompt_tokens": len(raw)+4096, "completion_tokens": data["max_tokens"]}, self.cfg["peak"])
-        if self.reserved + maximum > self.cap:
-            raise StopRun("CostLimit")
-        self.calls += 1
-        self.reserved += maximum
-        try:
-            response = self.client.post("/chat/completions", content=raw, headers={"Content-Type": "application/json"},
-                                        timeout=min(75, seconds))
-        except httpx.HTTPError as exc:
-            raise StopRun("ProviderNetworkError " + type(exc).__name__) from None
-        if response.status_code != 200:
-            raise StopRun(f"DeepSeek HTTP {response.status_code}")
+        response, period = self._request(raw, maximum, seconds)
+        billed = False
         try:
             payload = response.json()
+            if self.wire:
+                payload = self.wire.decode(payload)
             usage = payload["usage"]
             cost = fee(usage, self.cfg[period])
             peak = fee(usage, self.cfg["peak"])
@@ -76,6 +145,7 @@ class Flash:
             self.tokens += usage["prompt_tokens"] + usage["completion_tokens"]
             self.event("usage", call=self.calls, model=payload.get("model"), period=period, usage=usage,
                        estimated_cny=cost, peak_cny=peak)
+            billed = True
             choice = payload["choices"][0]
             msg = choice["message"]
             if choice["finish_reason"] == "length":
@@ -83,4 +153,7 @@ class Flash:
             return {"role": "assistant", "content": msg.get("content") or "",
                     **({"tool_calls": msg["tool_calls"]} if msg.get("tool_calls") else {})}
         except (IndexError, KeyError, TypeError, ValueError):
+            if self.cfg.get("retry_transient") and not billed:
+                self.event("api_attempt_failed", call=self.calls, reason="ProviderResponseError", retry=False,
+                           possible_charge=True, reserved_cny=maximum)
             raise StopRun("ProviderResponseError") from None

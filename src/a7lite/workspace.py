@@ -70,10 +70,11 @@ class Workspace:
         self.validate_edit = validate_edit
         self.recover_edit = recover_edit
 
-    def diff(self):
+    def diff(self, snapshot=None):
         lines = []
-        for path in sorted(self.history[self.active]):
-            for s in difflib.unified_diff(self.base[path].splitlines(True), self.files[path].splitlines(True),
+        changes = self.history[self.active if snapshot is None else snapshot]
+        for path in sorted(changes):
+            for s in difflib.unified_diff(self.base[path].splitlines(True), changes[path].splitlines(True),
                                           "a/" + path, "b/" + path):
                 lines.append(s if s.endswith("\n") else s + "\n\\ No newline at end of file\n")
         return "".join(lines)

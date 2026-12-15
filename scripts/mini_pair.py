@@ -42,8 +42,9 @@ def compatible(base, new):
         raise ValueError("Task IDs or order differ. Use the same tasks as the baseline.")
     if base["step_limit"] != new["step_limit"]:
         raise ValueError("Step limit differs from baseline")
-    for k in ("model", "seconds", "max_output", "per_issue_cny", "batch_cny", "peak", "off_peak"):
-        if base["config"][k] != new["config"][k]:
+    for k in ("model", "api_profile", "api_base", "pricing", "seconds", "max_output",
+              "per_issue_cny", "batch_cny", "peak", "off_peak"):
+        if base["config"].get(k) != new["config"].get(k):
             raise ValueError("Baseline config mismatch: " + k)
 
 
@@ -82,15 +83,20 @@ def collect(run, cfg):
             raise ValueError("Missing grade or infrastructure failure: " + name + ". Check the grade logs.")
         else:
             solved = grade["resolved"]
-        events = [e for e in records(dest/"events.jsonl") if e["event"] == "usage"]
-        if len(events) != s["calls"] or not events:
+        log = records(dest/"events.jsonl")
+        events = [e for e in log if e["event"] == "usage"]
+        failed = [e for e in log if e["event"] == "api_attempt_failed"]
+        if not events or len(events) + len(failed) != s["calls"]:
             raise ValueError("Incomplete usage log: " + name)
+        if failed and {e.get("call") for e in events + failed} != set(range(1, s["calls"] + 1)):
+            raise ValueError("Invalid request sequence: " + name)
         price = cfg["config"]
         normalized = sum(fee(e["usage"], price["peak"]) for e in events)
         actual = sum(fee(e["usage"], price[e["period"]]) for e in events)
         if not math.isclose(actual,s["estimated_cny"],abs_tol=1e-6):
             raise ValueError("Estimated cost does not match usage: " + name)
-        data[name] = dict(solved=int(solved), calls=len(events), tokens=sum(
+        data[name] = dict(solved=int(solved), calls=s["calls"], uncertain_fee=sum(
+            e.get("reserved_cny", 0) for e in failed), tokens=sum(
             e["usage"]["prompt_tokens"]+e["usage"]["completion_tokens"] for e in events),
             models=sorted({e["model"] for e in events}), normalized=normalized, estimated=actual)
     return data

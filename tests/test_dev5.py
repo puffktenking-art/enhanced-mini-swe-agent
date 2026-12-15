@@ -1,9 +1,65 @@
+import json
+import sys
+
 import pytest
 
 from a7lite.agent import Agent
 from a7lite.features import resolve
 from a7lite.verification_lite.revision import RevisionStore
 from a7lite.workspace import digest
+
+
+def test_p22a_cli_runs_check_with_current_docker_signature(tmp_path, monkeypatch):
+    import run
+
+    with (run.ROOT / "configs/dev.toml").open(encoding="utf-8") as fh:
+        config = fh.read()
+    (tmp_path / "configs").mkdir()
+    (tmp_path / "configs/dev.toml").write_text(
+        config.replace("max_steps = 40", "max_steps = 1"), encoding="utf-8"
+    )
+    monkeypatch.setattr(run, "ROOT", tmp_path)
+    monkeypatch.setattr(run, "read_key", lambda _root: "test-token")
+    monkeypatch.setattr(run, "load_task", lambda *_: (
+        {"repo": "pkg", "problem_statement": "handle(1) should return 2"},
+        {"pkg.py": "def handle(x): return x\n"},
+    ))
+    monkeypatch.setattr(sys, "argv", [
+        "run.py", "--live", "--api-provider", "direct", "--variant", "v2-diff",
+        "--enable", "manual,behavior,p21,a_lite", "--task", "pkg__pkg-1",
+    ])
+
+    class Model:
+        calls = tokens = cost = reserved = 0
+
+        def __init__(self, *_args):
+            pass
+
+        def query(self, _messages, _tools, _seconds):
+            self.calls += 1
+            args = {"role": "issue", "kind": "probe", "body": "import pkg\nassert pkg.handle(1) == 2"}
+            return {"role": "assistant", "tool_calls": [{
+                "id": "check_1", "function": {"name": "check", "arguments": json.dumps(args)},
+            }]}
+
+        def close(self):
+            pass
+
+    invoked = []
+
+    def docker_run(task, patch, kind, body, seconds, *, data):
+        invoked.append((task["repo"], kind))
+        return result(False)
+
+    monkeypatch.setattr(run, "Flash", Model)
+    monkeypatch.setattr(run, "docker_run", docker_run)
+
+    assert run.main() == 0
+    assert invoked == [("pkg", "probe")]
+    eventlog, = tmp_path.glob("runs/*/pkg__pkg-1/events.jsonl")
+    tool, = [e for e in map(json.loads, eventlog.read_text(encoding="utf-8").splitlines())
+             if e["event"] == "tool"]
+    assert json.loads(tool["output"])["classification"] == "REPRODUCED"
 
 
 def make(tmp_path, runner, enable="manual,behavior,reconcile,refocus"):

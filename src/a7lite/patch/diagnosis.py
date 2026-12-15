@@ -120,8 +120,8 @@ def classify(result: CheckLog, parsed: ParsedLog) -> tuple[str, str, list[str]]:
     return kind, "unknown", []
 
 
-def changed_regions(diff: str) -> list[tuple[str, int, int]]:
-    """New-side edited lines only. A deletion points at the surviving line at the edit boundary."""
+def changed_regions(diff: str, *, original=False) -> list[tuple[str, int, int]]:
+    """Edited lines on either side of a diff, including the nearest surviving line."""
     regions = []
     path, pos, old_left, new_left = "", 0, 0, 0
     for line in diff.splitlines():
@@ -138,9 +138,11 @@ def changed_regions(diff: str) -> list[tuple[str, int, int]]:
                 old_left -= 1
             if line.startswith((" ", "+")):
                 new_left -= 1
+            if line.startswith((" ", "-") if original else (" ", "+")):
                 pos += 1
-        elif line.startswith("+++ "):
-            path = line[4:].split("\t")[0].removeprefix("b/")
-        elif hunk := re.match(r"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line):
-            old_left, pos, new_left = int(hunk[1] or 1), int(hunk[2]), int(hunk[3] or 1)
+        elif line.startswith("--- " if original else "+++ "):
+            path = line[4:].split("\t")[0].removeprefix("a/" if original else "b/")
+        elif hunk := re.match(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line):
+            old_left, new_left = int(hunk[2] or 1), int(hunk[4] or 1)
+            pos = int(hunk[1] if original else hunk[3])
     return regions

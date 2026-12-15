@@ -15,9 +15,14 @@ from .workspace import digest
 from .isolation import DEFAULT_DATA, GIT_MOUNT, bootstrap
 from .verification_lite.revision import RevisionStore, revise
 from .verification_lite.issue_match import matches_issue
+from .verification_lite.lean_checks import PROBE_WRAPPER, pytest_command
+from .verification_lite.balance import outdated_probe
 
 
-def command(kind, body):
+ASSERTIONS_PASSED = "A7_PROBE_ASSERTIONS_PASSED"
+
+
+def command(kind, body, *, lean=False):
     if not 0 < len(body) <= 4000:
         raise ValueError("Expected a short check")
     if kind == "probe":
@@ -25,17 +30,25 @@ def command(kind, body):
             tree = ast.parse(body)
         except SyntaxError as exc:
             raise ValueError(f"Probe syntax error on line {exc.lineno}") from None
-        if not any(isinstance(n, ast.Assert) for n in tree.body):
+        if lean:
+            if not any(isinstance(n, ast.Assert) and not isinstance(n.test, ast.Constant)
+                       for n in ast.walk(tree)):
+                raise ValueError("Assert an observable result. Assertions inside blocks are allowed.")
+        elif not any(isinstance(n, ast.Assert) for n in tree.body):
             raise ValueError("Include a top-level assert on observable behavior")
         encoded = base64.b64encode(body.encode()).decode()
+        if lean:
+            return f"printf %s {encoded} | base64 -d > /tmp/a7_probe.py\npython -c " + shlex.quote(PROBE_WRAPPER)
         return (f"printf %s {encoded} | base64 -d > /tmp/a7_probe.py\n"
                 "python -c \"exec(compile(open('/tmp/a7_probe.py').read(), 'probe.py', 'exec'))\"")
+    if lean and kind == "pytest":
+        return pytest_command(body)
     if kind == "pytest" and re.fullmatch(r"[\w./-]+\.py(?:::[\w.]+){0,2}", body) and ".." not in body and not body.startswith("/"):
         return "python -m pytest -q --disable-warnings --tb=short -- " + shlex.quote(body)
     raise ValueError("Use probe or one repository pytest path, optionally with ::Class::test")
 
 
-def docker_run(task, patch, kind, body, seconds=45, *, data=DEFAULT_DATA):
+def docker_run(task, patch, kind, body, seconds=45, *, data=DEFAULT_DATA, lean=False):
     docker = ["wsl.exe", "-d", "docker-d", "--", "docker"] if os.name == "nt" else ["docker"]
     name = "a7lite-" + uuid.uuid4().hex
     script = """set -e
@@ -45,7 +58,7 @@ export PYTHONPATH=/testbed:/testbed/src
 """ + bootstrap(task, data)
     if patch:
         script += "printf %s " + base64.b64encode(patch.encode()).decode() + " | base64 -d | git apply -\n"
-    script += "echo A7_CHECK_BEGIN\n" + command(kind, body) + "\n"
+    script += "echo A7_CHECK_BEGIN\n" + command(kind, body, lean=lean) + "\n"
     argv = docker + ["run", "--pull=never", "--rm", "--network=none", "--name", name,
                      "--memory=3g", "--pids-limit=256", "--cpus=2", *GIT_MOUNT, "-i", "-w", "/testbed",
                      task["image"], "timeout", "-k", "2", str(seconds), "bash", "-s"]
@@ -60,7 +73,13 @@ export PYTHONPATH=/testbed:/testbed/src
         raise RuntimeError("Docker workspace / patch error: " + out[-500:])
     out = out.partition("A7_CHECK_BEGIN\n")[-1]
     status = "unknown"
-    if p.returncode == 0 and (kind == "probe" or re.search(r"\b[1-9]\d* passed\b", out)):
+    if p.returncode == 0 and kind == "probe" and lean:
+        if out.rstrip().endswith("\n" + ASSERTIONS_PASSED) or out.strip() == ASSERTIONS_PASSED:
+            out = out.rstrip().removesuffix(ASSERTIONS_PASSED).rstrip()
+            status = "pass"
+        else:
+            out += "\nNo observable assertion passed, or a failed assertion was caught. Check the probe."
+    elif p.returncode == 0 and (kind == "probe" or re.search(r"\b[1-9]\d* passed\b", out)):
         status = "pass"
     elif p.returncode == 1 and not re.search(
         r"(ModuleNotFoundError|ImportError|SyntaxError|FileNotFoundError|PermissionError|NameError|ConnectionError|ERROR collecting)", out
@@ -86,7 +105,7 @@ class Checks:
     def __init__(self, task, limit, deadline, event, runner=docker_run, *,
                  validate_probes=False, qualify_evidence=False, allowed_packages=None, require_coverage=False,
                  repo_files=None, lite_qualify=False, lite_diff=False, lite_evidence=False,
-                 behavior=False, reconcile=False, p21=False):
+                 behavior=False, reconcile=False, p21=False, lean=False, balance=False, algo=False):
         self.task, self.limit, self.deadline = task, limit, deadline
         self.event, self.runner = event, runner
         self.validate_probes = validate_probes
@@ -99,6 +118,11 @@ class Checks:
         self.lite_evidence = lite_evidence
         self.behavior, self.reconcile = behavior, reconcile
         self.p21 = p21
+        self.lean = lean
+        self.balance = balance
+        self.algo = algo
+        if (lean or algo) and runner is docker_run:
+            self.runner = partial(docker_run, lean=True)
         self.project_packages = packages(self.repo_files) if p21 else set()
         self.evidence_store = RevisionStore() if reconcile else (EvidenceStore() if lite_evidence else None)
         self.compressor = FeedbackCompressor() if lite_diff else None
@@ -118,7 +142,7 @@ class Checks:
         return self.cache[key]
 
     def run(self, patch, kind, body, role):
-        command(kind, body)
+        command(kind, body, lean=(self.lean or self.algo))
         if role not in ("issue", "control"):
             raise ValueError("Use issue or control")
         if self.lite_qualify:
@@ -254,12 +278,24 @@ class Checks:
                 if r == role and self.cache.get((sha, kind, body), {}).get("status") == "pass"]
 
     def refresh(self, patch):
+        sha = digest(patch)
+        base_sha = digest("")
         for kind, body in list(self.specs):
             if self.reconcile or self.p21:
                 # Do not lose results of last-minute checks or replay obsolete probes.
-                current = self.evidence_store.by_sha.get(digest(patch), {})
+                current = self.evidence_store.by_sha.get(sha, {})
                 if (kind, body) in current:
                     continue
+                if self.balance and kind == "probe" and self.specs[kind, body] == "issue":
+                    old_base = self.cache.get((base_sha, kind, body), {})
+                    newer = next((
+                        candidate for (test_kind, candidate), row in current.items()
+                        if test_kind == "probe" and row["classification"] == "FIXED"
+                        and outdated_probe(body, old_base, candidate, self.cache.get((base_sha, kind, candidate), {}))
+                    ), None)
+                    if newer is not None:
+                        self.event("superseded_probe", sha=sha, old=digest(body)[:12], active=digest(newer)[:12])
+                        continue
                 if self.evidence_store.can_start_pair(self.limit - self.runs, True, False)[0]:
                     self.run(patch, kind, body, self.specs[kind, body])
                 continue

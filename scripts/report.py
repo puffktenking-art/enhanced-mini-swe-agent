@@ -101,13 +101,18 @@ def main():
     experiment = []
     if "manual" in cfg.get("enabled", []):
         enabled = set(cfg["enabled"])
-        switches = [key for key in ("behavior", "reconcile", "refocus", "p21", "a_lite") if key in enabled]
+        switches = [key for key in ("behavior", "reconcile", "refocus", "p21", "a_lite", "lean", "balance", "control_select")
+                    if key in enabled]
         stages = {"": "P1", "behavior": "P2", "behavior,reconcile": "P3",
-                  "behavior,reconcile,refocus": "P4", "behavior,p21": "P2.1", "behavior,p21,a_lite": "P2.2-A"}
+                  "behavior,reconcile,refocus": "P4", "behavior,p21": "P2.1", "behavior,p21,a_lite": "P2.2-A",
+                  "behavior,p21,a_lite,lean": "P22Lean", "behavior,p21,a_lite,lean,balance": "P22Balance",
+                  "behavior,p21,a_lite,lean,balance,control_select": "P22Control"}
         variant += " · " + stages.get(",".join(switches), "custom")
         experiment.append("附加开关 " + "、".join(["manual", *switches]))
     if cfg.get("isolation"):
         experiment.append("Git 隔离策略 " + cfg["isolation"])
+    if cfg["config"].get("pricing") == "reference":
+        experiment.append("代理费用按本地参考费率估算，实际费用以代理账单为准。")
     if graded == total and ("manual" in cfg.get("enabled", []) or cfg.get("profile") == "mini"):
         from mini_pair import collect
         usage = collect(run, cfg)
@@ -115,7 +120,10 @@ def main():
         calls = sum(r["calls"] for r in usage.values())
         tokens = sum(r["tokens"] for r in usage.values())
         experiment += [f"统一高峰费率 ¥{cost:.6f}，共 {calls} 次模型请求，{tokens:,} tokens。", ""]
-        if "a_lite" in cfg.get("enabled", []):
+        unknown = sum(r["uncertain_fee"] for r in usage.values())
+        if unknown:
+            experiment += [f"另有扣费未知的失败请求，按高峰费率预留 ¥{unknown:.6f}，请核对账单。", ""]
+        if "a_lite" in cfg.get("enabled", []) and "lean" not in cfg["enabled"]:
             experiment += compare_p21(run, cfg, usage)
     header = [f"# A7-Lite · {cfg['profile']} · {variant} · {cfg['config']['model']}", "",
               f"计划 {total} 题，已生成 {len(predictions)} 份预测，已判分 {graded} 题，解出 {solved} 题。"

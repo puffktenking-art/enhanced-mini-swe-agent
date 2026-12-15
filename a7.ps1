@@ -1,8 +1,12 @@
 param(
-    [ValidateSet('check','test','replay','replay-46','audit','locate','locate-v2','docker','run','mini','mini-check','mini-compare','grade','report')][string]$Action='check',
+    [ValidateSet('check','test','replay','replay-46','audit','locate','locate-v2','docker','opencode-models','sophnet-models','run','mini','mini-check','mini-compare','dev-compare','grade','report')][string]$Action='check',
     [ValidateSet('basic','search','loop','full')][string]$Profile='full',
     [ValidateSet('v0','plain','b','hybrid','hybrid-v2','v2-qual','v2-diff','v2-lite46','bc','abc','full')][string]$Variant='full',
     [ValidateSet('dev','first30','second30')][string]$Split='dev',
+    [ValidateSet('dev','test')][string]$Dataset='dev',
+    [string]$Data,
+    [ValidateSet('deepseek','openai','opencode','sophnet','direct')][string]$ApiProvider='direct',
+    [string]$Model='',
     [string]$Enable='',
     [string]$Disable='',
     [string]$Task,
@@ -26,12 +30,15 @@ try {
     $env:PYTHONDONTWRITEBYTECODE = '1'
     $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
     $env:LITELLM_LOCAL_MODEL_COST_MAP = 'True'
-    if ($Action -in @('grade','report','mini-compare') -and $RunName -notmatch '^\d{8}-\d{6}-\d{6}-(full|loop|basic|search|mini)$') {
+    if ($Action -in @('grade','report','mini-compare','dev-compare') -and $RunName -notmatch '^\d{8}-\d{6}-\d{6}-(full|loop|basic|search|mini)$') {
         throw 'Supply -RunName with the folder name printed by run.'
     }
     switch ($Action) {
         'check'  {
-            $cli = @('-B','run.py','--profile',$Profile,'--variant',$Variant)
+            $cli = @('-B','run.py','--profile',$Profile,'--variant',$Variant,'--api-provider',$ApiProvider)
+            if ($Model) { $cli += @('--model',$Model) }
+            if ($Data) { $cli += @('--data',$Data) }
+            if ($Dataset -eq 'test') { $cli += @('--dataset-split','test') }
             if ($Enable) { $cli += @('--enable',$Enable) }
             if ($Disable) { $cli += @('--disable',$Disable) }
             if ($Task) { $cli += @('--task',$Task) }
@@ -48,8 +55,13 @@ try {
         'locate' { & $python -B scripts/compare_navigation.py }
         'locate-v2' { & $python -B scripts/compare_v2.py --split $Split }
         'docker' { & $python -B scripts/check_env.py --docker }
+        'opencode-models' { & $python -B -c "import sys,tomllib,httpx; sys.path.insert(0,'src'); from pathlib import Path; from a7lite.responses import read_opencode_key; root=Path.cwd(); cfg=tomllib.loads((root.parent/'config'/'opencode-go'/'config.toml').read_text(encoding='utf-8-sig')); key=read_opencode_key(root); r=httpx.get(cfg['base_url'].rstrip('/')+'/models',headers={'Authorization':'Bearer '+key},timeout=20); print('HTTP',r.status_code); print('\n'.join(sorted(m['id'] for m in r.json().get('data',[]))) if r.status_code==200 else r.text[:400])" }
+        'sophnet-models' { & $python -B -c "import sys,tomllib; sys.path.insert(0,'src'); from pathlib import Path; from a7lite.responses import read_sophnet_key,resolve_auto_model; root=Path.cwd(); cfg=tomllib.loads((root.parent/'config'/'sophnet'/'config.toml').read_text(encoding='utf-8-sig')); cfg['api_base']=cfg['base_url']; key=read_sophnet_key(root); chosen,models=resolve_auto_model(cfg,key); print('Auto-selected:',chosen); print('All permitted models:\n'+'\n'.join(models))" }
         'run'    {
-            $cli = @('-B','run.py','--live','--profile',$Profile,'--variant',$Variant)
+            $cli = @('-B','run.py','--live','--profile',$Profile,'--variant',$Variant,'--api-provider',$ApiProvider)
+            if ($Model) { $cli += @('--model',$Model) }
+            if ($Data) { $cli += @('--data',$Data) }
+            if ($Dataset -eq 'test') { $cli += @('--dataset-split','test') }
             if ($Enable) { $cli += @('--enable',$Enable) }
             if ($Disable) { $cli += @('--disable',$Disable) }
             if ($Task) { $cli += @('--task',$Task) }
@@ -60,7 +72,10 @@ try {
             & $python @cli
         }
         { $_ -in @('mini','mini-check') } {
-            $cli = @('-B','scripts/run_mini_dev.py')
+            $cli = @('-B','scripts/run_mini_dev.py','--api-provider',$ApiProvider)
+            if ($Model) { $cli += @('--model',$Model) }
+            if ($Data) { $cli += @('--data',$Data) }
+            if ($Dataset -eq 'test') { $cli += @('--dataset-split','test') }
             if ($Action -eq 'mini') { $cli += '--live' }
             if ($PSBoundParameters.ContainsKey('Variant') -and $Variant -ne 'hybrid-v2') {
                 throw 'For plain mini omit -Variant. Only -Variant hybrid-v2 is supported on mini.'
@@ -79,6 +94,10 @@ try {
             $cli = @('-B','scripts/mini_pair.py',$RunName)
             if ($Baseline) { $cli += @('--baseline',$Baseline) }
             & $python @cli
+        }
+        'dev-compare' {
+            if (-not $Baseline) { throw 'Supply -Baseline with the graded mini run folder name.' }
+            & $python -B scripts/compare_dev23.py $RunName --baseline $Baseline
         }
         'grade'  {
             & wsl.exe -d docker-d -- bash ./scripts/grade-dev.sh $RunName
