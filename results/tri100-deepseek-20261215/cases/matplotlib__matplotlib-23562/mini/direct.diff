@@ -1,0 +1,36 @@
+diff --git a/lib/mpl_toolkits/mplot3d/art3d.py b/lib/mpl_toolkits/mplot3d/art3d.py
+index 8fe6e7a..ca87b7f 100644
+--- a/lib/mpl_toolkits/mplot3d/art3d.py
++++ b/lib/mpl_toolkits/mplot3d/art3d.py
+@@ -708,6 +708,11 @@ class Poly3DCollection(PolyCollection):
+                 raise ValueError('verts must be a list of (N, 3) array-like')
+         self.set_zsort(zsort)
+         self._codes3d = None
++        # The 2D versions of the face and edge colors are only populated by
++        # `do_3d_projection`.  Initialize them to None so that the getters
++        # can fall back to the 3D colors before the collection is projected.
++        self._facecolors2d = None
++        self._edgecolors2d = None
+ 
+     _zsort_functions = {
+         'average': np.average,
+@@ -867,9 +872,19 @@ class Poly3DCollection(PolyCollection):
+         self.stale = True
+ 
+     def get_facecolor(self):
++        if getattr(self, '_facecolors2d', None) is None:
++            # The collection has not been projected to 2D yet, so the 3D
++            # (unsorted) facecolors are the best we can report.
++            if hasattr(self, '_facecolor3d'):
++                return self._facecolor3d
++            return PolyCollection.get_facecolor(self)
+         return self._facecolors2d
+ 
+     def get_edgecolor(self):
++        if getattr(self, '_edgecolors2d', None) is None:
++            if hasattr(self, '_edgecolor3d'):
++                return self._edgecolor3d
++            return PolyCollection.get_edgecolor(self)
+         return self._edgecolors2d
+ 
+ 

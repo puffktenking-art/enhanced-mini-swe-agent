@@ -1,0 +1,17 @@
+--- a/sympy/simplify/cse_main.py
++++ b/sympy/simplify/cse_main.py
+@@ -586,6 +586,14 @@
+         if isinstance(expr, RootOf):
+             return
+ 
++        if isinstance(expr, (MatrixSymbol, MatrixElement)):
++            # These are atomic symbols and should never be replaced by a
++            # copy (CSE would otherwise introduce ``x0 = A`` plus entries
++            # like ``x1 = x0[0, 0]``).  They are also treated as atomic so
++            # their shape/indices are not traversed.
++            excluded_symbols.add(expr)
++            return
++
+         if isinstance(expr, Basic) and (expr.is_Atom or expr.is_Order):
+             if expr.is_Symbol:
+                 excluded_symbols.add(expr)

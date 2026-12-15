@@ -1,0 +1,10 @@
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -1017,6 +1017,7 @@
+                 defaults["show_hidden_initial"] = True
+             else:
+                 defaults["initial"] = self.get_default()
++
+         if self.choices is not None:
+             # Fields with choices get special treatment.
+             include_blank = self.blank or not (

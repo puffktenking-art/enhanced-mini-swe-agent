@@ -1,0 +1,47 @@
+diff --git a/doc/src/modules/polys/basics.rst b/doc/src/modules/polys/basics.rst
+index 5b5a4e1..5841fcb 100644
+--- a/doc/src/modules/polys/basics.rst
++++ b/doc/src/modules/polys/basics.rst
+@@ -365,7 +365,7 @@ we get the following criterion:
+ 
+     i. `f` is divisible by `g` in `\mathbb{Q}[x]`, and
+     ii. the content of `f` is divisible by the content of `g` in
+-	`\mathbb{Z}`.
++        `\mathbb{Z}`.
+ 
+ If `f = cp` is irreducible in `\mathbb{Z}[x]`, then either `c` or `p`
+ must be a unit. If `p` is not a unit, it must be irreducible also in
+@@ -536,7 +536,7 @@ factors (not necessarily irreducible) of degree 1, 2 etc.::
+     >>> f = 2*x**2 + 5*x**3 + 4*x**4 + x**5
+ 
+     >>> sqf_list(f)
+-    (1, [(x + 2, 1), (x, 2), (x + 1, 2)])
++    (1, [(x + 2, 1), (x**2 + x, 2)])
+ 
+     >>> sqf(f)
+      2        2
+diff --git a/sympy/polys/polytools.py b/sympy/polys/polytools.py
+index c9e77a9..96b93be 100644
+--- a/sympy/polys/polytools.py
++++ b/sympy/polys/polytools.py
+@@ -5950,6 +5950,20 @@ def _symbolic_factor_list(expr, opt, method):
+ 
+                 factors.append((_factors_product(other), exp))
+ 
++    if method == 'sqf':
++        # Factors with the same multiplicity have to be multiplied
++        # together, otherwise the result is not a square-free
++        # decomposition.
++        condensed = {}
++
++        for f, k in factors:
++            if k in condensed:
++                condensed[k] = condensed[k]*f.as_expr()
++            else:
++                condensed[k] = f.as_expr()
++
++        factors = [(f, k) for k, f in condensed.items()]
++
+     return coeff, factors
+ 
+ 

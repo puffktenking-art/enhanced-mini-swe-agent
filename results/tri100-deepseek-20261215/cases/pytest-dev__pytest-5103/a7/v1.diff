@@ -1,0 +1,18 @@
+--- a/src/_pytest/assertion/rewrite.py
++++ b/src/_pytest/assertion/rewrite.py
+@@ -968,6 +968,15 @@
+         """
+         visit `ast.Call` nodes on Python3.5 and after
+         """
++        if (
++            isinstance(call.func, ast.Name)
++            and call.func.id in ("all", "any")
++            and len(call.args) == 1
++            and not call.keywords
++        ):
++            arg = call.args[0]
++            if isinstance(arg, (ast.GeneratorExp, ast.ListComp)):
++                return self.visit_AllAnyCall(call, is_or=call.func.id == "any")
+         new_func, func_expl = self.visit(call.func)
+         arg_expls = []
+         new_args = []

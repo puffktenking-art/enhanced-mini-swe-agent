@@ -1,0 +1,38 @@
+diff --git a/doc/whats_new/v0.22.rst b/doc/whats_new/v0.22.rst
+index 279a8ea..091beb9 100644
+--- a/doc/whats_new/v0.22.rst
++++ b/doc/whats_new/v0.22.rst
+@@ -568,6 +568,10 @@ Changelog
+   precomputed distance matrix contains non-zero diagonal entries.
+   :pr:`12258` by :user:`Stephen Tierney <sjtrny>`.
+ 
++- |Fix| Clustering metrics in :mod:`sklearn.metrics.cluster` now accept
++  labels that are not numbers (e.g. strings) again, whatever their dtype.
++  :issue:`15404` by :user:`Olivier Grisel <ogrisel>`.
++
+ - |Enhancement| Multilabel metrics now supports list of lists as input.
+   :pr:`14865` :user:`Srivatsan Ramesh <srivatsan-ramesh>`,
+   :user:`Herilalaina Rakotoarison <herilalaina>`,
+diff --git a/sklearn/metrics/cluster/_supervised.py b/sklearn/metrics/cluster/_supervised.py
+index 4bddae3..70075be 100644
+--- a/sklearn/metrics/cluster/_supervised.py
++++ b/sklearn/metrics/cluster/_supervised.py
+@@ -43,10 +43,16 @@ def check_clusterings(labels_true, labels_pred):
+         The predicted labels.
+     """
+     labels_true = check_array(
+-        labels_true, ensure_2d=False, ensure_min_samples=0
++        labels_true,
++        ensure_2d=False,
++        ensure_min_samples=0,
++        dtype=None,
+     )
+     labels_pred = check_array(
+-        labels_pred, ensure_2d=False, ensure_min_samples=0
++        labels_pred,
++        ensure_2d=False,
++        ensure_min_samples=0,
++        dtype=None,
+     )
+ 
+     # input checks

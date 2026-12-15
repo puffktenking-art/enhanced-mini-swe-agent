@@ -1,0 +1,31 @@
+--- a/django/db/migrations/serializer.py
++++ b/django/db/migrations/serializer.py
+@@ -4,6 +4,7 @@
+ import decimal
+ import enum
+ import functools
++import importlib
+ import math
+ import re
+ import types
+@@ -95,8 +96,19 @@
+             imports = {"from django.db import models"}
+             name = "models.%s" % name
+         else:
++            # Handle nested classes by returning the top-level module.
++            while True:
++                try:
++                    importlib.import_module(module)
++                except ImportError:
++                    new_module, _, _ = module.rpartition(".")
++                    if not new_module:
++                        break
++                    module = new_module
++                else:
++                    break
+             imports = {"import %s" % module}
+-            name = path
++            name = module + path[len(module):]
+         return name, imports
+ 
+     def serialize(self):

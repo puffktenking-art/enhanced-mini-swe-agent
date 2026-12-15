@@ -1,0 +1,34 @@
+--- a/django/core/files/storage.py
++++ b/django/core/files/storage.py
+@@ -7,6 +7,7 @@
+ from django.core.files import File, locks
+ from django.core.files.move import file_move_safe
+ from django.core.signals import setting_changed
++from django.urls import get_script_prefix
+ from django.utils import timezone
+ from django.utils._os import safe_join
+ from django.utils.crypto import get_random_string
+@@ -332,7 +333,10 @@
+         url = filepath_to_uri(name)
+         if url is not None:
+             url = url.lstrip('/')
+-        return urljoin(self.base_url, url)
++        base_url = self.base_url
++        if base_url.startswith('/'):
++            base_url = urljoin(get_script_prefix(), base_url)
++        return urljoin(base_url, url)
+ 
+     def _datetime_from_timestamp(self, ts):
+         """
+--- a/django/templatetags/static.py
++++ b/django/templatetags/static.py
+@@ -44,6 +44,9 @@
+             prefix = ''
+         else:
+             prefix = iri_to_uri(getattr(settings, name, ''))
++        if prefix and prefix.startswith('/'):
++            from django.urls import get_script_prefix
++            prefix = urljoin(get_script_prefix(), prefix)
+         return prefix
+ 
+     def render(self, context):

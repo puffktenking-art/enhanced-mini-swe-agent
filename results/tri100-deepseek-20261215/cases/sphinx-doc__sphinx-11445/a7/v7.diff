@@ -1,0 +1,24 @@
+--- a/sphinx/util/rst.py
++++ b/sphinx/util/rst.py
+@@ -79,11 +79,16 @@
+     """Prepend a string to content body as prolog."""
+     if prolog:
+         pos = 0
+-        for line in content:
+-            if docinfo_re.match(line):
+-                pos += 1
+-            else:
+-                break
++        if len(content) > 1 and docinfo_re.match(content[0]) and not (
++            content[1] and set(content[1]).issubset('=-~')
++        ):
++            scan = 0
++            while scan < len(content) and docinfo_re.match(content[scan]):
++                if scan > 0 and content[scan - 1] == '':
++                    pos = scan + 1
++                scan += 1
++            if pos == 0 and scan < len(content) and content[scan - 1] != '':
++                pos = scan
+ 
+         if pos > 0:
+             # insert a blank line after docinfo

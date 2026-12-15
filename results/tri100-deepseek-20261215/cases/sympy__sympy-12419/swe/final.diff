@@ -1,0 +1,20 @@
+diff --git a/sympy/matrices/expressions/tests/test_tmp_check.py b/sympy/matrices/expressions/tests/test_tmp_check.py
+new file mode 100644
+index 0000000..4046b94
+--- /dev/null
++++ b/sympy/matrices/expressions/tests/test_tmp_check.py
+@@ -0,0 +1,14 @@
++from sympy import *
++from sympy.matrices.expressions import Identity, ZeroMatrix
++
++def test_check():
++    i, j, n = symbols('i j n', integer=True)
++    assert ZeroMatrix(n,n)[i,j] == 0
++    assert Identity(n)[i,j] == KroneckerDelta(i, j)
++    assert Identity(n)[0,0] == 1
++    assert Identity(n)[0,1] == 0
++    assert Identity(n)[1,1] == 1
++    assert Identity(n)[0,1] is S.Zero
++    assert Identity(3)[i, i] == 1
++    assert Sum(Identity(n)[i,j], (i,0,n-1)).doit() == 1
++    assert Sum(Sum(Identity(n)[i,j], (i,0,n-1)), (j,0,n-1)).doit() == n

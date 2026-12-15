@@ -1,0 +1,26 @@
+diff --git a/doc/en/logging.rst b/doc/en/logging.rst
+index a535091..9191eb6 100644
+--- a/doc/en/logging.rst
++++ b/doc/en/logging.rst
+@@ -20,7 +20,7 @@ Shows failed tests like so:
+ .. code-block:: pytest
+ 
+     ----------------------- Captured stdlog call ----------------------
+-    test_reporting.py    26 WARNING  text going to logger
++    WARNING  root:test_reporting.py:26 text going to logger
+     ----------------------- Captured stdout call ----------------------
+     text going to stdout
+     ----------------------- Captured stderr call ----------------------
+diff --git a/src/_pytest/logging.py b/src/_pytest/logging.py
+index 757cb27..08670d2 100644
+--- a/src/_pytest/logging.py
++++ b/src/_pytest/logging.py
+@@ -15,7 +15,7 @@ from _pytest.compat import dummy_context_manager
+ from _pytest.config import create_terminal_writer
+ from _pytest.pathlib import Path
+ 
+-DEFAULT_LOG_FORMAT = "%(filename)-25s %(lineno)4d %(levelname)-8s %(message)s"
++DEFAULT_LOG_FORMAT = "%(levelname)-8s %(name)s:%(filename)s:%(lineno)d %(message)s"
+ DEFAULT_LOG_DATE_FORMAT = "%H:%M:%S"
+ 
+ 

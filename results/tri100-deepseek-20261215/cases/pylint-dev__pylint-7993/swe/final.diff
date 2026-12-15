@@ -1,0 +1,62 @@
+diff --git a/pylint/reporters/text.py b/pylint/reporters/text.py
+index 29bd467..544d2a2 100644
+--- a/pylint/reporters/text.py
++++ b/pylint/reporters/text.py
+@@ -11,7 +11,7 @@
+ from __future__ import annotations
+ 
+ import os
+-import re
++import string
+ import sys
+ import warnings
+ from dataclasses import asdict, fields
+@@ -175,15 +175,42 @@ class TextReporter(BaseReporter):
+         self._template = template
+ 
+         # Check to see if all parameters in the template are attributes of the Message
+-        arguments = re.findall(r"\{(.+?)(:.*)?\}", template)
+-        for argument in arguments:
+-            if argument[0] not in MESSAGE_FIELDS:
++        self._fixed_template = self._template_without_unknown_arguments(template)
++
++    @staticmethod
++    def _template_without_unknown_arguments(template: str) -> str:
++        """Remove the arguments not supported by the Message class from the template.
++
++        The template is parsed in the same way as ``str.format`` does, so that
++        escaped braces (``{{`` and ``}}``) are left untouched.
++        """
++        parts = []
++        try:
++            parsed = list(string.Formatter().parse(template))
++        except ValueError:
++            # The template is malformed, leave it as is so that the error is
++            # raised when the message is actually written.
++            return template
++        for literal, field, spec, conversion in parsed:
++            # Re-escape the literal parts so that they are kept verbatim
++            parts.append(literal.replace("{", "{{").replace("}", "}}"))
++            if field is None:
++                continue
++            # The argument may be an attribute or an item lookup, e.g. "msg.foo"
++            argument = field.split(".")[0].split("[")[0]
++            if argument not in MESSAGE_FIELDS:
+                 warnings.warn(
+-                    f"Don't recognize the argument '{argument[0]}' in the --msg-template. "
++                    f"Don't recognize the argument '{field}' in the --msg-template. "
+                     "Are you sure it is supported on the current version of pylint?"
+                 )
+-                template = re.sub(r"\{" + argument[0] + r"(:.*?)?\}", "", template)
+-        self._fixed_template = template
++                continue
++            placeholder = "{" + field
++            if conversion:
++                placeholder += "!" + conversion
++            if spec:
++                placeholder += ":" + spec
++            parts.append(placeholder + "}")
++        return "".join(parts)
+ 
+     def write_message(self, msg: Message) -> None:
+         """Convenience method to write a formatted message with class default

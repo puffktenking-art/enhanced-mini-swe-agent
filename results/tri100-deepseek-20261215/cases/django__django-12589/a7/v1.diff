@@ -1,0 +1,16 @@
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -106,6 +106,13 @@
+                     expressions.append(self.query.resolve_ref(expr))
+                 else:
+                     expressions.append(expr)
++            # Note that even if the group_by is set, it is only the minimal
++            # set to group by. So, we need to add cols in select, order_by, and
++            # having into the select in any case.
++            for expr in self.query.values_select:
++                annotations = self.query.annotations
++                if expr in annotations:
++                    expressions.append(annotations[expr])
+         # Note that even if the group_by is set, it is only the minimal
+         # set to group by. So, we need to add cols in select, order_by, and
+         # having into the select in any case.

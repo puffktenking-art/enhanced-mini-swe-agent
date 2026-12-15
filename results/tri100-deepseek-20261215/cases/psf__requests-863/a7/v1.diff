@@ -1,0 +1,15 @@
+--- a/requests/models.py
++++ b/requests/models.py
+@@ -463,7 +463,11 @@
+     def register_hook(self, event, hook):
+         """Properly register a hook."""
+ 
+-        self.hooks[event].append(hook)
++        if hasattr(hook, '__call__'):
++            hook = [hook]
++
++        for h in hook:
++            self.hooks[event].append(h)
+ 
+     def deregister_hook(self, event, hook):
+         """Deregister a previously registered hook.

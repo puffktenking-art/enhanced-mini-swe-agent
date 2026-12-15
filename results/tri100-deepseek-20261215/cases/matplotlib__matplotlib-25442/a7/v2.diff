@@ -1,0 +1,22 @@
+--- a/lib/matplotlib/offsetbox.py
++++ b/lib/matplotlib/offsetbox.py
+@@ -1558,14 +1558,11 @@
+ 
+     def disconnect(self):
+         """Disconnect the callbacks."""
+-        for cid in self.cids:
+-            self.canvas.mpl_disconnect(cid)
+-        try:
+-            c1 = self._c1
+-        except AttributeError:
+-            pass
+-        else:
+-            self.canvas.mpl_disconnect(c1)
++        cids = [*getattr(self, "cids", []),
++                *([self._c1] if hasattr(self, "_c1") else [])]
++        if cids and self.ref_artist.figure is not None:
++            for cid in cids:
++                self.canvas.mpl_disconnect(cid)
+ 
+     def save_offset(self):
+         pass

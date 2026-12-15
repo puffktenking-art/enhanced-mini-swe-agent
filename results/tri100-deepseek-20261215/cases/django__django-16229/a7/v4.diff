@@ -1,0 +1,16 @@
+--- a/django/forms/boundfield.py
++++ b/django/forms/boundfield.py
+@@ -144,6 +144,13 @@
+                 hidden_widget,
+                 self.html_initial_name,
+             )
++            if initial_value is None and field.initial:
++                # The hidden initial value is only rendered for fields that
++                # have an initial value. If it is missing from the submitted
++                # data, fall back to the field's own initial value so that
++                # fields with (callable) defaults are not mistakenly treated
++                # as unchanged and dropped by formsets.
++                initial_value = self.initial
+             try:
+                 initial_value = field.to_python(initial_value)
+             except ValidationError:

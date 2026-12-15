@@ -1,0 +1,36 @@
+--- a/sphinx/ext/autodoc/__init__.py
++++ b/sphinx/ext/autodoc/__init__.py
+@@ -701,6 +701,24 @@
+         else:
+             attr_docs = {}
+ 
++        # make a copy of attr_docs to keep them without ownership check
++        attr_docs_copy = attr_docs.copy()
++
++        # search for members in source code too
++        def is_member_documented(membername: str, obj: Any) -> bool:
++            if (namespace, membername) in attr_docs:
++                # the member is documented in the current namespace
++                return True
++            elif isinstance(obj, ObjectMember) and obj.class_:
++                # the member is documented in its defining class
++                for cls in obj.class_.__mro__:
++                    qualname = self.get_attr(cls, '__qualname__', '')
++                    if (qualname, membername) in attr_docs_copy:
++                        return True
++                return False
++            else:
++                return False
++
+         # process members and determine which to skip
+         for obj in members:
+             membername, member = obj
+@@ -758,7 +776,7 @@
+                         keep = has_doc or self.options.undoc_members
+                 else:
+                     keep = False
+-            elif (namespace, membername) in attr_docs:
++            elif is_member_documented(membername, obj):
+                 if want_all and isprivate:
+                     if self.options.private_members is None:
+                         keep = False

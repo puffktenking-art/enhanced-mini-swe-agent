@@ -1,0 +1,11 @@
+--- a/django/template/autoreload.py
++++ b/django/template/autoreload.py
+@@ -14,7 +14,7 @@
+     # any template_loader that has a 'get_dirs' method.
+     # Collect the directories, filtering out Django templates.
+     cwd = Path.cwd()
+-    items = set()
++    items = {}
+     for backend in engines.all():
+         if not isinstance(backend, DjangoTemplates):
+             continue

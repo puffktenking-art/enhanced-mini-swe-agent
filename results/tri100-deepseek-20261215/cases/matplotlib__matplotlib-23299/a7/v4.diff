@@ -1,0 +1,37 @@
+--- a/lib/matplotlib/__init__.py
++++ b/lib/matplotlib/__init__.py
+@@ -1095,6 +1095,14 @@
+             rcParams.update(rc)
+         yield
+     finally:
++        # If the backend was auto-resolved while the context was active, keep
++        # that resolution rather than reverting "backend" to the sentinel,
++        # which would trigger a spurious backend switch (and close figures)
++        # the next time the backend is queried.
++        resolved = rcParams._get_backend_or_none()
++        orig_backend = dict.__getitem__(orig, "backend")
++        if orig_backend is rcsetup._auto_backend_sentinel and resolved is not None:
++            dict.__setitem__(orig, "backend", resolved)
+         dict.update(rcParams, orig)  # Revert to the original rcs.
+ 
+ 
+--- a/lib/matplotlib/pyplot.py
++++ b/lib/matplotlib/pyplot.py
+@@ -222,7 +222,6 @@
+     global _backend_mod
+     # make sure the init is pulled up so we can assign to it later
+     import matplotlib.backends
+-    close("all")
+ 
+     if newbackend is rcsetup._auto_backend_sentinel:
+         current_framework = cbook._get_running_interactive_framework()
+@@ -259,6 +258,9 @@
+             switch_backend("agg")
+             rcParamsOrig["backend"] = "agg"
+             return
++
++    # Don't close figures until the new backend has been successfully set up.
++    close("all")
+ 
+     backend_mod = importlib.import_module(
+         cbook._backend_module_name(newbackend))

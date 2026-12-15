@@ -1,0 +1,46 @@
+diff --git a/doc/whats_new/v0.22.rst b/doc/whats_new/v0.22.rst
+index 3d96489..e043465 100644
+--- a/doc/whats_new/v0.22.rst
++++ b/doc/whats_new/v0.22.rst
+@@ -111,6 +111,12 @@ Changelog
+   exposes an ``n_iter_`` indicating the maximum number of iterations performed
+   on each seed. :pr:`15120` by `Adrin Jalali`_.
+ 
++- |Fix| :class:`cluster.AffinityPropagation` now returns an empty array as
++  ``cluster_centers_indices_`` and labels all training samples as ``-1`` when
++  the algorithm does not converge, as documented. Previously, cluster centers
++  could still be returned when the maximum number of iterations was reached
++  without convergence. :issue:`12343`.
++
+ :mod:`sklearn.compose`
+ ......................
+ 
+diff --git a/sklearn/cluster/_affinity_propagation.py b/sklearn/cluster/_affinity_propagation.py
+index 4806afe..efb0bc2 100644
+--- a/sklearn/cluster/_affinity_propagation.py
++++ b/sklearn/cluster/_affinity_propagation.py
+@@ -151,6 +151,7 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+     e = np.zeros((n_samples, convergence_iter))
+ 
+     ind = np.arange(n_samples)
++    converged = False
+ 
+     for it in range(max_iter):
+         # tmp = A + S; compute responsibilities
+@@ -193,6 +194,7 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+             se = np.sum(e, axis=1)
+             unconverged = (np.sum((se == convergence_iter) + (se == 0))
+                            != n_samples)
++            converged = not unconverged
+             if (not unconverged and (K > 0)) or (it == max_iter):
+                 if verbose:
+                     print("Converged after %d iterations." % it)
+@@ -204,7 +206,7 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+     I = np.flatnonzero(E)
+     K = I.size  # Identify exemplars
+ 
+-    if K > 0:
++    if K > 0 and converged:
+         c = np.argmax(S[:, I], axis=1)
+         c[I] = np.arange(K)  # Identify clusters
+         # Refine the final set of exemplars and clusters and return results

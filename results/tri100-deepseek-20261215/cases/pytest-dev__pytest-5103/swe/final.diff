@@ -1,0 +1,187 @@
+diff --git a/src/_pytest/assertion/rewrite.py b/src/_pytest/assertion/rewrite.py
+index 2903b89..cc17c2d 100644
+--- a/src/_pytest/assertion/rewrite.py
++++ b/src/_pytest/assertion/rewrite.py
+@@ -805,6 +805,26 @@ class AssertionRewriter(ast.NodeVisitor):
+         self.on_failure.append(ast.Assign([ast.Name(name, ast.Store())], form))
+         return ast.Name(name, ast.Load())
+ 
++    def pop_format_context_statement(self, expl_expr, statements):
++        """Like pop_format_context() but append to ``statements``.
++
++        The statements formatting ``expl_expr`` are appended to the given
++        list of statements instead of to ``self.on_failure``, which is
++        useful for building an explanation which must be available before
++        the failure of the assertion, eg. to report the item of a loop which
++        makes an ``all()``/``any()`` call fail.
++
++        """
++        current = self.stack.pop()
++        if self.stack:
++            self.explanation_specifiers = self.stack[-1]
++        keys = [ast.Str(key) for key in current.keys()]
++        format_dict = ast.Dict(keys, list(current.values()))
++        form = ast.BinOp(expl_expr, ast.Mod(), format_dict)
++        name = "@py_format" + str(next(self.variable_counter))
++        statements.append(ast.Assign([ast.Name(name, ast.Store())], form))
++        return ast.Name(name, ast.Load())
++
+     def generic_visit(self, node):
+         """Handle expressions we don't have custom code for."""
+         assert isinstance(node, ast.expr)
+@@ -968,6 +988,11 @@ warn_explicit(
+         """
+         visit `ast.Call` nodes on Python3.5 and after
+         """
++        # "all"/"any" are unrolled into a for loop so the failure report
++        # can point out the offending value, see _is_unrollable_all_any.
++        if self.is_unrollable_all_any(call):
++            res, expl = self.visit_all_any(call)
++            return res, expl
+         new_func, func_expl = self.visit(call.func)
+         arg_expls = []
+         new_args = []
+@@ -991,6 +1016,125 @@ warn_explicit(
+         outer_expl = "%s\n{%s = %s\n}" % (res_expl, res_expl, expl)
+         return res, outer_expl
+ 
++    def is_unrollable_all_any(self, call):
++        """Can the ``all()``/``any()`` call be unrolled into a ``for`` loop?
++
++        Only calls to the builtin ``all``/``any`` with a single positional
++        argument are unrolled. Generator expressions are left alone because
++        they have a scope of their own which is not available inside the
++        unrolled loop.
++
++        """
++        return (
++            isinstance(call.func, ast.Name)
++            and call.func.id in ("all", "any")
++            and len(call.args) == 1
++            and not call.keywords
++            and not isinstance(call.args[0], ast.GeneratorExp)
++        )
++
++    def visit_all_any(self, call):
++        """Rewrite ``all(iterable)``/``any(iterable)`` into a ``for`` loop.
++
++        ``all()``/``any()`` only report their result, eg.
++        ``assert False + where False = all([False, False])``, which is not
++        very useful. So the iterable is unrolled into a ``for`` loop which
++        is visited by the assertion rewriting machinery and the report
++        points out the item which made the call fail instead, eg.
++        ``assert False + where False = is_even(1)``.
++
++        ``assert all(<iterable>)`` becomes the equivalent of::
++
++            @py_assert4 = True
++            @py_assert5 = <report of the call itself>
++            for @py_assert6 in <iterable>:
++                <statements evaluating the item into @py_assert7>
++                if not @py_assert7:
++                    @py_assert4 = False
++                    @py_assert5 = <report of the item>
++                    break
++            assert <@py_assert5>
++
++        ``@py_assert5`` holds the report of the item which made the call
++        fail, or the report of the call itself if no item did.
++
++        """
++        # ``all`` short-circuits on the first false item, ``any`` on the
++        # first true one.
++        is_all = call.func.id == "all"
++        # ``all(...)``/``any(...)``: the report of the call itself, which is
++        # used if no item makes the call fail, eg. if the iterable is empty.
++        call_expl = "all(%s)" if is_all else "any(%s)"
++        # The result of the call, and the explanation of its failure.
++        res_name = self.variable()
++        expl_name = self.variable()
++        save_statements = self.statements
++        save_on_failure = self.on_failure
++
++        # The iterable is visited (and therefore evaluated) before the loop
++        # starts, so that it is only evaluated once. Its explanation is
++        # reported by the ``where`` clause of the call itself, which is
++        # formatted before the loop consumes the iterable.
++        self.push_format_context()
++        iterable_res, iterable_expl = self.visit(call.args[0])
++        normal_expl_format = self.pop_format_context_statement(
++            ast.Str(call_expl % iterable_expl), save_statements
++        )
++        # The report of the call itself is the fallback used if no item
++        # makes the call fail, eg. if the iterable is empty. It is a
++        # statement executed before the loop so that the report of the
++        # offending item, which is assigned inside the loop, overwrites it.
++        save_statements.append(
++            ast.Assign([ast.Name(expl_name, ast.Store())], normal_expl_format)
++        )
++        # ``<result> = True`` for ``all()``, ``False`` for ``any()``: the
++        # value of the call if no item makes it fail.
++        save_statements.append(
++            ast.Assign([ast.Name(res_name, ast.Store())], _NameConstant(bool(is_all)))
++        )
++
++        # ``for <item> in <iterable>:``. The item variable is bound by the
++        # interpreter, so there is no assignment statement for it.
++        item_name = self.variable()
++        item_store = ast.Name(item_name, ast.Store())
++        item_var = ast.Name(item_name, ast.Load())
++
++        # The body of the loop is visited on its own: the statements which
++        # evaluate the item are appended to ``self.statements``, while the
++        # statements which build the report of the failing item are
++        # appended to ``self.on_failure``.
++        self.statements = loop_body = []
++        self.on_failure = fail_body = []
++        # The placeholders of the enclosing explanation were formatted
++        # before the loop starts, so the item gets a format context of its
++        # own which is formatted inside the loop.
++        self.push_format_context()
++        item_res, item_expl = self.visit(item_var)
++        item_expl_format = self.pop_format_context_statement(
++            ast.Str(item_expl), fail_body
++        )
++
++        # Short-circuit the loop on the first item which makes the call
++        # fail, so that only the first offending item is reported.
++        if_not_all = ast.Assign([ast.Name(res_name, ast.Store())], _NameConstant(not is_all))
++        # Keep the report of the offending item, so that it is available
++        # after the loop.
++        keep_expl = ast.Assign([ast.Name(expl_name, ast.Store())], item_expl_format)
++        # ``all()`` fails on the first false item, ``any()`` on the first
++        # true one.
++        cond = ast.UnaryOp(ast.Not(), item_res) if is_all else item_res
++        loop_body.append(
++            ast.If(cond, [if_not_all] + fail_body + [keep_expl, ast.Break()], [])
++        )
++
++        # Restore the state so that the loop becomes part of the enclosing
++        # assertion.
++        self.statements, self.on_failure = save_statements, save_on_failure
++        self.statements.append(ast.For(item_store, iterable_res, loop_body, [], None))
++        return ast.Name(res_name, ast.Load()), self.explanation_param(
++            ast.Name(expl_name, ast.Load())
++        )
++
+     def visit_Starred(self, starred):
+         # From Python 3.5, a Starred node can appear in a function call
+         res, expl = self.visit(starred.value)
+@@ -1033,7 +1177,16 @@ warn_explicit(
+     if sys.version_info >= (3, 5):
+         visit_Call = visit_Call_35
+     else:
+-        visit_Call = visit_Call_legacy
++
++        def visit_Call(self, call):
++            """
++            visit `ast.Call` nodes on Python3.4 and below
++            """
++            if self.is_unrollable_all_any(call):
++                res, expl = self.visit_all_any(call)
++                return res, expl
++            return self.visit_Call_legacy(call)
++
+ 
+     def visit_Attribute(self, attr):
+         if not isinstance(attr.ctx, ast.Load):

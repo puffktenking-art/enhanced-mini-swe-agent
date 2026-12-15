@@ -1,0 +1,17 @@
+diff --git a/lib/matplotlib/figure.py b/lib/matplotlib/figure.py
+index d2568fd..b6432fb 100644
+--- a/lib/matplotlib/figure.py
++++ b/lib/matplotlib/figure.py
+@@ -908,6 +908,12 @@ default: %(va)s
+         """
+         Remove the `~.axes.Axes` *ax* from the figure; update the current Axes.
+         """
++        if ax.figure is not None:
++            # The axes may be grabbing the mouse input (widgets do this while
++            # they are being interacted with); if we don't release the grab
++            # here, this (now removed) axes would keep receiving all the mouse
++            # events and block the remaining widgets.
++            ax.figure.canvas.release_mouse(ax)
+ 
+         def _reset_locators_and_formatters(axis):
+             # Set the formatters and locators to be associated with axis

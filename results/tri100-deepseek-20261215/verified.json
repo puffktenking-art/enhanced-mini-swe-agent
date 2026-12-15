@@ -1,0 +1,3019 @@
+{
+  "version": "4.1.0",
+  "protocol": "218f500a0225722f1bc1010cba3f171ae57954002164e21f49faff5c2decbfc1",
+  "generated": "8768b0f03335540a4cf64d65612ac4eca1e56ec70aa9c19482669f176bd3e482",
+  "sealed": "b7ac2af320d3a2b2ad3885ec86bd56a9f991f4a599309e5a44ab1aa96d77f8a0",
+  "official": {
+    "mini": "0857f137f7d8c3ceafe38d519c1dbcdb1e16713ef84afd6ee28c9a2eda86b5a6",
+    "swe": "224fa905fff3596c1e406a67e0eebb716ebc7a0e3e3062b1f2b7dfb93e9553d0",
+    "a7": "67916bc9704c6cf9f24034d120c97858fc972bd3362a84d35781c269a7482cfd"
+  },
+  "results": {
+    "mini": {
+      "pylint-dev__pylint-7228": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "66e02a94c41db12d409f2d4f64e74180d75f6c93cbbf2d7daf1eb43147b3e6d0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "django__django-14672": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "aff05f3669a2503da371049495bda26fbfeb9428ce8e716cee76ccaaf6c394e0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-15535": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "1fbdb0e2e1d6b3b627018d8e9bcc7d94437000a083ac5e4bf62917d73966d1e0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11848": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "f9ebad88d6f45c7ef98ec99934b11f109c573c83792c2145762b9befdcdf1624",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12497": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "eddc7db331028850f358951160117fb3799e260e60af1804af27d61edc0fe241",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-19487": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "744e972b5b5e573aa3a24dc214c50ce4bb4d97174ae68389f9783c7b8e52e57e",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13158": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "22073ac2d93657dcc855b797b8bdc6b9aec2f8370f0483a51eeff0e938b94aaf",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-11040": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "06dece0523a88f72552663ea526269e864364fbe6fa6015556b825f782b95619",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sympy__sympy-24213": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b8a2c8477c4f442cbd5d8ecf0449e458f3c5efca7d4e2175ab9ca18ca2dbf814",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12113": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "5365d7f17c0162c69ebe711dbd4074dbcf61f424cdd85fae9ee85d1a66a6d67a",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-16988": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "bb39f8ed9d8522f2660dc209892eb78ea85ff84902ca0166792d25301efd1a56",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-16379": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "88c5a9eb5f7fe877529d9c60cf09af0d5210b6ff083ab844df672253e3c58794",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11620": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "0ad6d0aba879a6363eef211534d2337748dde866ce035be80fcd044a694e6744",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12915": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "4aaca3457b7a7e46e4f87be23a5a6c16815c05cf656c6f9447e24cfa838e2916",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8801": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "d98bcea0ae2f7c57efe8176eebea0d5933e66d0a0c29e17585c811060aed9609",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8282": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "5749a8c9d026659ff99928692bc03fecd23b099f360949f31d1fc2d023b01f1f",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-12453": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "085d2823ee271f0723c067182cb1cad4810188dbbdb966c9b0a4ac9b420d6a31",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-23299": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "f662d6646fbe8558f109e5650a4a234e250b051cf92c34d831281cf8f265bb1e",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13028": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "93a6955ea1c094e1d07aa17898c163365608d9c00ff98e0ff8e48589d50c7dd8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-21055": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b9c55d00f45e4007ef36c02db68aa2857fe1c882811fcfa5f612ac52a21f7fde",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8506": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "68bbd566d3b5316e0d528d1dd0914cf0717a2fece391c5e778ab4c477e6ec02a",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-12125": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "d478b624722e105454e4334bee10da7367936da1395513e9d4d840e6c36d38e3",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-22005": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "6ec5595c0a616ea9f383c553561d7a20009d755434c81b32cb4e51911b738f0d",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-13768": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "e1635d993244ae561f1ad627a03ebd8394a410f0dcf30b97c3ab644f472fb29e",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-23563": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "dc222d1bd9567dbff7d0aa1d64e50f4c63218dd0a19e51414e2caad92868ebe4",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-12470": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "19b14e8d264d05bf1f00cd11b0e3ed290cc01a42eb3299eb4efcdda713c316b3",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8721": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b638cfb9febdc24ac74dd835aaea9861acc015ce598328a1c18b997dc16647c0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11964": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b3275f6d867d8d92be8333acafe8728514e96377149fecb542ba686c5450617e",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-23562": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "3296660bb63ce6df576138c1c63dcdb0d064efdd7aca85813344779d3cfcb1a4",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11905": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "a3dee7e7f6dd9beb7fbf285cb3917ff26d5a4bd6a07a8ae77772b80ef2b852b6",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-14752": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "1441fbc82bfa607ac115cb4c638fde863d382860fe5d39265587135b18d190c7",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "pylint-dev__pylint-5859": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "a8efcff935ee6a3612a45bfb228e271f3c8365313a26f2d069693dfaad119340",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-13146": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "django__django-14999": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "34bdb1ac3df4d3551430abd1131e58ddacc60e236194c1782f3a4a1fc5548253",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-14238": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "2f22c6fc14d9a9e0cfb790ba4a14b08ddeaaad5addd7076ca93279305124f97f",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "pytest-dev__pytest-5227": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b96ff3dbb862107e693e31aeb76d29b6e86a302c344a17806a122cb6cd4070d7",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-15996": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "d8821ec3f96d329287257ae0c59ec470e6966784b02e0313e8143c44bcfae6f8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13710": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "2ba79600deff8187c623f7ef61896d637b557951e4c12f3a946dbdab16f3e776",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-16229": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "scikit-learn__scikit-learn-25747": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "2d20ba159df4004571b93b8d809dc70687940407e4c31ab55835919a77b25b58",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13590": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "bd7755859aa6a38b3cf4b8559e413d8d6f36bb291b4f9dd537574f0122b0c1e5",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12589": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "77e14839521629c9378feed071707764072601a612646e8da55cc3b005c34755",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12308": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0b24e28b8657dd76efe178b11ee3cdf7dfc60ed64327c215e5fece494636d5db",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-16910": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "ab356901e4aee89126e6d590ec179adea3592d0b4982d43a1f3e77e81deb1394",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-20049": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "scikit-learn__scikit-learn-12471": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0ff1faff7f474e854885fa203466c8d8a8640b8cf42552bcea4e7407d5980be6",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "pallets__flask-5063": {
+        "ok": false,
+        "direct": false,
+        "reason": "both",
+        "report": "8f323a9b839df292cba45699663d8febcd8b332ad76df8e1491d5740c9ccc56b",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 2
+      },
+      "matplotlib__matplotlib-22711": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "e339d1441278ffcb5c3124b0b9b334ea0b7682dc53b8a6852a58818f21a5b37f",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8435": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "9ce239997b68270bd8edb617075cf02f76361d75d3707cf6f36c62700566f5c7",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-15388": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "ed7fedea92a9967408f4810f52bbea6ac74bca1040e21f67bc8cce4dd3b537ad",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-24265": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "21708bb1298990c0637c55d36a5aa6ab398879af3020b51e896d8af37ccaf5a2",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "pylint-dev__pylint-6506": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "78649a0f66cb90fa010c8f1dffe9e81fa19b1e231a1585a23052f986bd43e143",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-16106": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "009d22487b911e6a7004fff03bb8e0912a3dc85bb6fd4b1680722ce83a746218",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-23964": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0413fb594b240f384bf7bc62a6abf46c9a623e65a299005922313d4869c6786a",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-21612": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "19c92792fa463b37a2e9c234be477d8da5f338f24b24132485b6038eee8a83ae",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-15213": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "django__django-14534": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "ade9c21c4e990402dec2eac90eb30749e3d81f4789b5bca6e972de1f8dddfe09",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sympy__sympy-24102": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "6447df31cb28a8a1ce7a15af98aef4c3e0bfe76c85698a35ea2ba0b748ad7a1a",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13447": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "689ca113593b95dd21c5780fcdf5b28847fbb260e03d7510e26acb11dff210ea",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-13496": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "b2e1b0d281eeb28e25e5f2c37d39461b844e4d027751c16bc341f48dcffbb2f8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8474": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "django__django-14411": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "b90c2f4632e88c432c5c58f2fa305c1b607e9b9ffd7693980e25d606b64cac32",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-11742": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "dcb51b66d385eccc03fd19eb03354eea8c2059c4f4caf0f1e45ac044b6354805",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "pydata__xarray-5131": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b36b0af21c1c672304a2ea84d9d38b44bc373739765735ac3d10062f9d7a05fe",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-18057": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "pallets__flask-4045": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "1ba363d7441902aa2f066863abd3288bd5cb5091fdd06ae201629e172e3a2a13",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-25442": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "cb5c9837c0d55ace6d112998786e5d1bcc884b3687173652b8decd19f0432d88",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-14024": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "ae02b2eef1ea3d93a36293c4d2b9bd8e15abb4c24bde0672c168cd3b520cd843",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-15790": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "184071e8780b5c9685eae83e0e9f6048a31ddc7657868bf3f59024d3e3f440f8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-15512": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "061cd75b97c2978753e86fe4dc2128793c29f05db7945cde776d1b66cc16184b",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-24909": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "sympy__sympy-21847": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "5fa392d0e9c54f75dafc8b130076b6fdd284ad5ce6e8ce685116101b9fc2e6a3",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "pytest-dev__pytest-5103": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "fa78d31937394a53f641ffad7095be60ea60c6674ca914991b11c4c8674dc414",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-11583": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b89ddcc9e9638680861c3b7aa908609c3dc60455081fe010e739e7d0afe16f00",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-20322": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "mwaskom__seaborn-3010": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0987a39a558ab0290b45eac3a36827b25aa56b1493f23667a83768fe15e13a4c",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-17087": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "7e9088d0b18e4af044b4d5bcb8288fa79d1d5a213f68f39d57fe8ee7d5a41db1",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-13265": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "ccde630de525a54dd9371c56a95b17d663ed78c97a3ca8cafa77d57ed1fc4020",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-11445": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "dacc4ac7491f1c0e4351cb9c0d8c980807f31572c49af543a501a2be0eac5b58",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-15308": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "93c02df50b40aa718911bdf1d86af042a073d8594d9b27ed2d91db15c476045b",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-12983": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "df77fa88b849aed2e9dafc336d2ab33f474f11831d11076a59a9d31df819d165",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-25433": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "138cbc2cca97baef8e9a232eee372ed1b9b8f27996438f6bf404e9d473826428",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-13971": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0dbb75fcef7fe505a63340bf5b218f6488fb461addc025f7875b7e3b0b6692db",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11039": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "a213e90170fa18f1f820762a3e8e48e316a7c34e9cc6f570cd8f9b52f2fb6534",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-10508": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "6f54b9500a098cdc4ad5a62dee6d24fbf1325d04377785ab10f70095bf066aa8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "django__django-11630": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "cc875ef7c455463ddd3b85f677eff558c60dceb4357271c8525b642af1590f85",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-7738": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "79aaefe69a43d821ea5b3e33a87cd7555d4222dc1f809e4053d01ef23a5acd5b",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "psf__requests-863": {
+        "ok": false,
+        "direct": false,
+        "reason": "preserve",
+        "report": "c75d7d4ee0a01f3fb49662f9a9a637b02310d83f6f6b7b18a4333cf60bc18d80",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 1
+      },
+      "pydata__xarray-4493": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "sphinx-doc__sphinx-8713": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "212b3d15d88f8c8ef3f891cf39d4e4f77bcd8eac60fc9b7ec82726abd5ccdcf0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-12419": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "81b4d2785564970857b8a0f1b8cccb828046fc8999cd3c3671e7918e4eed8c4a",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-18698": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "cd1d9e2c468747b400235d990d15cf7aadc6f339d678a31b5429a2b04b3ce2f6",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sympy__sympy-13773": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "8d5d4b21da491bbe3fd6c27fa324b21f39f01a2c7d94801010818794c8ca57c7",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-13439": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "75faa90bd36fc70a9fdfa5756a1264188ae4230e8aa713e0ae4adf3bc193e357",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-15819": {
+        "ok": false,
+        "direct": false,
+        "reason": "both",
+        "report": "37b54df4b5d45d4c63d69cf7815cc64d96f7bfdcb5548cd4211845e5263625ca",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 1
+      },
+      "pylint-dev__pylint-7993": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "515a60e68367ee9007481595880353da38166baf3b962a74e5c12f8d3b6463d7",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-25498": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "03925292d43866986f033e16537f738af2fc1cb5e71fc905f29585340d59edaf",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-22840": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "922ead983f204cab9c96f4f1c6f8eeedb19171561d523b8f95218ade5509d889",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sympy__sympy-18189": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "e7f5435e4f2ada26eba6dacfc265078eb885f4d892ddd2bf2624c452bc2f04b9",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11564": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "a9139b0d4bee615692decc2a7ce753ac05f56122e5173d8e5a5e9a0c1ca5f8cc",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      }
+    },
+    "swe": {
+      "pylint-dev__pylint-7228": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "66e02a94c41db12d409f2d4f64e74180d75f6c93cbbf2d7daf1eb43147b3e6d0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "django__django-14672": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "aff05f3669a2503da371049495bda26fbfeb9428ce8e716cee76ccaaf6c394e0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-15535": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "1fbdb0e2e1d6b3b627018d8e9bcc7d94437000a083ac5e4bf62917d73966d1e0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11848": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "f9ebad88d6f45c7ef98ec99934b11f109c573c83792c2145762b9befdcdf1624",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12497": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "eddc7db331028850f358951160117fb3799e260e60af1804af27d61edc0fe241",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-19487": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "744e972b5b5e573aa3a24dc214c50ce4bb4d97174ae68389f9783c7b8e52e57e",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13158": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "22073ac2d93657dcc855b797b8bdc6b9aec2f8370f0483a51eeff0e938b94aaf",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-11040": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "06dece0523a88f72552663ea526269e864364fbe6fa6015556b825f782b95619",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sympy__sympy-24213": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "b8a2c8477c4f442cbd5d8ecf0449e458f3c5efca7d4e2175ab9ca18ca2dbf814",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12113": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "5365d7f17c0162c69ebe711dbd4074dbcf61f424cdd85fae9ee85d1a66a6d67a",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-16988": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "bb39f8ed9d8522f2660dc209892eb78ea85ff84902ca0166792d25301efd1a56",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-16379": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "88c5a9eb5f7fe877529d9c60cf09af0d5210b6ff083ab844df672253e3c58794",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11620": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0ad6d0aba879a6363eef211534d2337748dde866ce035be80fcd044a694e6744",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12915": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "4aaca3457b7a7e46e4f87be23a5a6c16815c05cf656c6f9447e24cfa838e2916",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8801": {
+        "ok": false,
+        "direct": false,
+        "reason": "preserve",
+        "report": "b847e9617a0b9ca5c0b036e08231a9b9d678618a374378df443024f52da64d22",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 1
+      },
+      "sphinx-doc__sphinx-8282": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "b8e6ec5b5f992cb5677088f83d3af672262d273c4a58398ae602b40089e53192",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12453": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "085d2823ee271f0723c067182cb1cad4810188dbbdb966c9b0a4ac9b420d6a31",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-23299": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "f662d6646fbe8558f109e5650a4a234e250b051cf92c34d831281cf8f265bb1e",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13028": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "93a6955ea1c094e1d07aa17898c163365608d9c00ff98e0ff8e48589d50c7dd8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-21055": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "b9c55d00f45e4007ef36c02db68aa2857fe1c882811fcfa5f612ac52a21f7fde",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8506": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "79f909ac591afc59e03eb4425b39c43f6cc1b2459f87f94834b0d937e87b0d21",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12125": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "d478b624722e105454e4334bee10da7367936da1395513e9d4d840e6c36d38e3",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-22005": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "6ec5595c0a616ea9f383c553561d7a20009d755434c81b32cb4e51911b738f0d",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-13768": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "b3a964a14a06a1e5fe507297882a3eade9ee7f7fccb30efd40e4c53f3447adfa",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-23563": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "django__django-12470": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "19b14e8d264d05bf1f00cd11b0e3ed290cc01a42eb3299eb4efcdda713c316b3",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8721": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "b638cfb9febdc24ac74dd835aaea9861acc015ce598328a1c18b997dc16647c0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11964": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b3275f6d867d8d92be8333acafe8728514e96377149fecb542ba686c5450617e",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-23562": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "3296660bb63ce6df576138c1c63dcdb0d064efdd7aca85813344779d3cfcb1a4",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11905": {
+        "ok": false,
+        "direct": false,
+        "reason": "both",
+        "report": "376888c1eb80c7927b347da54d870d709635dffd2b873ab1a6ced9ec6a7f5245",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 1
+      },
+      "django__django-14752": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "1441fbc82bfa607ac115cb4c638fde863d382860fe5d39265587135b18d190c7",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "pylint-dev__pylint-5859": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "a8efcff935ee6a3612a45bfb228e271f3c8365313a26f2d069693dfaad119340",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-13146": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "django__django-14999": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "34bdb1ac3df4d3551430abd1131e58ddacc60e236194c1782f3a4a1fc5548253",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-14238": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "2f22c6fc14d9a9e0cfb790ba4a14b08ddeaaad5addd7076ca93279305124f97f",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "pytest-dev__pytest-5227": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b96ff3dbb862107e693e31aeb76d29b6e86a302c344a17806a122cb6cd4070d7",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-15996": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "d8821ec3f96d329287257ae0c59ec470e6966784b02e0313e8143c44bcfae6f8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13710": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "2ba79600deff8187c623f7ef61896d637b557951e4c12f3a946dbdab16f3e776",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-16229": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "scikit-learn__scikit-learn-25747": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "2d20ba159df4004571b93b8d809dc70687940407e4c31ab55835919a77b25b58",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13590": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "bd7755859aa6a38b3cf4b8559e413d8d6f36bb291b4f9dd537574f0122b0c1e5",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12589": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "django__django-12308": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0b24e28b8657dd76efe178b11ee3cdf7dfc60ed64327c215e5fece494636d5db",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-16910": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "ab356901e4aee89126e6d590ec179adea3592d0b4982d43a1f3e77e81deb1394",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-20049": {
+        "ok": false,
+        "direct": false,
+        "reason": "preserve",
+        "report": "d32ad482cd537ce3f7dc50d09f800141ef91cd01610bb0652a5e49c52de84063",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 2
+      },
+      "scikit-learn__scikit-learn-12471": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0ff1faff7f474e854885fa203466c8d8a8640b8cf42552bcea4e7407d5980be6",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "pallets__flask-5063": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "c2ace61bbfd16f7eb7b475b1693afc8f5daa8de77aeedc79a00c643c2d60a4c1",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-22711": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "e339d1441278ffcb5c3124b0b9b334ea0b7682dc53b8a6852a58818f21a5b37f",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8435": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "9ce239997b68270bd8edb617075cf02f76361d75d3707cf6f36c62700566f5c7",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-15388": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "ed7fedea92a9967408f4810f52bbea6ac74bca1040e21f67bc8cce4dd3b537ad",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-24265": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "25e4861ebb13bc1140437b981c51284f1c5e1d0b6ac4b67600a7eeecb9be2879",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "pylint-dev__pylint-6506": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "78649a0f66cb90fa010c8f1dffe9e81fa19b1e231a1585a23052f986bd43e143",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-16106": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "009d22487b911e6a7004fff03bb8e0912a3dc85bb6fd4b1680722ce83a746218",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-23964": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0413fb594b240f384bf7bc62a6abf46c9a623e65a299005922313d4869c6786a",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-21612": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "django__django-15213": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "b1b8e414f8ecaacdf070ba4061fee1d8a2b3cbec91ff6f0582a21996f62feca2",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 3,
+        "regressions": 0
+      },
+      "django__django-14534": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "33f09039359b28a94c8f9700fb502e960d43422d9f80bea175e47017ef9635d7",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-24102": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "0d297db52d08805072b327f2f8738a72a0b51daa81fa59992631960ee935e419",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "django__django-13447": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "689ca113593b95dd21c5780fcdf5b28847fbb260e03d7510e26acb11dff210ea",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-13496": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "b2e1b0d281eeb28e25e5f2c37d39461b844e4d027751c16bc341f48dcffbb2f8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8474": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "django__django-14411": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "ffeda69a361d01d9be541d4fed52846db35508d68fd2d4e03c888bb2aa868890",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11742": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "2de3ecef11f091b167faddfadcd302a1e0c910e24fdfe3059f77bd029afb54af",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "pydata__xarray-5131": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b36b0af21c1c672304a2ea84d9d38b44bc373739765735ac3d10062f9d7a05fe",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-18057": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "e310eb44dc83d85685ec4382b083eec8bd1eedc9720c9526487d75e517e822ee",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "pallets__flask-4045": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "1ba363d7441902aa2f066863abd3288bd5cb5091fdd06ae201629e172e3a2a13",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-25442": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "cb5c9837c0d55ace6d112998786e5d1bcc884b3687173652b8decd19f0432d88",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-14024": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "django__django-15790": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "184071e8780b5c9685eae83e0e9f6048a31ddc7657868bf3f59024d3e3f440f8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-15512": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "061cd75b97c2978753e86fe4dc2128793c29f05db7945cde776d1b66cc16184b",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-24909": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "70fdde51f15712a22f738dba496bfcd326e24519646f4a4532813fb4dc912d58",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sympy__sympy-21847": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "5fa392d0e9c54f75dafc8b130076b6fdd284ad5ce6e8ce685116101b9fc2e6a3",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "pytest-dev__pytest-5103": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "fa78d31937394a53f641ffad7095be60ea60c6674ca914991b11c4c8674dc414",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-11583": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b89ddcc9e9638680861c3b7aa908609c3dc60455081fe010e739e7d0afe16f00",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-20322": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "mwaskom__seaborn-3010": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "0987a39a558ab0290b45eac3a36827b25aa56b1493f23667a83768fe15e13a4c",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-17087": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "7e9088d0b18e4af044b4d5bcb8288fa79d1d5a213f68f39d57fe8ee7d5a41db1",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-13265": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "03ff8fde061a5cd88853613f222fb0a4d6dd6fe649ed9b5687b86ae3cacee445",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 4,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-11445": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "dacc4ac7491f1c0e4351cb9c0d8c980807f31572c49af543a501a2be0eac5b58",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-15308": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "93c02df50b40aa718911bdf1d86af042a073d8594d9b27ed2d91db15c476045b",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-12983": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "df77fa88b849aed2e9dafc336d2ab33f474f11831d11076a59a9d31df819d165",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-25433": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "138cbc2cca97baef8e9a232eee372ed1b9b8f27996438f6bf404e9d473826428",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-13971": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0dbb75fcef7fe505a63340bf5b218f6488fb461addc025f7875b7e3b0b6692db",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11039": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "a213e90170fa18f1f820762a3e8e48e316a7c34e9cc6f570cd8f9b52f2fb6534",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-10508": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "6f54b9500a098cdc4ad5a62dee6d24fbf1325d04377785ab10f70095bf066aa8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "django__django-11630": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "cc875ef7c455463ddd3b85f677eff558c60dceb4357271c8525b642af1590f85",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-7738": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "psf__requests-863": {
+        "ok": false,
+        "direct": false,
+        "reason": "preserve",
+        "report": "c667607cf43fc6d4c5e268fe134affaeb34a482a12706d8e629263970c3947da",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 2
+      },
+      "pydata__xarray-4493": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "9afd63cbe68dfe788082fc719c1d0fe9aac9bf867656020803ff15a68c628aed",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8713": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "212b3d15d88f8c8ef3f891cf39d4e4f77bcd8eac60fc9b7ec82726abd5ccdcf0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-12419": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "b68370f5ce8b9b27a594dc4da7b4ed80dbc03d54b310e33a8af37474823ee433",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sympy__sympy-18698": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "04bfd3474b54ca8a14ecdadecdf144d1df5512befda2d6d8c900ecf16b82636d",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-13773": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "0db56724ac2a69e5b8f2c78649ecb636bd370a07200c59563432e8be15808df9",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-13439": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "75faa90bd36fc70a9fdfa5756a1264188ae4230e8aa713e0ae4adf3bc193e357",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-15819": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "fa7c811847533a11b56d4868f20d185a8607850cd30512e6d4b7c1a6f58a7afd",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "pylint-dev__pylint-7993": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "515a60e68367ee9007481595880353da38166baf3b962a74e5c12f8d3b6463d7",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-25498": {
+        "ok": true,
+        "direct": false,
+        "reason": "fixed",
+        "report": "03925292d43866986f033e16537f738af2fc1cb5e71fc905f29585340d59edaf",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-22840": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "9b66a0d491f797c0ede10974f8a3726e308efaf5f56dfd6d098e78764de4ac5e",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "sympy__sympy-18189": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "e7f5435e4f2ada26eba6dacfc265078eb885f4d892ddd2bf2624c452bc2f04b9",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11564": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "a9139b0d4bee615692decc2a7ce753ac05f56122e5173d8e5a5e9a0c1ca5f8cc",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      }
+    },
+    "a7": {
+      "pylint-dev__pylint-7228": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "66e02a94c41db12d409f2d4f64e74180d75f6c93cbbf2d7daf1eb43147b3e6d0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "django__django-14672": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "aff05f3669a2503da371049495bda26fbfeb9428ce8e716cee76ccaaf6c394e0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-15535": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "1fbdb0e2e1d6b3b627018d8e9bcc7d94437000a083ac5e4bf62917d73966d1e0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11848": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "f9ebad88d6f45c7ef98ec99934b11f109c573c83792c2145762b9befdcdf1624",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12497": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "eddc7db331028850f358951160117fb3799e260e60af1804af27d61edc0fe241",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-19487": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "744e972b5b5e573aa3a24dc214c50ce4bb4d97174ae68389f9783c7b8e52e57e",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13158": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "22073ac2d93657dcc855b797b8bdc6b9aec2f8370f0483a51eeff0e938b94aaf",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-11040": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "06dece0523a88f72552663ea526269e864364fbe6fa6015556b825f782b95619",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sympy__sympy-24213": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b8a2c8477c4f442cbd5d8ecf0449e458f3c5efca7d4e2175ab9ca18ca2dbf814",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12113": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "d09626b1f9f40aba453ddd72fb4185fc37f18541399e687a73acb0ea1736e977",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sympy__sympy-16988": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "bb39f8ed9d8522f2660dc209892eb78ea85ff84902ca0166792d25301efd1a56",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-16379": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "88c5a9eb5f7fe877529d9c60cf09af0d5210b6ff083ab844df672253e3c58794",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11620": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0ad6d0aba879a6363eef211534d2337748dde866ce035be80fcd044a694e6744",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12915": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "4aaca3457b7a7e46e4f87be23a5a6c16815c05cf656c6f9447e24cfa838e2916",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8801": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "d98bcea0ae2f7c57efe8176eebea0d5933e66d0a0c29e17585c811060aed9609",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8282": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "5749a8c9d026659ff99928692bc03fecd23b099f360949f31d1fc2d023b01f1f",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-12453": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "085d2823ee271f0723c067182cb1cad4810188dbbdb966c9b0a4ac9b420d6a31",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-23299": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "f662d6646fbe8558f109e5650a4a234e250b051cf92c34d831281cf8f265bb1e",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13028": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "93a6955ea1c094e1d07aa17898c163365608d9c00ff98e0ff8e48589d50c7dd8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-21055": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b9c55d00f45e4007ef36c02db68aa2857fe1c882811fcfa5f612ac52a21f7fde",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8506": {
+        "ok": false,
+        "direct": false,
+        "reason": "both",
+        "report": "ddbd3631f238b43abaecaa2ec5862aae6bfdb647f481878b26c6d93432e45381",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 1
+      },
+      "django__django-12125": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "0aec669f8136089dc4f19c4b634e60d2c5e32424b7c9e9570304fd3e56e708b8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "sympy__sympy-22005": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "70d4f8cbc524c51960de2f4e02a684db054b4e0a031c6731326644a1fe05b09f",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13768": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "e1635d993244ae561f1ad627a03ebd8394a410f0dcf30b97c3ab644f472fb29e",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-23563": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "dc222d1bd9567dbff7d0aa1d64e50f4c63218dd0a19e51414e2caad92868ebe4",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-12470": {
+        "ok": false,
+        "direct": false,
+        "reason": "both",
+        "report": "a87c2d8da4f65b6944e5d8b4926ff51a61bfad021f7f9f5a08c80dca6683fe5a",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 1
+      },
+      "sphinx-doc__sphinx-8721": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b638cfb9febdc24ac74dd835aaea9861acc015ce598328a1c18b997dc16647c0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11964": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "724b61d5839c53685f8bc96709fd2cf604ed66fdebbe5f114e2114f54d19717b",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-23562": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "3296660bb63ce6df576138c1c63dcdb0d064efdd7aca85813344779d3cfcb1a4",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11905": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "a0c34ba2364017ee2c6a3702c4545b8a63e7ae71e71108b59063234ce1a46070",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "django__django-14752": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "1441fbc82bfa607ac115cb4c638fde863d382860fe5d39265587135b18d190c7",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "pylint-dev__pylint-5859": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "a8efcff935ee6a3612a45bfb228e271f3c8365313a26f2d069693dfaad119340",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-13146": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "6d8c1ead5dbabd0e1692e5e19e3ad2f20a6e8ba970fab17f9d12b0f627c7bb56",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-14999": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "34bdb1ac3df4d3551430abd1131e58ddacc60e236194c1782f3a4a1fc5548253",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-14238": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "2f22c6fc14d9a9e0cfb790ba4a14b08ddeaaad5addd7076ca93279305124f97f",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "pytest-dev__pytest-5227": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b96ff3dbb862107e693e31aeb76d29b6e86a302c344a17806a122cb6cd4070d7",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-15996": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "d8821ec3f96d329287257ae0c59ec470e6966784b02e0313e8143c44bcfae6f8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13710": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "2ba79600deff8187c623f7ef61896d637b557951e4c12f3a946dbdab16f3e776",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-16229": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "bca92f48d0c5b7960fbebfab6b85a7cebce76db3eb6b7e335e6f6454f6a8469c",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-25747": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "2d20ba159df4004571b93b8d809dc70687940407e4c31ab55835919a77b25b58",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13590": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "bd7755859aa6a38b3cf4b8559e413d8d6f36bb291b4f9dd537574f0122b0c1e5",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-12589": {
+        "ok": false,
+        "direct": false,
+        "reason": "preserve",
+        "report": "af615ca8c20e05477596a728b47de28aba2e11024def9cb1f8d6568d2c5b0e54",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 2
+      },
+      "django__django-12308": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "a8ccfc9eaee0d172d48518d9ccaef307a382c6015d3b0c217f58eb704e7b7f4d",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "django__django-16910": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "ab356901e4aee89126e6d590ec179adea3592d0b4982d43a1f3e77e81deb1394",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-20049": {
+        "ok": false,
+        "direct": false,
+        "reason": "both",
+        "report": "8a26885b16776bba1b2a3474754c1ae40b46282f11e4aec6458288a180ddd068",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 4,
+        "regressions": 2
+      },
+      "scikit-learn__scikit-learn-12471": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0ff1faff7f474e854885fa203466c8d8a8640b8cf42552bcea4e7407d5980be6",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "pallets__flask-5063": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "aa5a28adb9c23cfddecc7e916bcffb2d412c1f17dfe31f7ba105acc33b952092",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-22711": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "ec3c2632bd52322550a70046bc4da5e5bff718e9a66a5595a1dfe82dafb05c3a",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8435": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "90328953f550b5eeb1942b1170c798da5f8ebb46ccb4ea3f34e569e764510638",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-15388": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "4c62d54044728e9cf9edb98a627055123f42774428ec7070f67172242b017d34",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-24265": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "25e4861ebb13bc1140437b981c51284f1c5e1d0b6ac4b67600a7eeecb9be2879",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "pylint-dev__pylint-6506": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "67b5391558a13e117839e1e2d5912d2012c531ce0cd5b0dcd10769502c109b3e",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "sympy__sympy-16106": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "009d22487b911e6a7004fff03bb8e0912a3dc85bb6fd4b1680722ce83a746218",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-23964": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0413fb594b240f384bf7bc62a6abf46c9a623e65a299005922313d4869c6786a",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-21612": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "19c92792fa463b37a2e9c234be477d8da5f338f24b24132485b6038eee8a83ae",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-15213": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "b1b8e414f8ecaacdf070ba4061fee1d8a2b3cbec91ff6f0582a21996f62feca2",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 3,
+        "regressions": 0
+      },
+      "django__django-14534": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "ade9c21c4e990402dec2eac90eb30749e3d81f4789b5bca6e972de1f8dddfe09",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sympy__sympy-24102": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "6447df31cb28a8a1ce7a15af98aef4c3e0bfe76c85698a35ea2ba0b748ad7a1a",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-13447": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "689ca113593b95dd21c5780fcdf5b28847fbb260e03d7510e26acb11dff210ea",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-13496": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b2e1b0d281eeb28e25e5f2c37d39461b844e4d027751c16bc341f48dcffbb2f8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8474": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "990cb0df0753762b0c4de511aebdcf12ee8f5245f5b5e6f333532dc589fd45f3",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 4,
+        "regressions": 0
+      },
+      "django__django-14411": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "ffeda69a361d01d9be541d4fed52846db35508d68fd2d4e03c888bb2aa868890",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11742": {
+        "ok": false,
+        "direct": false,
+        "reason": "both",
+        "report": "0c80d13842c229767c37dbb55370206cc65123266a98d5dc3794f2161a00224f",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 3
+      },
+      "pydata__xarray-5131": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b36b0af21c1c672304a2ea84d9d38b44bc373739765735ac3d10062f9d7a05fe",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-18057": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "6c04bf465011b5bf66386c8ee0637927548c31b51ba7688452666e6d95e9e05e",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "pallets__flask-4045": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "1ba363d7441902aa2f066863abd3288bd5cb5091fdd06ae201629e172e3a2a13",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-25442": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "cb5c9837c0d55ace6d112998786e5d1bcc884b3687173652b8decd19f0432d88",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-14024": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "ffec992191e63d2f55948c8a7c991050c3bd17e760358ff14565cf026cd53920",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "django__django-15790": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "184071e8780b5c9685eae83e0e9f6048a31ddc7657868bf3f59024d3e3f440f8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-15512": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "061cd75b97c2978753e86fe4dc2128793c29f05db7945cde776d1b66cc16184b",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-24909": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "70fdde51f15712a22f738dba496bfcd326e24519646f4a4532813fb4dc912d58",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sympy__sympy-21847": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "2127226c84fe8d4e6a91f3d8d4a035bdb12aa92e5deb7db45e7ade6fff2e9229",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "pytest-dev__pytest-5103": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "fa78d31937394a53f641ffad7095be60ea60c6674ca914991b11c4c8674dc414",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-11583": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "b89ddcc9e9638680861c3b7aa908609c3dc60455081fe010e739e7d0afe16f00",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-20322": {
+        "ok": false,
+        "direct": false,
+        "reason": "empty",
+        "report": null,
+        "applied": null,
+        "rejection": null,
+        "target_failed": null,
+        "regressions": null
+      },
+      "mwaskom__seaborn-3010": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0987a39a558ab0290b45eac3a36827b25aa56b1493f23667a83768fe15e13a4c",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-17087": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "7e9088d0b18e4af044b4d5bcb8288fa79d1d5a213f68f39d57fe8ee7d5a41db1",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-13265": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "ccde630de525a54dd9371c56a95b17d663ed78c97a3ca8cafa77d57ed1fc4020",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-11445": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "dacc4ac7491f1c0e4351cb9c0d8c980807f31572c49af543a501a2be0eac5b58",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-15308": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "93c02df50b40aa718911bdf1d86af042a073d8594d9b27ed2d91db15c476045b",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "django__django-12983": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "df77fa88b849aed2e9dafc336d2ab33f474f11831d11076a59a9d31df819d165",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-25433": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "138cbc2cca97baef8e9a232eee372ed1b9b8f27996438f6bf404e9d473826428",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-13971": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "0dbb75fcef7fe505a63340bf5b218f6488fb461addc025f7875b7e3b0b6692db",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11039": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "a213e90170fa18f1f820762a3e8e48e316a7c34e9cc6f570cd8f9b52f2fb6534",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-10508": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "6f54b9500a098cdc4ad5a62dee6d24fbf1325d04377785ab10f70095bf066aa8",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      },
+      "django__django-11630": {
+        "ok": false,
+        "direct": false,
+        "reason": "both",
+        "report": "7600c2e30384fc3a126dbe89e7c82218e3262b6d1aa20700bd22b35d5ade7269",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 2
+      },
+      "sphinx-doc__sphinx-7738": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "79aaefe69a43d821ea5b3e33a87cd7555d4222dc1f809e4053d01ef23a5acd5b",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "psf__requests-863": {
+        "ok": false,
+        "direct": false,
+        "reason": "both",
+        "report": "46a77dfb03a360d3369c054769987221f455c366efa8da618869ffa957399808",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 2
+      },
+      "pydata__xarray-4493": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "9afd63cbe68dfe788082fc719c1d0fe9aac9bf867656020803ff15a68c628aed",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sphinx-doc__sphinx-8713": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "212b3d15d88f8c8ef3f891cf39d4e4f77bcd8eac60fc9b7ec82726abd5ccdcf0",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-12419": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "b68370f5ce8b9b27a594dc4da7b4ed80dbc03d54b310e33a8af37474823ee433",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sympy__sympy-18698": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "cd1d9e2c468747b400235d990d15cf7aadc6f339d678a31b5429a2b04b3ce2f6",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "sympy__sympy-13773": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "8d5d4b21da491bbe3fd6c27fa324b21f39f01a2c7d94801010818794c8ca57c7",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "scikit-learn__scikit-learn-13439": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "75faa90bd36fc70a9fdfa5756a1264188ae4230e8aa713e0ae4adf3bc193e357",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-15819": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "fa7c811847533a11b56d4868f20d185a8607850cd30512e6d4b7c1a6f58a7afd",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 1,
+        "regressions": 0
+      },
+      "pylint-dev__pylint-7993": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "515a60e68367ee9007481595880353da38166baf3b962a74e5c12f8d3b6463d7",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "matplotlib__matplotlib-25498": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "03925292d43866986f033e16537f738af2fc1cb5e71fc905f29585340d59edaf",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-22840": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "d4600b32bf6c05752367b3c1839bfdf4ff67e63b807ad1f5a605d98ef0463559",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "sympy__sympy-18189": {
+        "ok": true,
+        "direct": true,
+        "reason": "fixed",
+        "report": "e7f5435e4f2ada26eba6dacfc265078eb885f4d892ddd2bf2624c452bc2f04b9",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 0,
+        "regressions": 0
+      },
+      "django__django-11564": {
+        "ok": false,
+        "direct": false,
+        "reason": "target",
+        "report": "a9139b0d4bee615692decc2a7ce753ac05f56122e5173d8e5a5e9a0c1ca5f8cc",
+        "applied": true,
+        "rejection": null,
+        "target_failed": 2,
+        "regressions": 0
+      }
+    }
+  }
+}

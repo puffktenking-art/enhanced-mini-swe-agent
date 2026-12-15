@@ -1,0 +1,88 @@
+diff --git a/CHANGES b/CHANGES
+index d86bd2e..78073fa 100644
+--- a/CHANGES
++++ b/CHANGES
+@@ -48,6 +48,7 @@ Bugs fixed
+ * #8200: autodoc: type aliases break type formatting of autoattribute
+ * #7786: autodoc: can't detect overloaded methods defined in other file
+ * #8294: autodoc: single-string __slots__ is not handled correctly
++* #7895: autodoc: autodoc_typehints does not effect to overloaded callables
+ * #8192: napoleon: description is disappeared when it contains inline literals
+ * #8142: napoleon: Potential of regex denial of service in google style docs
+ * #8169: LaTeX: pxjahyper loaded even when latex_engine is not platex
+diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py
+index 978fd5d..12c83c6 100644
+--- a/sphinx/ext/autodoc/__init__.py
++++ b/sphinx/ext/autodoc/__init__.py
+@@ -444,13 +444,13 @@ class Documenter:
+     def _call_format_args(self, **kwargs: Any) -> str:
+         if kwargs:
+             try:
+-                return self.format_args(**kwargs)
++                return self._format_args(**kwargs)
+             except TypeError:
+                 # avoid chaining exceptions, by putting nothing here
+                 pass
+ 
+         # retry without arguments for old documenters
+-        return self.format_args()
++        return self._format_args()
+ 
+     def format_signature(self, **kwargs: Any) -> str:
+         """Format the signature (arguments and return annotation) of the object.
+@@ -487,6 +487,28 @@ class Documenter:
+         else:
+             return ''
+ 
++    def _format_args(self, **kwargs: Any) -> str:
++        if self.env.config.autodoc_typehints == 'none':
++            kwargs.setdefault('show_annotation', False)
++
++        try:
++            return self.format_args(**kwargs)
++        except TypeError:
++            # fallback for old documenters that does not support the
++            # ``show_annotation`` option
++            args = self.format_args()
++            if not kwargs.get('show_annotation', True):
++                # strip type annotations manually
++                args = re.sub(r': [^,)=]+', '', args)
++
++            return args
++
++    def _stringify_signature(self, sig: Signature, **kwargs: Any) -> str:
++        if self.env.config.autodoc_typehints in ('none', 'description'):
++            kwargs.setdefault('show_annotation', False)
++
++        return stringify_signature(sig, **kwargs)
++
+     def add_directive_header(self, sig: str) -> None:
+         """Add the directive header and options to the generated content."""
+         domain = getattr(self, 'domain', 'py')
+@@ -1266,7 +1288,7 @@ class FunctionDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # typ
+                 overload = evaluate_signature(overload, __globals__,
+                                               self.env.config.autodoc_type_aliases)
+ 
+-                sig = stringify_signature(overload, **kwargs)
++                sig = self._stringify_signature(overload, **kwargs)
+                 sigs.append(sig)
+ 
+         return "\n".join(sigs)
+@@ -1485,7 +1507,7 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type:
+                 parameters = list(overload.parameters.values())
+                 overload = overload.replace(parameters=parameters[1:],
+                                             return_annotation=Parameter.empty)
+-                sig = stringify_signature(overload, **kwargs)
++                sig = self._stringify_signature(overload, **kwargs)
+                 sigs.append(sig)
+         else:
+             sigs.append(sig)
+@@ -1914,7 +1936,7 @@ class MethodDocumenter(DocstringSignatureMixin, ClassLevelDocumenter):  # type:
+                                               name=self.object_name):
+                     parameters = list(overload.parameters.values())
+                     overload = overload.replace(parameters=parameters[1:])
+-                sig = stringify_signature(overload, **kwargs)
++                sig = self._stringify_signature(overload, **kwargs)
+                 sigs.append(sig)
+ 
+         return "\n".join(sigs)

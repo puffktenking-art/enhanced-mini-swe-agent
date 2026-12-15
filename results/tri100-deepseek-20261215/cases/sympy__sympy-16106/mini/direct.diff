@@ -1,0 +1,74 @@
+diff --git a/sympy/printing/mathml.py b/sympy/printing/mathml.py
+index 1aa0ee0..dde3c01 100644
+--- a/sympy/printing/mathml.py
++++ b/sympy/printing/mathml.py
+@@ -238,6 +238,30 @@ def _print_MatrixBase(self, m):
+             x.appendChild(x_r)
+         return x
+ 
++    def _print_Indexed(self, expr):
++        """Print an Indexed object as
++        <apply>
++            <selector/>
++            <indexedbase>...</indexedbase>
++            <ci>i</ci>
++            ...
++        </apply>
++        """
++        x = self.dom.createElement('apply')
++        x.appendChild(self.dom.createElement('selector'))
++        x.appendChild(self._print(expr.base))
++        for index in expr.indices:
++            x.appendChild(self._print(index))
++        return x
++
++    def _print_IndexedBase(self, expr):
++        x = self.dom.createElement('indexedbase')
++        x.appendChild(self._print(expr.label))
++        return x
++
++    def _print_Idx(self, expr):
++        return self._print(expr.label)
++
+     def _print_Rational(self, e):
+         if e.q == 1:
+             # don't divide
+@@ -634,6 +658,38 @@ def _print_MatrixBase(self, m):
+         brac.appendChild(table)
+         return brac
+ 
++    def _print_Indexed(self, expr):
++        """Print an Indexed object as
++        <msub>
++            <mi>A</mi>
++            <mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow>
++        </msub>
++        or, if there is only one index, as
++        <msub><mi>A</mi><mi>i</mi></msub>.
++        """
++        indices = [self._print(index) for index in expr.indices]
++        if len(indices) == 1:
++            subscript = indices[0]
++        else:
++            subscript = self.dom.createElement('mrow')
++            for i, index in enumerate(indices):
++                if i > 0:
++                    mo = self.dom.createElement('mo')
++                    mo.appendChild(self.dom.createTextNode(','))
++                    subscript.appendChild(mo)
++                subscript.appendChild(index)
++
++        msub = self.dom.createElement('msub')
++        msub.appendChild(self._print(expr.base))
++        msub.appendChild(subscript)
++        return msub
++
++    def _print_IndexedBase(self, expr):
++        return self._print_Symbol(expr.label)
++
++    def _print_Idx(self, expr):
++        return self._print_Symbol(expr)
++
+     def _get_printed_Rational(self, e, folded=None):
+         if e.p < 0:
+             p = -e.p

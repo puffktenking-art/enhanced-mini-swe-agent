@@ -1,0 +1,42 @@
+--- a/sklearn/neighbors/base.py
++++ b/sklearn/neighbors/base.py
+@@ -19,7 +19,7 @@
+ from ..metrics.pairwise import PAIRWISE_DISTANCE_FUNCTIONS
+ from ..utils import check_X_y, check_array, _get_n_jobs, gen_even_slices
+ from ..utils.multiclass import check_classification_targets
+-from ..utils.validation import check_is_fitted
++from ..utils.validation import check_is_fitted, _num_samples
+ from ..externals import six
+ from ..externals.joblib import Parallel, delayed
+ from ..exceptions import NotFittedError
+@@ -42,6 +42,30 @@
+ VALID_METRICS_SPARSE = dict(ball_tree=[],
+                             kd_tree=[],
+                             brute=PAIRWISE_DISTANCE_FUNCTIONS.keys())
++
++
++def _check_n_neighbors(n_neighbors):
++    """Validate ``n_neighbors`` and return it as a Python int."""
++    if n_neighbors is None:
++        return n_neighbors
++    if isinstance(n_neighbors, (bool, np.bool_)):
++        raise ValueError(
++            "n_neighbors must be a positive integer, got %r" % (n_neighbors,))
++    if isinstance(n_neighbors, (float, np.floating)):
++        if not np.isfinite(n_neighbors) or n_neighbors != int(n_neighbors):
++            raise ValueError(
++                "n_neighbors must be a positive integer, got %r"
++                % (n_neighbors,))
++        n_neighbors = int(n_neighbors)
++    elif isinstance(n_neighbors, (int, np.integer)):
++        n_neighbors = int(n_neighbors)
++    else:
++        raise ValueError(
++            "n_neighbors must be a positive integer, got %r" % (n_neighbors,))
++    if n_neighbors < 1:
++        raise ValueError(
++            "n_neighbors must be a positive integer, got %r" % (n_neighbors,))
++    return n_neighbors
+ 
+ 
+ def _check_weights(weights):

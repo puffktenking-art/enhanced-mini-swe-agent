@@ -1,0 +1,10 @@
+{
+  "ok": false,
+  "direct": false,
+  "reason": "target",
+  "report": "b1b8e414f8ecaacdf070ba4061fee1d8a2b3cbec91ff6f0582a21996f62feca2",
+  "applied": true,
+  "rejection": null,
+  "target_failed": 3,
+  "regressions": 0
+}

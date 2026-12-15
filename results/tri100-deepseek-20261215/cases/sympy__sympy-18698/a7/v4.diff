@@ -1,0 +1,28 @@
+--- a/sympy/polys/polytools.py
++++ b/sympy/polys/polytools.py
+@@ -5950,6 +5950,25 @@
+ 
+                 factors.append((_factors_product(other), exp))
+ 
++    if method == 'sqf':
++        # distinct factors may have been given the same multiplicity, so
++        # combine them into a single square-free factor (see issue #24098)
++        merged = []
++
++        for f, k in factors:
++            if k == 1:
++                merged.append((f, k))
++                continue
++
++            for i, (g, j) in enumerate(merged):
++                if j == k:
++                    merged[i] = (g*f, j)
++                    break
++            else:
++                merged.append((f, k))
++
++        factors = merged
++
+     return coeff, factors
+ 
+ 

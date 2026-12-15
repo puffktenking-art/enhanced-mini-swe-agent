@@ -1,0 +1,58 @@
+diff --git a/sympy/assumptions/refine.py b/sympy/assumptions/refine.py
+index e1f9719..0d617ca 100644
+--- a/sympy/assumptions/refine.py
++++ b/sympy/assumptions/refine.py
+@@ -66,6 +66,45 @@ def refine(expr, assumptions=True):
+     return refine(new_expr, assumptions)
+ 
+ 
++def refine_arg(expr, assumptions):
++    """
++    Handler for the argument function.
++
++    Examples
++    ========
++
++    >>> from sympy import Q, arg
++    >>> from sympy.assumptions.refine import refine_arg
++    >>> from sympy.abc import x
++    >>> refine_arg(arg(x), Q.positive(x))
++    0
++    >>> refine_arg(arg(x), Q.negative(x))
++    pi
++    >>> refine_arg(arg(x), Q.real(x))
++    arg(x)
++    >>> refine_arg(arg(x), Q.imaginary(x) & ~Q.zero(x))
++    pi/2
++    """
++    from sympy.core.logic import fuzzy_not
++    from sympy import S, im
++    arg = expr.args[0]
++    if ask(Q.real(arg), assumptions):
++        if ask(Q.negative(arg), assumptions):
++            return S.Pi
++        elif fuzzy_not(ask(Q.negative(arg), assumptions)):
++            # if it's nonnegative
++            return S.Zero
++    if ask(Q.imaginary(arg), assumptions):
++        if ask(Q.positive(im(arg)), assumptions):
++            return S.Pi/2
++        if ask(Q.negative(im(arg)), assumptions):
++            return -S.Pi/2
++        if fuzzy_not(ask(Q.nonzero(arg), assumptions)):
++            # if it's zero
++            return S.Zero
++    return expr
++
++
+ def refine_abs(expr, assumptions):
+     """
+     Handler for the absolute value.
+@@ -375,6 +414,7 @@ def refine_matrixelement(expr, assumptions):
+ 
+ handlers_dict = {
+     'Abs': refine_abs,
++    'arg': refine_arg,
+     'Pow': refine_Pow,
+     'atan2': refine_atan2,
+     're': refine_re,

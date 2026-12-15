@@ -1,0 +1,53 @@
+diff --git a/doc/whats_new/v0.22.rst b/doc/whats_new/v0.22.rst
+index 3d96489..bc723fe 100644
+--- a/doc/whats_new/v0.22.rst
++++ b/doc/whats_new/v0.22.rst
+@@ -102,6 +102,12 @@ Changelog
+   between `n_jobs=1` and `n_jobs>1` due to the handling of the random state.
+   :pr:`9288` by :user:`Bryan Yang <bryanyang0528>`.
+ 
++- |Fix| Fixed a bug in :class:`cluster.AffinityPropagation` and
++  :func:`cluster.affinity_propagation` where the algorithm returned cluster
++  centers and labels even when it did not converge. Non-convergence is now
++  correctly detected and results in an empty array of cluster centers and
++  ``-1`` labels, as documented. :pr:`15520`.
++
+ - |Fix| Fixed a bug where `elkan` algorithm in :class:`cluster.KMeans` was
+   producing Segmentation Fault on large arrays due to integer index overflow.
+   :pr:`15057` by :user:`Vladimir Korolev <balodja>`.
+diff --git a/sklearn/cluster/_affinity_propagation.py b/sklearn/cluster/_affinity_propagation.py
+index 4806afe..e1fec1c 100644
+--- a/sklearn/cluster/_affinity_propagation.py
++++ b/sklearn/cluster/_affinity_propagation.py
+@@ -152,6 +152,7 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+ 
+     ind = np.arange(n_samples)
+ 
++    converged = False
+     for it in range(max_iter):
+         # tmp = A + S; compute responsibilities
+         np.add(A, S, tmp)
+@@ -193,18 +194,18 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+             se = np.sum(e, axis=1)
+             unconverged = (np.sum((se == convergence_iter) + (se == 0))
+                            != n_samples)
+-            if (not unconverged and (K > 0)) or (it == max_iter):
++            if not unconverged and (K > 0):
++                converged = True
+                 if verbose:
+                     print("Converged after %d iterations." % it)
+                 break
+-    else:
+-        if verbose:
+-            print("Did not converge")
++    if not converged and verbose:
++        print("Did not converge")
+ 
+     I = np.flatnonzero(E)
+     K = I.size  # Identify exemplars
+ 
+-    if K > 0:
++    if K > 0 and converged:
+         c = np.argmax(S[:, I], axis=1)
+         c[I] = np.arange(K)  # Identify clusters
+         # Refine the final set of exemplars and clusters and return results

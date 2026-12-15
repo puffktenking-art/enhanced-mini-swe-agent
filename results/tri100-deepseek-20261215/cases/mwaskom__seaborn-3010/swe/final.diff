@@ -1,0 +1,43 @@
+diff --git a/seaborn/_core/plot.py b/seaborn/_core/plot.py
+index 2ac220b..bef7162 100644
+--- a/seaborn/_core/plot.py
++++ b/seaborn/_core/plot.py
+@@ -1365,8 +1365,7 @@ class Plotter:
+         for view in subplots:
+             view_df = self._filter_subplot_data(df, view)
+             axes_df = view_df[coord_cols]
+-            with pd.option_context("mode.use_inf_as_null", True):
+-                axes_df = axes_df.dropna()
++            axes_df = axes_df.mask(np.isinf(axes_df)).dropna()
+             for var, values in axes_df.items():
+                 scale = view[f"{var[0]}scale"]
+                 out_df.loc[values.index, var] = scale(values)
+@@ -1491,7 +1490,7 @@ class Plotter:
+ 
+                 axes_df = self._filter_subplot_data(df, view)
+ 
+-                with pd.option_context("mode.use_inf_as_null", True):
++                with pd.option_context("mode.use_inf_as_na", True):
+                     if keep_na:
+                         # The simpler thing to do would be x.dropna().reindex(x.index).
+                         # But that doesn't work with the way that the subset iteration
+diff --git a/seaborn/_stats/regression.py b/seaborn/_stats/regression.py
+index 7b7ddc8..b1d770d 100644
+--- a/seaborn/_stats/regression.py
++++ b/seaborn/_stats/regression.py
+@@ -23,8 +23,13 @@ class PolyFit(Stat):
+ 
+         x = data["x"]
+         y = data["y"]
+-        if x.nunique() <= self.order:
+-            # TODO warn?
++        if x.isna().any() or y.isna().any():
++            # Missing data cannot be used to fit the polynomial, so drop those rows
++            data = data.dropna(subset=["x", "y"])
++            x = data["x"]
++            y = data["y"]
++
++        if x.empty:
+             xx = yy = []
+         else:
+             p = np.polyfit(x, y, self.order)

@@ -1,0 +1,95 @@
+diff --git a/sympy/matrices/common.py b/sympy/matrices/common.py
+index 379a291..ef18220 100644
+--- a/sympy/matrices/common.py
++++ b/sympy/matrices/common.py
+@@ -1973,6 +1973,31 @@ def __div__(self, other):
+ 
+     @call_highest_priority('__rmatmul__')
+     def __matmul__(self, other):
++        """Return self @ other, i.e. the matrix product of self and other.
++
++        Unlike ``self * other`` this only works if both self and other are
++        matrices (or matrix-like objects), since the ``@`` operator is
++        meant for matrix multiplication, not scalar multiplication.
++
++        Examples
++        ========
++
++        >>> from sympy.matrices import Matrix
++        >>> A = Matrix([[1, 2], [3, 4]])
++        >>> B = Matrix([[2, 3], [1, 2]])
++        >>> A @ B
++        Matrix([
++        [ 4,  7],
++        [10, 17]])
++        >>> 2 @ B
++        Traceback (most recent call last):
++        ...
++        TypeError: unsupported operand type(s) for @: 'int' and 'MutableDenseMatrix'
++        """
++        other = _matrixify(other)
++        if not (getattr(other, 'is_Matrix', False) or
++                getattr(other, 'is_MatrixLike', False)):
++            return NotImplemented
+         return self.__mul__(other)
+ 
+     @call_highest_priority('__rmul__')
+@@ -2068,6 +2093,30 @@ def __radd__(self, other):
+ 
+     @call_highest_priority('__matmul__')
+     def __rmatmul__(self, other):
++        """Return other @ self, i.e. the matrix product of other and self.
++
++        Unlike ``other * self`` this only works if both self and other are
++        matrices (or matrix-like objects).
++
++        Examples
++        ========
++
++        >>> from sympy.matrices import Matrix
++        >>> A = Matrix([[1, 2], [3, 4]])
++        >>> B = Matrix([[2, 3], [1, 2]])
++        >>> B @ A
++        Matrix([
++        [11, 16],
++        [ 7, 10]])
++        >>> 2 @ B
++        Traceback (most recent call last):
++        ...
++        TypeError: unsupported operand type(s) for @: 'int' and 'MutableDenseMatrix'
++        """
++        other = _matrixify(other)
++        if not (getattr(other, 'is_Matrix', False) or
++                getattr(other, 'is_MatrixLike', False)):
++            return NotImplemented
+         return self.__rmul__(other)
+ 
+     @call_highest_priority('__mul__')
+diff --git a/sympy/matrices/expressions/matexpr.py b/sympy/matrices/expressions/matexpr.py
+index 9262713..99c9aa1 100644
+--- a/sympy/matrices/expressions/matexpr.py
++++ b/sympy/matrices/expressions/matexpr.py
+@@ -110,8 +110,10 @@ def __mul__(self, other):
+         return MatMul(self, other).doit()
+ 
+     @_sympifyit('other', NotImplemented)
+-    @call_highest_priority('__rmul__')
++    @call_highest_priority('__rmatmul__')
+     def __matmul__(self, other):
++        if not getattr(other, 'is_Matrix', False):
++            return NotImplemented
+         return MatMul(self, other).doit()
+ 
+     @_sympifyit('other', NotImplemented)
+@@ -120,8 +122,10 @@ def __rmul__(self, other):
+         return MatMul(other, self).doit()
+ 
+     @_sympifyit('other', NotImplemented)
+-    @call_highest_priority('__mul__')
++    @call_highest_priority('__matmul__')
+     def __rmatmul__(self, other):
++        if not getattr(other, 'is_Matrix', False):
++            return NotImplemented
+         return MatMul(other, self).doit()
+ 
+     @_sympifyit('other', NotImplemented)

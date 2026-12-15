@@ -1,0 +1,71 @@
+diff --git a/lib/matplotlib/widgets.py b/lib/matplotlib/widgets.py
+index da5b40a..0d42e51 100644
+--- a/lib/matplotlib/widgets.py
++++ b/lib/matplotlib/widgets.py
+@@ -813,7 +813,10 @@ class RangeSlider(SliderBase):
+             val = self._max_in_bounds(pos)
+             self.set_max(val)
+         if self._active_handle:
+-            self._active_handle.set_xdata([val])
++            if self.orientation == "horizontal":
++                self._active_handle.set_xdata([val])
++            else:
++                self._active_handle.set_ydata([val])
+ 
+     def _update(self, event):
+         """Update the slider position."""
+@@ -836,11 +839,14 @@ class RangeSlider(SliderBase):
+             return
+ 
+         # determine which handle was grabbed
+-        handle = self._handles[
+-            np.argmin(
+-                np.abs([h.get_xdata()[0] - event.xdata for h in self._handles])
+-            )
+-        ]
++        if self.orientation == "horizontal":
++            handle_pos = [h.get_xdata()[0] for h in self._handles]
++            event_pos = event.xdata
++        else:
++            handle_pos = [h.get_ydata()[0] for h in self._handles]
++            event_pos = event.ydata
++        handle = self._handles[np.argmin(np.abs(np.subtract(handle_pos,
++                                                            event_pos)))]
+         # these checks ensure smooth behavior if the handles swap which one
+         # has a higher value. i.e. if one is dragged over and past the other.
+         if handle is not self._active_handle:
+@@ -897,20 +903,23 @@ class RangeSlider(SliderBase):
+         _api.check_shape((2,), val=val)
+         val[0] = self._min_in_bounds(val[0])
+         val[1] = self._max_in_bounds(val[1])
+-        xy = self.poly.xy
+         if self.orientation == "vertical":
+-            xy[0] = .25, val[0]
+-            xy[1] = .25, val[1]
+-            xy[2] = .75, val[1]
+-            xy[3] = .75, val[0]
+-            xy[4] = .25, val[0]
++            xy = [[.25, val[0]],
++                  [.25, val[1]],
++                  [.75, val[1]],
++                  [.75, val[0]],
++                  [.25, val[0]]]
++            handle_xy = [[.5, val[0]], [.5, val[1]]]
+         else:
+-            xy[0] = val[0], .25
+-            xy[1] = val[0], .75
+-            xy[2] = val[1], .75
+-            xy[3] = val[1], .25
+-            xy[4] = val[0], .25
++            xy = [[val[0], .25],
++                  [val[0], .75],
++                  [val[1], .75],
++                  [val[1], .25],
++                  [val[0], .25]]
++            handle_xy = [[val[0], .5], [val[1], .5]]
+         self.poly.xy = xy
++        for handle, hxy in zip(self._handles, handle_xy):
++            handle.set_data(*[[v] for v in hxy])
+         self.valtext.set_text(self._format(val))
+         if self.drawon:
+             self.ax.figure.canvas.draw_idle()

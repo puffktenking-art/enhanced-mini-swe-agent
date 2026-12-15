@@ -1,0 +1,35 @@
+--- a/sklearn/cluster/_affinity_propagation.py
++++ b/sklearn/cluster/_affinity_propagation.py
+@@ -152,6 +152,7 @@
+ 
+     ind = np.arange(n_samples)
+ 
++    converged = False
+     for it in range(max_iter):
+         # tmp = A + S; compute responsibilities
+         np.add(A, S, tmp)
+@@ -193,15 +194,18 @@
+             se = np.sum(e, axis=1)
+             unconverged = (np.sum((se == convergence_iter) + (se == 0))
+                            != n_samples)
+-            if (not unconverged and (K > 0)) or (it == max_iter):
++            if not unconverged and (K > 0):
++                converged = True
+                 if verbose:
+                     print("Converged after %d iterations." % it)
+                 break
+-    else:
+-        if verbose:
+-            print("Did not converge")
+-
+-    I = np.flatnonzero(E)
++            elif it == max_iter - 1 and verbose:
++                print("Did not converge")
++
++    if not converged and verbose and max_iter <= convergence_iter:
++        print("Did not converge")
++
++    I = np.flatnonzero(E) if converged else np.array([], dtype=np.intp)
+     K = I.size  # Identify exemplars
+ 
+     if K > 0:

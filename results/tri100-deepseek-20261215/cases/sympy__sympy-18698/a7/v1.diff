@@ -1,0 +1,27 @@
+--- a/sympy/polys/polytools.py
++++ b/sympy/polys/polytools.py
+@@ -5887,7 +5887,23 @@
+             rep = poly.rep.rep
+             return (len(rep), len(poly.gens), exp, rep)
+ 
+-    return sorted(factors, key=key)
++    squeezed = []
++
++    for f, k in factors:
++        if k == 1:
++            squeezed.extend([(f, 1)])
++        else:
++            raised = f**k
++            # a product may be split into several factors with the same
++            # multiplicity, so combine them into one square-free factor
++            for i, (g, h) in enumerate(squeezed):
++                if h == k:
++                    squeezed[i] = (g*raised, k)
++                    break
++            else:
++                squeezed.append((raised, k))
++
++    return sorted(squeezed, key=key)
+ 
+ 
+ def _factors_product(factors):

@@ -1,0 +1,24 @@
+--- a/django/core/checks/templates.py
++++ b/django/core/checks/templates.py
+@@ -62,14 +62,13 @@
+ 
+     for library_name, items in libraries.items():
+         if len(items) > 1:
+-            errors.append(
+-                Error(
+-                    E003.msg.format(
+-                        repr(library_name),
+-                        ", ".join(repr(item) for item in items),
+-                    ),
+-                    id=E003.id,
+-                )
++            error = Error(
++                E003.msg.format(
++                    repr(library_name),
++                    ", ".join(repr(item) for item in items),
++                ),
++                id=E003.id,
+             )
++            errors.append(error)
+ 
+     return errors

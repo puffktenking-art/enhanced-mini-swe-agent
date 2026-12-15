@@ -1,0 +1,175 @@
+diff --git a/django/core/files/storage.py b/django/core/files/storage.py
+index 4c27fce..27d6f31 100644
+--- a/django/core/files/storage.py
++++ b/django/core/files/storage.py
+@@ -1,6 +1,6 @@
+ import os
+ from datetime import datetime
+-from urllib.parse import urljoin
++from urllib.parse import urlsplit
+ 
+ from django.conf import settings
+ from django.core.exceptions import SuspiciousFileOperation
+@@ -8,7 +8,7 @@ from django.core.files import File, locks
+ from django.core.files.move import file_move_safe
+ from django.core.signals import setting_changed
+ from django.utils import timezone
+-from django.utils._os import safe_join
++from django.utils._os import _url_join, safe_join
+ from django.utils.crypto import get_random_string
+ from django.utils.deconstruct import deconstructible
+ from django.utils.encoding import filepath_to_uri
+@@ -173,6 +173,31 @@ class Storage:
+         raise NotImplementedError('subclasses of Storage must provide a get_modified_time() method')
+ 
+ 
++class _ScriptPrefixURL(str):
++    """
++    A relative URL path that should be prepended with the script prefix (e.g.
++    the WSGI SCRIPT_NAME of the current request) when it is used.
++
++    This is needed for settings like MEDIA_URL or STATIC_URL that may be
++    relative URLs (i.e. not starting with a slash or a scheme), in which case
++    they are relative to the location where Django is mounted, which is only
++    known at runtime.
++    """
++    def __new__(cls, url):
++        if not url.endswith('/'):
++            url += '/'
++        return super().__new__(cls, url)
++
++    def __str__(self):
++        # Imported here to avoid a circular import
++        # (django.urls -> django.http -> django.forms -> django.templatetags.static).
++        from django.urls import get_script_prefix
++        return _url_join(get_script_prefix(), str.__str__(self))
++
++    def __repr__(self):
++        return str.__repr__(self)
++
++
+ @deconstructible
+ class FileSystemStorage(Storage):
+     """
+@@ -217,7 +242,13 @@ class FileSystemStorage(Storage):
+     def base_url(self):
+         if self._base_url is not None and not self._base_url.endswith('/'):
+             self._base_url += '/'
+-        return self._value_or_setting(self._base_url, settings.MEDIA_URL)
++        base_url = self._value_or_setting(self._base_url, settings.MEDIA_URL)
++        if base_url and not urlsplit(base_url).netloc and not base_url.startswith('/'):
++            # Relative URLs (e.g. 'media/') are relative to the script prefix
++            # (e.g. the WSGI SCRIPT_NAME), which is only known at runtime, so
++            # resolve it lazily.
++            return _ScriptPrefixURL(base_url)
++        return base_url
+ 
+     @cached_property
+     def file_permissions_mode(self):
+@@ -332,7 +363,10 @@ class FileSystemStorage(Storage):
+         url = filepath_to_uri(name)
+         if url is not None:
+             url = url.lstrip('/')
+-        return urljoin(self.base_url, url)
++        # The base URL may be relative (e.g. 'media/'), in which case it is
++        # relative to the script prefix (e.g. the WSGI SCRIPT_NAME), which is
++        # prepended when the base URL is converted to a string.
++        return _url_join(self.base_url, url if url is not None else '')
+ 
+     def _datetime_from_timestamp(self, ts):
+         """
+diff --git a/django/templatetags/static.py b/django/templatetags/static.py
+index 39712aa..145a819 100644
+--- a/django/templatetags/static.py
++++ b/django/templatetags/static.py
+@@ -1,4 +1,4 @@
+-from urllib.parse import quote, urljoin
++from urllib.parse import quote, urljoin, urlsplit
+ 
+ from django import template
+ from django.apps import apps
+@@ -8,6 +8,27 @@ from django.utils.html import conditional_escape
+ register = template.Library()
+ 
+ 
++class _LazyPrefix(str):
++    """
++    A prefix that may be relative (e.g. the value of ``MEDIA_URL`` when it
++    doesn't start with a slash) and therefore needs to be prepended with the
++    script prefix (e.g. the WSGI SCRIPT_NAME) at render time, since that value
++    may change from one request to another.
++    """
++    def __new__(cls, prefix):
++        if not prefix.endswith('/'):
++            prefix += '/'
++        return super().__new__(cls, prefix)
++
++    def __str__(self):
++        from django.urls import get_script_prefix
++        from django.utils._os import _url_join
++        return _url_join(get_script_prefix(), str.__str__(self))
++
++    def __repr__(self):
++        return str.__repr__(self)
++
++
+ class PrefixNode(template.Node):
+ 
+     def __repr__(self):
+@@ -44,6 +65,10 @@ class PrefixNode(template.Node):
+             prefix = ''
+         else:
+             prefix = iri_to_uri(getattr(settings, name, ''))
++        if prefix and not urlsplit(prefix).netloc and not prefix.startswith('/'):
++            # Relative URLs (e.g. 'static/') are relative to the script prefix
++            # (e.g. the WSGI SCRIPT_NAME), which may not be known yet.
++            return _LazyPrefix(prefix)
+         return prefix
+ 
+     def render(self, context):
+diff --git a/django/utils/_os.py b/django/utils/_os.py
+index b2a2a9d..2ac7a09 100644
+--- a/django/utils/_os.py
++++ b/django/utils/_os.py
+@@ -1,4 +1,5 @@
+ import os
++import posixpath
+ import tempfile
+ from os.path import abspath, dirname, join, normcase, sep
+ from pathlib import Path
+@@ -32,6 +33,35 @@ def safe_join(base, *paths):
+     return final_path
+ 
+ 
++def _url_join(base, *paths):
++    """
++    Join a base URL path with one or more URL path components. Leading slashes
++    are stripped from each of the given paths, so that the path components are
++    always appended to the base URL path, just like the path components given
++    to os.path.join() are appended to the base path.
++
++    Unlike os.path.join(), a trailing slash of the base URL path is kept, and
++    the trailing slash of the last given path is kept as well, e.g. joining
++    'media/' with 'foo.css' gives 'media/foo.css' and joining it with 'path/'
++    gives 'media/path/'.
++    """
++    # posixpath.join() works on str subclasses (e.g. URL objects with a custom
++    # __str__()) without calling __str__(), but other path utilities don't, so
++    # make sure we are dealing with plain strings.
++    url = str(base)
++    for path in paths[:-1]:
++        url = _url_join(url, path)
++    if paths:
++        path = str(paths[-1])
++        relative_path = posixpath.normpath(path).lstrip('/') if path else ''
++        if relative_path == '.':
++            relative_path = path if path.startswith('/') else ''
++        url = url + relative_path if url.endswith('/') or not url else '%s/%s' % (url, relative_path)
++        if path.endswith('/') and not url.endswith('/'):
++            url += '/'
++    return url
++
++
+ def symlinks_supported():
+     """
+     Return whether or not creating symlinks are supported in the host platform

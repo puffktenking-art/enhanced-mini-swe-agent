@@ -1,0 +1,87 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 9ce46e3..7eb32c3 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -202,6 +202,7 @@ class Field(RegisterLookupMixin):
+         return [
+             *self._check_field_name(),
+             *self._check_choices(),
++            *self._check_choices_max_length(),
+             *self._check_db_index(),
+             *self._check_null_allowed_for_primary_keys(),
+             *self._check_backend_specific_checks(**kwargs),
+@@ -291,6 +292,62 @@ class Field(RegisterLookupMixin):
+             )
+         ]
+ 
++    def _check_choices_max_length(self):
++        """
++        Check that the field's max_length is large enough to fit the longest
++        value of its choices.
++        """
++        if not self.choices or not isinstance(self.max_length, int) or isinstance(self.max_length, bool):
++            return []
++
++        def is_group(display):
++            # Grouped choices are (group_name, choices) where choices is an
++            # iterable of (value, display) pairs.
++            return (
++                is_iterable(display) and
++                not isinstance(display, (str, bytes, Promise))
++            )
++
++        def choice_values(choices):
++            """Yield the values of the given (possibly grouped) choices."""
++            for entry in choices:
++                if isinstance(entry, (str, bytes)):
++                    # Not a pair; skip, other checks report malformed choices.
++                    continue
++                try:
++                    value, display = entry
++                except (TypeError, ValueError):
++                    continue
++                if is_group(display):
++                    yield from choice_values(display)
++                else:
++                    yield value
++
++        longest = None
++        try:
++            for value in choice_values(self.choices):
++                if value is None:
++                    continue
++                length = len(str(value))
++                if longest is None or length > longest:
++                    longest = length
++        except (TypeError, ValueError):
++            return []
++
++        if longest is not None and longest > self.max_length:
++            return [
++                checks.Error(
++                    "'max_length' is too small to fit all choices.",
++                    hint=(
++                        "The longest choice is %d character(s) long, but "
++                        "'max_length' is %d." % (longest, self.max_length)
++                    ),
++                    obj=self,
++                    id='fields.E009',
++                )
++            ]
++        return []
++
+     def _check_db_index(self):
+         if self.db_index not in (None, True, False):
+             return [
+diff --git a/docs/ref/checks.txt b/docs/ref/checks.txt
+index 4da9327..319197b 100644
+--- a/docs/ref/checks.txt
++++ b/docs/ref/checks.txt
+@@ -138,6 +138,7 @@ Model fields
+ * **fields.E006**: ``db_index`` must be ``None``, ``True`` or ``False``.
+ * **fields.E007**: Primary keys must not have ``null=True``.
+ * **fields.E008**: All ``validators`` must be callable.
++* **fields.E009**: ``max_length`` is too small to fit all ``choices``.
+ * **fields.E100**: ``AutoField``\s must set primary_key=True.
+ * **fields.E110**: ``BooleanField``\s do not accept null values. *This check
+   appeared before support for null values was added in Django 2.1.*

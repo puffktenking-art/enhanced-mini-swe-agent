@@ -1,0 +1,21 @@
+diff --git a/sklearn/preprocessing/_encoders.py b/sklearn/preprocessing/_encoders.py
+index 1e05aba..88e2c66 100644
+--- a/sklearn/preprocessing/_encoders.py
++++ b/sklearn/preprocessing/_encoders.py
+@@ -110,7 +110,16 @@ class _BaseEncoder(BaseEstimator, TransformerMixin):
+                     # continue `The rows are marked `X_mask` and will be
+                     # removed later.
+                     X_mask[:, i] = valid_mask
++                    # We need to copy Xi to avoid modifying the original X.
+                     Xi = Xi.copy()
++                    # The replacement value (the first category) may not fit
++                    # in the dtype of Xi: for string dtypes, assigning a
++                    # longer string would truncate it (or raise an error in
++                    # `_encode` below, since the truncated value is then
++                    # unknown as well). Therefore, we upcast Xi to object
++                    # dtype when it is a string type.
++                    if Xi.dtype.kind in ('U', 'S'):
++                        Xi = Xi.astype(object)
+                     Xi[~valid_mask] = self.categories_[i][0]
+             _, encoded = _encode(Xi, self.categories_[i], encode=True)
+             X_int[:, i] = encoded

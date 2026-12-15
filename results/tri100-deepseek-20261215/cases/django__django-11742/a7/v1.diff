@@ -1,0 +1,27 @@
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -955,7 +955,24 @@
+         return [
+             *super().check(**kwargs),
+             *self._check_max_length_attribute(**kwargs),
++            *self._check_choices_max_length(**kwargs),
+         ]
++
++    def _check_choices_max_length(self, **kwargs):
++        if self.choices and isinstance(self.max_length, int) and not isinstance(self.max_length, bool):
++            longest_choice = max(
++                (len(str(choice)) for choice, _ in self.flatchoices),
++                default=0,
++            )
++            if longest_choice > self.max_length:
++                return [
++                    checks.Error(
++                        "'max_length' is too small to fit the longest choice.",
++                        obj=self,
++                        id='fields.E122',
++                    )
++                ]
++        return []
+ 
+     def _check_max_length_attribute(self, **kwargs):
+         if self.max_length is None:

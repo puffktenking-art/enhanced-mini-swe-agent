@@ -1,0 +1,88 @@
+diff --git a/django/urls/exceptions.py b/django/urls/exceptions.py
+index 87bf528..0b06b1b 100644
+--- a/django/urls/exceptions.py
++++ b/django/urls/exceptions.py
+@@ -5,5 +5,14 @@ class Resolver404(Http404):
+     pass
+ 
+ 
++class HandlerResolver404(Resolver404):
++    """
++    Raised when a URL pattern matched but a path converter's to_python()
++    method raised Http404. Unlike a plain Resolver404, this doesn't mean
++    "no match" -- the pattern did match, so it must propagate out of the
++    resolver and result in the regular 404 response.
++    """
++
++
+ class NoReverseMatch(Exception):
+     pass
+diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py
+index 2154a46..7d2ee4b 100644
+--- a/django/urls/resolvers.py
++++ b/django/urls/resolvers.py
+@@ -17,6 +17,7 @@ from django.conf import settings
+ from django.core.checks import Error, Warning
+ from django.core.checks.urls import check_resolver
+ from django.core.exceptions import ImproperlyConfigured, ViewDoesNotExist
++from django.http import Http404
+ from django.utils.datastructures import MultiValueDict
+ from django.utils.functional import cached_property
+ from django.utils.http import RFC3986_SUBDELIMS, escape_leading_slashes
+@@ -24,7 +25,7 @@ from django.utils.regex_helper import normalize
+ from django.utils.translation import get_language
+ 
+ from .converters import get_converter
+-from .exceptions import NoReverseMatch, Resolver404
++from .exceptions import HandlerResolver404, NoReverseMatch, Resolver404
+ from .utils import get_callable
+ 
+ 
+@@ -260,6 +261,14 @@ class RoutePattern(CheckURLMixin):
+                     kwargs[key] = converter.to_python(value)
+                 except ValueError:
+                     return None
++                except Http404 as e:
++                    # A converter raised Http404 (e.g. via
++                    # get_object_or_404()) to signal that this pattern did
++                    # match, but the captured value doesn't correspond to
++                    # anything. This isn't a "no match" signal -- convert it
++                    # to a Resolver404 subclass so it propagates out of the
++                    # resolver and produces the regular 404 response.
++                    raise HandlerResolver404(*e.args) from e
+             return path[match.end():], (), kwargs
+         return None
+ 
+@@ -541,6 +550,8 @@ class URLResolver:
+                 try:
+                     sub_match = pattern.resolve(new_path)
+                 except Resolver404 as e:
++                    if isinstance(e, HandlerResolver404):
++                        raise
+                     sub_tried = e.args[0].get('tried')
+                     if sub_tried is not None:
+                         tried.extend([pattern] + t for t in sub_tried)
+diff --git a/django/views/debug.py b/django/views/debug.py
+index cb3e8c7..58ec065 100644
+--- a/django/views/debug.py
++++ b/django/views/debug.py
+@@ -5,7 +5,7 @@ import types
+ from pathlib import Path
+ 
+ from django.conf import settings
+-from django.http import HttpResponse, HttpResponseNotFound
++from django.http import Http404, HttpResponse, HttpResponseNotFound
+ from django.template import Context, Engine, TemplateDoesNotExist
+ from django.template.defaultfilters import pprint
+ from django.urls import Resolver404, resolve
+@@ -485,6 +485,10 @@ def technical_404_response(request, exception):
+         resolver_match = resolve(request.path)
+     except Resolver404:
+         pass
++    except Http404:
++        # Raised by a path converter's to_python() method. There's no
++        # resolver match to report.
++        pass
+     else:
+         obj = resolver_match.func
+ 

@@ -1,0 +1,64 @@
+diff --git a/CHANGES b/CHANGES
+index 2aea319..e321a2c 100644
+--- a/CHANGES
++++ b/CHANGES
+@@ -70,6 +70,8 @@ Bugs fixed
+ * #8131: linkcheck: Use GET when HEAD requests cause Too Many Redirects, to
+   accommodate infinite redirect loops on HEAD
+ * #8437: Makefile: ``make clean`` with empty BUILDDIR is dangerous
++* #8600: std domain: :rst:dir:`option` directive raises a warning for the option
++  description that does not look like a option (ex. ``[enable=]PATTERN``)
+ 
+ Testing
+ --------
+diff --git a/doc/usage/restructuredtext/domains.rst b/doc/usage/restructuredtext/domains.rst
+index f3754ab..78152a6 100644
+--- a/doc/usage/restructuredtext/domains.rst
++++ b/doc/usage/restructuredtext/domains.rst
+@@ -1557,6 +1557,14 @@ There is a set of directives allowing documenting command-line programs:
+ 
+          Run a module as a script.
+ 
++   Any string is accepted as an option description; there is no requirement
++   that it looks like a ``-``/``--``/``/``/``+`` prefixed switch.  For example
++   the following is also valid::
++
++      .. option:: [enable=]PATTERN
++
++         Immediately enable events matching *PATTERN*.
++
+    The directive will create cross-reference targets for the given options,
+    referenceable by :rst:role:`option` (in the example case, you'd use something
+    like ``:option:`dest_dir```, ``:option:`-m```, or ``:option:`--module```).
+diff --git a/sphinx/domains/std.py b/sphinx/domains/std.py
+index c87217c..3d3ce98 100644
+--- a/sphinx/domains/std.py
++++ b/sphinx/domains/std.py
+@@ -43,7 +43,7 @@ logger = logging.getLogger(__name__)
+ 
+ 
+ # RE for option descriptions
+-option_desc_re = re.compile(r'((?:/|--|-|\+)?[^\s=[]+)(=?\s*.*)')
++option_desc_re = re.compile(r'((?:/|--|-|\+|\[)?[^\s=[]+)(=?\s*.*)')
+ # RE for grammar tokens
+ token_re = re.compile(r'`(\w+)`', re.U)
+ 
+@@ -190,13 +190,11 @@ class Cmdoption(ObjectDescription):
+         for potential_option in sig.split(', '):
+             potential_option = potential_option.strip()
+             m = option_desc_re.match(potential_option)
+-            if not m:
+-                logger.warning(__('Malformed option description %r, should '
+-                                  'look like "opt", "-opt args", "--opt args", '
+-                                  '"/opt args" or "+opt args"'), potential_option,
+-                               location=signode)
+-                continue
+-            optname, args = m.groups()
++            if m:
++                optname, args = m.groups()
++            else:
++                # accept any string as an option description
++                optname, args = potential_option, ''
+             if count:
+                 signode += addnodes.desc_addname(', ', ', ')
+             signode += addnodes.desc_name(optname, optname)

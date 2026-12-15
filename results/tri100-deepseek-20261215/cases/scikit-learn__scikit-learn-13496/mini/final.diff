@@ -1,0 +1,69 @@
+diff --git a/sklearn/ensemble/bagging.py b/sklearn/ensemble/bagging.py
+index f21fbd8..d752b62 100644
+--- a/sklearn/ensemble/bagging.py
++++ b/sklearn/ensemble/bagging.py
+@@ -363,7 +363,10 @@ class BaseBagging(BaseEnsemble, metaclass=ABCMeta):
+             random_state.randint(MAX_INT, size=len(self.estimators_))
+ 
+         seeds = random_state.randint(MAX_INT, size=n_more_estimators)
+-        self._seeds = seeds
++        if not self.warm_start or not hasattr(self, '_seeds'):
++            self._seeds = seeds
++        else:
++            self._seeds = np.concatenate([self._seeds, seeds])
+ 
+         all_results = Parallel(n_jobs=n_jobs, verbose=self.verbose,
+                                **self._parallel_args())(
+diff --git a/sklearn/ensemble/iforest.py b/sklearn/ensemble/iforest.py
+index 8a1bd36..08322e6 100644
+--- a/sklearn/ensemble/iforest.py
++++ b/sklearn/ensemble/iforest.py
+@@ -120,6 +120,10 @@ class IsolationForest(BaseBagging, OutlierMixin):
+     verbose : int, optional (default=0)
+         Controls the verbosity of the tree building process.
+ 
++    warm_start : bool, optional (default=False)
++        When set to ``True``, reuse the solution of the previous call to fit
++        and add more estimators to the ensemble, otherwise, just fit a whole
++        new forest. See :term:`the Glossary <warm_start>`.
+ 
+     Attributes
+     ----------
+@@ -173,7 +177,8 @@ class IsolationForest(BaseBagging, OutlierMixin):
+                  n_jobs=None,
+                  behaviour='old',
+                  random_state=None,
+-                 verbose=0):
++                 verbose=0,
++                 warm_start=False):
+         super().__init__(
+             base_estimator=ExtraTreeRegressor(
+                 max_features=1,
+@@ -187,7 +192,8 @@ class IsolationForest(BaseBagging, OutlierMixin):
+             max_features=max_features,
+             n_jobs=n_jobs,
+             random_state=random_state,
+-            verbose=verbose)
++            verbose=verbose,
++            warm_start=warm_start)
+ 
+         self.behaviour = behaviour
+         self.contamination = contamination
+@@ -273,6 +279,17 @@ class IsolationForest(BaseBagging, OutlierMixin):
+                                  % self.max_samples)
+             max_samples = int(self.max_samples * X.shape[0])
+ 
++        if self.warm_start and hasattr(self, 'max_samples_'):
++            # `max_samples_` stores the actual number of samples drawn for
++            # each tree. When `warm_start` is True, the newly added trees have
++            # to be built with the same number of samples as the existing
++            # ones, hence `max_samples` cannot change in-between two calls to
++            # `fit`.
++            if max_samples != self.max_samples_:
++                raise ValueError('max_samples cannot be changed when '
++                                 'warm_start is True. Got %r instead of %r.'
++                                 % (self.max_samples, self.max_samples_))
++
+         self.max_samples_ = max_samples
+         max_depth = int(np.ceil(np.log2(max(max_samples, 2))))
+         super()._fit(X, y, max_samples,

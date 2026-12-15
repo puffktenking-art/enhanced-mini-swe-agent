@@ -1,0 +1,65 @@
+diff --git a/doc/whats_new/v0.21.rst b/doc/whats_new/v0.21.rst
+index d9ae08e..0cb3380 100644
+--- a/doc/whats_new/v0.21.rst
++++ b/doc/whats_new/v0.21.rst
+@@ -179,6 +179,10 @@ Support for Python 3.4 and below has been officially dropped.
+   :issue:`13251` by :user:`Albert Thomas <albertcthomas>`
+   and :user:`joshuakennethjones <joshuakennethjones>`.
+ 
++- |Feature| :class:`ensemble.IsolationForest` now exposes the ``warm_start``
++  parameter, allowing to add more estimators to an already fitted forest.
++  :issue:`13513` by :user:`Ronan Ducloux <ducloux>`.
++
+ - |Fix| Fixed a bug in :class:`ensemble.GradientBoostingClassifier` where
+   the gradients would be incorrectly computed in multiclass classification
+   problems. :issue:`12715` by :user:`Nicolas Hug<NicolasHug>`.
+diff --git a/sklearn/ensemble/bagging.py b/sklearn/ensemble/bagging.py
+index f21fbd8..556845f 100644
+--- a/sklearn/ensemble/bagging.py
++++ b/sklearn/ensemble/bagging.py
+@@ -363,7 +363,10 @@ class BaseBagging(BaseEnsemble, metaclass=ABCMeta):
+             random_state.randint(MAX_INT, size=len(self.estimators_))
+ 
+         seeds = random_state.randint(MAX_INT, size=n_more_estimators)
+-        self._seeds = seeds
++        if self.warm_start and hasattr(self, '_seeds'):
++            self._seeds = np.append(self._seeds, seeds)
++        else:
++            self._seeds = seeds
+ 
+         all_results = Parallel(n_jobs=n_jobs, verbose=self.verbose,
+                                **self._parallel_args())(
+diff --git a/sklearn/ensemble/iforest.py b/sklearn/ensemble/iforest.py
+index 8a1bd36..714042f 100644
+--- a/sklearn/ensemble/iforest.py
++++ b/sklearn/ensemble/iforest.py
+@@ -117,6 +117,11 @@ class IsolationForest(BaseBagging, OutlierMixin):
+         If None, the random number generator is the RandomState instance used
+         by `np.random`.
+ 
++    warm_start : bool, optional (default=False)
++        When set to ``True``, reuse the solution of the previous call to fit
++        and add more estimators to the ensemble, otherwise, just fit a whole
++        new forest. See :term:`the Glossary <warm_start>`.
++
+     verbose : int, optional (default=0)
+         Controls the verbosity of the tree building process.
+ 
+@@ -173,7 +178,8 @@ class IsolationForest(BaseBagging, OutlierMixin):
+                  n_jobs=None,
+                  behaviour='old',
+                  random_state=None,
+-                 verbose=0):
++                 verbose=0,
++                 warm_start=False):
+         super().__init__(
+             base_estimator=ExtraTreeRegressor(
+                 max_features=1,
+@@ -185,6 +191,7 @@ class IsolationForest(BaseBagging, OutlierMixin):
+             n_estimators=n_estimators,
+             max_samples=max_samples,
+             max_features=max_features,
++            warm_start=warm_start,
+             n_jobs=n_jobs,
+             random_state=random_state,
+             verbose=verbose)

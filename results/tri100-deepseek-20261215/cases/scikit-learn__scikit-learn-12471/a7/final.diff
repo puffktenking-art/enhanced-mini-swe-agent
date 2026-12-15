@@ -1,0 +1,17 @@
+--- a/sklearn/preprocessing/_encoders.py
++++ b/sklearn/preprocessing/_encoders.py
+@@ -110,8 +110,12 @@
+                     # continue `The rows are marked `X_mask` and will be
+                     # removed later.
+                     X_mask[:, i] = valid_mask
+-                    Xi = Xi.copy()
+-                    Xi[~valid_mask] = self.categories_[i][0]
++                    if Xi.dtype.kind not in "OUS":
++                        Xi = Xi.copy()
++                        Xi[~valid_mask] = self.categories_[i][0]
++                    else:
++                        Xi = Xi.astype(np.object)
++                        Xi[~valid_mask] = self.categories_[i][0]
+             _, encoded = _encode(Xi, self.categories_[i], encode=True)
+             X_int[:, i] = encoded
+ 

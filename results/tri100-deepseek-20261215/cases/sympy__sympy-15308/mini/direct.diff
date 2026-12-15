@@ -1,0 +1,33 @@
+diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py
+index a0eb977..6d5e984 100644
+--- a/sympy/printing/latex.py
++++ b/sympy/printing/latex.py
+@@ -1470,6 +1470,14 @@ def _print_Adjoint(self, expr):
+         else:
+             return r"%s^\dagger" % self._print(mat)
+ 
++    def _print_Trace(self, expr):
++        mat = expr.arg
++        from sympy.matrices import MatrixSymbol
++        if not isinstance(mat, MatrixSymbol):
++            return r"\operatorname{tr}\left(%s \right)" % self._print(mat)
++        else:
++            return r"\operatorname{tr} %s" % self._print(mat)
++
+     def _print_MatAdd(self, expr):
+         terms = [self._print(t) for t in expr.args]
+         l = []
+diff --git a/sympy/printing/str.py b/sympy/printing/str.py
+index a5185c7..5435981 100644
+--- a/sympy/printing/str.py
++++ b/sympy/printing/str.py
+@@ -756,6 +756,9 @@ def _print_Tuple(self, expr):
+     def _print_Transpose(self, T):
+         return "%s.T" % self.parenthesize(T.arg, PRECEDENCE["Pow"])
+ 
++    def _print_Trace(self, expr):
++        return "Trace(%s)" % self._print(expr.arg)
++
+     def _print_Uniform(self, expr):
+         return "Uniform(%s, %s)" % (self._print(expr.a), self._print(expr.b))
+ 

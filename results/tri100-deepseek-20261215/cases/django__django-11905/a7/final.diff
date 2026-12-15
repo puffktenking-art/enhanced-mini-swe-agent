@@ -1,0 +1,11 @@
+--- a/django/db/models/lookups.py
++++ b/django/db/models/lookups.py
+@@ -464,6 +464,8 @@
+ 
+     def as_sql(self, compiler, connection):
+         sql, params = compiler.compile(self.lhs)
++        if not isinstance(self.rhs, bool):
++            raise ValueError("The QuerySet value for an isnull lookup must be True or False.")
+         if self.rhs:
+             return "%s IS NULL" % sql, params
+         else:

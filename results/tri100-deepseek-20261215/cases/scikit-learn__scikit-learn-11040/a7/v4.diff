@@ -1,0 +1,33 @@
+--- a/sklearn/neighbors/base.py
++++ b/sklearn/neighbors/base.py
+@@ -42,6 +42,30 @@
+ VALID_METRICS_SPARSE = dict(ball_tree=[],
+                             kd_tree=[],
+                             brute=PAIRWISE_DISTANCE_FUNCTIONS.keys())
++
++
++def _check_n_neighbors(n_neighbors):
++    """Validate ``n_neighbors`` and return it as a Python int."""
++    if n_neighbors is None:
++        return n_neighbors
++    if isinstance(n_neighbors, (bool, np.bool_)):
++        raise ValueError(
++            "n_neighbors must be a positive integer, got %r" % (n_neighbors,))
++    if isinstance(n_neighbors, (float, np.floating)):
++        if not np.isfinite(n_neighbors) or n_neighbors != int(n_neighbors):
++            raise ValueError(
++                "n_neighbors must be a positive integer, got %r"
++                % (n_neighbors,))
++        n_neighbors = int(n_neighbors)
++    elif isinstance(n_neighbors, (int, np.integer)):
++        n_neighbors = int(n_neighbors)
++    else:
++        raise ValueError(
++            "n_neighbors must be a positive integer, got %r" % (n_neighbors,))
++    if n_neighbors < 1:
++        raise ValueError(
++            "n_neighbors must be a positive integer, got %r" % (n_neighbors,))
++    return n_neighbors
+ 
+ 
+ def _check_weights(weights):

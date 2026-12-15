@@ -1,0 +1,20 @@
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -103,9 +103,14 @@
+             # Converts string references to expressions.
+             for expr in self.query.group_by:
+                 if not hasattr(expr, 'as_sql'):
+-                    expressions.append(self.query.resolve_ref(expr))
+-                else:
+-                    expressions.append(expr)
++                    expr = self.query.resolve_ref(expr)
++                # A reference to an annotation with arguments must be resolved
++                # to the annotation itself.
++                if isinstance(expr, Ref):
++                    resolved = self.query.annotations.get(expr.refs)
++                    if resolved is not None:
++                        expr = resolved
++                expressions.append(expr)
+         # Note that even if the group_by is set, it is only the minimal
+         # set to group by. So, we need to add cols in select, order_by, and
+         # having into the select in any case.

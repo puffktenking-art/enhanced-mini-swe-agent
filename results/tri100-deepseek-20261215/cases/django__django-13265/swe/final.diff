@@ -1,0 +1,163 @@
+diff --git a/django/db/migrations/autodetector.py b/django/db/migrations/autodetector.py
+index 89e2dce..3928877 100644
+--- a/django/db/migrations/autodetector.py
++++ b/django/db/migrations/autodetector.py
+@@ -428,6 +428,14 @@ class MigrationAutodetector:
+                                        operations.AlterIndexTogether)) and
+                 operation.name_lower == dependency[1].lower()
+             )
++        # order_with_respect_to being set for a model. This creates the
++        # implicit "_order" field, which may be referenced by
++        # indexes/constraints.
++        elif dependency[2] is None and dependency[3] == "alter_order_with_respect_to":
++            return (
++                isinstance(operation, operations.AlterOrderWithRespectTo) and
++                operation.name_lower == dependency[1].lower()
++            )
+         # Unknown dependency. Raise an error.
+         else:
+             raise ValueError("Can't handle dependency %r" % (dependency,))
+@@ -618,6 +626,16 @@ class MigrationAutodetector:
+                 for name in sorted(related_fields)
+             ]
+             related_dependencies.append((app_label, model_name, None, True))
++            # The implicit "_order" field created by the order_with_respect_to
++            # option may be referenced by indexes, constraints, and
++            # unique_together/index_together options, so their operations must
++            # depend on the option being set first.
++            if order_with_respect_to:
++                order_with_respect_to_dependency = [
++                    (app_label, model_name, None, "alter_order_with_respect_to"),
++                ]
++            else:
++                order_with_respect_to_dependency = []
+             for index in indexes:
+                 self.add_operation(
+                     app_label,
+@@ -625,7 +643,10 @@ class MigrationAutodetector:
+                         model_name=model_name,
+                         index=index,
+                     ),
+-                    dependencies=related_dependencies,
++                    dependencies=(
++                        related_dependencies +
++                        (order_with_respect_to_dependency if "_order" in index.fields else [])
++                    ),
+                 )
+             for constraint in constraints:
+                 self.add_operation(
+@@ -634,7 +655,14 @@ class MigrationAutodetector:
+                         model_name=model_name,
+                         constraint=constraint,
+                     ),
+-                    dependencies=related_dependencies,
++                    dependencies=(
++                        related_dependencies +
++                        (
++                            order_with_respect_to_dependency
++                            if "_order" in getattr(constraint, 'fields', ())
++                            else []
++                        )
++                    ),
+                 )
+             if unique_together:
+                 self.add_operation(
+@@ -643,7 +671,14 @@ class MigrationAutodetector:
+                         name=model_name,
+                         unique_together=unique_together,
+                     ),
+-                    dependencies=related_dependencies
++                    dependencies=(
++                        related_dependencies +
++                        (
++                            order_with_respect_to_dependency
++                            if any("_order" in together for together in unique_together)
++                            else []
++                        )
++                    ),
+                 )
+             if index_together:
+                 self.add_operation(
+@@ -652,7 +687,14 @@ class MigrationAutodetector:
+                         name=model_name,
+                         index_together=index_together,
+                     ),
+-                    dependencies=related_dependencies
++                    dependencies=(
++                        related_dependencies +
++                        (
++                            order_with_respect_to_dependency
++                            if any("_order" in together for together in index_together)
++                            else []
++                        )
++                    ),
+                 )
+             if order_with_respect_to:
+                 self.add_operation(
+@@ -1014,15 +1056,33 @@ class MigrationAutodetector:
+ 
+     def generate_added_indexes(self):
+         for (app_label, model_name), alt_indexes in self.altered_indexes.items():
++            dependencies = self._get_dependencies_for_order_with_respect_to(
++                app_label, model_name, alt_indexes['added_indexes'],
++            )
+             for index in alt_indexes['added_indexes']:
+                 self.add_operation(
+                     app_label,
+                     operations.AddIndex(
+                         model_name=model_name,
+                         index=index,
+-                    )
++                    ),
++                    dependencies=dependencies,
+                 )
+ 
++    def _get_dependencies_for_order_with_respect_to(self, app_label, model_name, objs):
++        """
++        Return the dependencies needed by operations adding the given indexes
++        or constraints. Objects that reference the "_order" field implicitly
++        created by the order_with_respect_to model option require that option
++        to be set beforehand.
++        """
++        model_state = self.to_state.models[app_label, model_name]
++        if not model_state.options.get("order_with_respect_to"):
++            return []
++        if any("_order" in getattr(obj, "fields", ()) for obj in objs):
++            return [(app_label, model_name, None, "alter_order_with_respect_to")]
++        return []
++
+     def generate_removed_indexes(self):
+         for (app_label, model_name), alt_indexes in self.altered_indexes.items():
+             for index in alt_indexes['removed_indexes']:
+@@ -1054,13 +1114,17 @@ class MigrationAutodetector:
+ 
+     def generate_added_constraints(self):
+         for (app_label, model_name), alt_constraints in self.altered_constraints.items():
++            dependencies = self._get_dependencies_for_order_with_respect_to(
++                app_label, model_name, alt_constraints['added_constraints'],
++            )
+             for constraint in alt_constraints['added_constraints']:
+                 self.add_operation(
+                     app_label,
+                     operations.AddConstraint(
+                         model_name=model_name,
+                         constraint=constraint,
+-                    )
++                    ),
++                    dependencies=dependencies,
+                 )
+ 
+     def generate_removed_constraints(self):
+@@ -1120,6 +1184,12 @@ class MigrationAutodetector:
+                         field = self.new_apps.get_model(app_label, model_name)._meta.get_field(field_name)
+                         if field.remote_field and field.remote_field.model:
+                             dependencies.extend(self._get_dependencies_for_foreign_key(field))
++                        # The "_order" field is only created by the
++                        # order_with_respect_to model option.
++                        if field_name == "_order":
++                            dependencies.append(
++                                (app_label, model_name, None, "alter_order_with_respect_to")
++                            )
+ 
+                 self.add_operation(
+                     app_label,

@@ -1,0 +1,23 @@
+--- a/lib/mpl_toolkits/mplot3d/art3d.py
++++ b/lib/mpl_toolkits/mplot3d/art3d.py
+@@ -168,6 +168,11 @@
+         super().__init__([], [], *args, **kwargs)
+         self._verts3d = xs, ys, zs
+ 
++    def __init_subclass__(cls, **kwargs):
++        # Ensure Line3D subclasses remain usable if initialization is interrupted.
++        super().__init_subclass__(**kwargs)
++        cls._verts3d = None
++
+     def set_3d_properties(self, zs=0, zdir='z'):
+         xs = self.get_xdata()
+         ys = self.get_ydata()
+@@ -211,7 +216,7 @@
+ 
+     @artist.allow_rasterization
+     def draw(self, renderer):
+-        xs3d, ys3d, zs3d = self._verts3d
++        xs3d, ys3d, zs3d = self.get_data_3d()
+         xs, ys, zs = proj3d.proj_transform(xs3d, ys3d, zs3d, self.axes.M)
+         self.set_data(xs, ys)
+         super().draw(renderer)

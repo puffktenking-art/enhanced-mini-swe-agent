@@ -1,0 +1,65 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 9ce46e3..5246a90 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -202,6 +202,7 @@ class Field(RegisterLookupMixin):
+         return [
+             *self._check_field_name(),
+             *self._check_choices(),
++            *self._check_max_length_choices(),
+             *self._check_db_index(),
+             *self._check_null_allowed_for_primary_keys(),
+             *self._check_backend_specific_checks(**kwargs),
+@@ -291,6 +292,39 @@ class Field(RegisterLookupMixin):
+             )
+         ]
+ 
++    def _check_max_length_choices(self):
++        """
++        Check that 'max_length' is large enough to fit the longest value in
++        'choices'.
++        """
++        if not self.choices or not self.max_length:
++            return []
++        # 'choices' may be a non-iterable (checked by _check_choices()) or an
++        # iterable of unexpected structure (also checked elsewhere), in which
++        # case it's not possible to determine the longest value.
++        if not is_iterable(self.choices):
++            return []
++        try:
++            values = [
++                value for value, human_name in self.flatchoices
++                if isinstance(value, str)
++            ]
++        except (TypeError, ValueError):
++            return []
++        if not values:
++            return []
++        longest_choice = max(values, key=len)
++        if len(longest_choice) > self.max_length:
++            return [
++                checks.Error(
++                    "'max_length' is too small to fit the longest value "
++                    "in 'choices' (%d characters)." % len(longest_choice),
++                    obj=self,
++                    id='fields.E009',
++                )
++            ]
++        return []
++
+     def _check_db_index(self):
+         if self.db_index not in (None, True, False):
+             return [
+diff --git a/docs/ref/checks.txt b/docs/ref/checks.txt
+index 4da9327..6c5f5ec 100644
+--- a/docs/ref/checks.txt
++++ b/docs/ref/checks.txt
+@@ -138,6 +138,8 @@ Model fields
+ * **fields.E006**: ``db_index`` must be ``None``, ``True`` or ``False``.
+ * **fields.E007**: Primary keys must not have ``null=True``.
+ * **fields.E008**: All ``validators`` must be callable.
++* **fields.E009**: ``max_length`` is too small to fit the longest value in
++  ``choices``.
+ * **fields.E100**: ``AutoField``\s must set primary_key=True.
+ * **fields.E110**: ``BooleanField``\s do not accept null values. *This check
+   appeared before support for null values was added in Django 2.1.*

@@ -1,0 +1,56 @@
+diff --git a/django/db/migrations/serializer.py b/django/db/migrations/serializer.py
+index 38da1e6..1edd5b1 100644
+--- a/django/db/migrations/serializer.py
++++ b/django/db/migrations/serializer.py
+@@ -19,6 +19,28 @@ from django.utils.functional import LazyObject, Promise
+ from django.utils.version import get_docs_version
+ 
+ 
++def _decompose_enum_flag(enum_class, value):
++    """
++    Decompose a combined enum flag value into the names of the members that
++    compose it, or return None if the value can't be expressed as a
++    combination of named members.
++    """
++    if hasattr(enum, "_decompose"):
++        members, not_covered = enum._decompose(enum_class, value)
++    else:
++        # enum._decompose() was removed in Python 3.11.
++        members = []
++        not_covered = value
++        for member in enum_class:
++            member_value = member.value
++            if member_value and member_value & value == member_value:
++                members.append(member)
++                not_covered &= ~member_value
++    if not members or not_covered or any(member.name is None for member in members):
++        return None
++    return [member.name for member in members]
++
++
+ class BaseSerializer:
+     def __init__(self, value):
+         self.value = value
+@@ -125,8 +147,21 @@ class EnumSerializer(BaseSerializer):
+     def serialize(self):
+         enum_class = self.value.__class__
+         module = enum_class.__module__
++        prefix = "%s.%s" % (module, enum_class.__qualname__)
++        if self.value.name is not None:
++            return "%s[%r]" % (prefix, self.value.name), {"import %s" % module}
++        # The value is a combination of flags and thus has no single name.
++        # Rebuild it by OR-ing its composite members back together.
++        names = _decompose_enum_flag(enum_class, self.value._value_)
++        if names is None:
++            # The value can't be expressed as named members (e.g. 0 or unknown
++            # bits), so construct it from the raw value instead.
++            return (
++                "%s(%r)" % (prefix, self.value._value_),
++                {"import %s" % module},
++            )
+         return (
+-            "%s.%s[%r]" % (module, enum_class.__qualname__, self.value.name),
++            " | ".join("%s[%r]" % (prefix, name) for name in names),
+             {"import %s" % module},
+         )
+ 

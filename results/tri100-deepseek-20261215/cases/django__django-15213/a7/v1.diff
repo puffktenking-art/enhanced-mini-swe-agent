@@ -1,0 +1,11 @@
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -279,6 +279,8 @@
+                     sql, params = '0', ()
+                 else:
+                     sql, params = self.compile(Value(empty_result_set_value))
++            if not sql and getattr(col, 'conditional', False):
++                sql, params = '0', ()
+             else:
+                 sql, params = col.select_format(self, sql, params)
+             ret.append((col, (sql, params), alias))

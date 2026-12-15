@@ -1,0 +1,40 @@
+diff --git a/lib/matplotlib/backend_bases.py b/lib/matplotlib/backend_bases.py
+index 2c54ecd..0da334a 100644
+--- a/lib/matplotlib/backend_bases.py
++++ b/lib/matplotlib/backend_bases.py
+@@ -1356,10 +1356,17 @@ class LocationEvent(Event):
+             # cannot check if event was in Axes if no (x, y) info
+             return
+ 
+-        self._set_inaxes(self.canvas.inaxes((x, y))
+-                         if self.canvas.mouse_grabber is None else
+-                         self.canvas.mouse_grabber,
+-                         (x, y))
++        if self.canvas.mouse_grabber is None:
++            inaxes = self.canvas.inaxes((x, y))
++        elif self.canvas.mouse_grabber in self.canvas.figure.axes:
++            inaxes = self.canvas.mouse_grabber
++        else:
++            # The Axes that grabbed the mouse is not part of the figure
++            # anymore (e.g. it was removed by a callback), so forget about
++            # the grab and fall back to normal hit testing.
++            self.canvas.release_mouse(self.canvas.mouse_grabber)
++            inaxes = self.canvas.inaxes((x, y))
++        self._set_inaxes(inaxes, (x, y))
+ 
+     # Splitting _set_inaxes out is useful for the axes_leave_event handler: it
+     # needs to generate synthetic LocationEvents with manually-set inaxes.  In
+diff --git a/lib/matplotlib/figure.py b/lib/matplotlib/figure.py
+index d2568fd..4c0ef3a 100644
+--- a/lib/matplotlib/figure.py
++++ b/lib/matplotlib/figure.py
+@@ -931,6 +931,9 @@ default: %(va)s
+         self._axobservers.process("_axes_change_event", self)
+         self.stale = True
+         self._localaxes.remove(ax)
++        # An Axes that is no longer part of the figure cannot keep grabbing
++        # the mouse, otherwise all subsequent events would be routed to it.
++        self.canvas.release_mouse(ax)
+ 
+         # Break link between any shared axes
+         for name in ax._axis_names:

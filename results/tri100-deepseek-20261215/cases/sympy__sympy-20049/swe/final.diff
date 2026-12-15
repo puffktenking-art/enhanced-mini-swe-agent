@@ -1,0 +1,93 @@
+diff --git a/sympy/physics/vector/point.py b/sympy/physics/vector/point.py
+index d4e3cfc..b550a5a 100644
+--- a/sympy/physics/vector/point.py
++++ b/sympy/physics/vector/point.py
+@@ -242,8 +242,14 @@ def acc(self, frame):
+ 
+         _check_frame(frame)
+         if not (frame in self._acc_dict):
+-            if self._vel_dict[frame] != 0:
+-                return (self._vel_dict[frame]).dt(frame)
++            if frame in self._vel_dict:
++                if self._vel_dict[frame] != 0:
++                    return (self._vel_dict[frame]).dt(frame)
++                else:
++                    return Vector(0)
++            vel = self.vel(frame)
++            if vel != 0:
++                return vel.dt(frame)
+             else:
+                 return Vector(0)
+         return self._acc_dict[frame]
+@@ -515,13 +521,67 @@ def vel(self, frame):
+         >>> p1.vel(N)
+         10*N.x
+ 
++        Velocities will be automatically calculated if possible, otherwise a
++        ``ValueError`` will be returned. If it is possible to calculate
++        multiple different velocities from the relative points, the points
++        defined most directly relative to this point will be used. In the case
++        of inconsistent relative positions of points, incorrect velocities may
++        be returned. It is up to the user to define semi-relative reference
++        frames in the correct hierarchy.
++
++        >>> from sympy.physics.vector import dynamicsymbols
++        >>> q = dynamicsymbols('q')
++        >>> p2 = Point('p2')
++        >>> p3 = Point('p3')
++        >>> p3.set_pos(p1, q * N.x)
++        >>> p3.vel(N)
++        q'*N.x
++
+         """
+ 
+         _check_frame(frame)
+-        if not (frame in self._vel_dict):
+-            raise ValueError('Velocity of point ' + self.name + ' has not been'
+-                             ' defined in ReferenceFrame ' + frame.name)
+-        return self._vel_dict[frame]
++        if frame in self._vel_dict:
++            return self._vel_dict[frame]
++        # The velocity of this point is not known, but it may be calculated
++        # from the velocity of a point, whose position relative to this point
++        # is known, if that velocity is known. The point closest to this point
++        # in the graph of the position relationships is used.
++        for other in self._position_related_points():
++            if other is self:
++                continue
++            if frame in other._vel_dict:
++                return other._vel_dict[frame] + self.pos_from(other).dt(frame)
++        # The velocity of none of the related points is known. In this case the
++        # points are treated as being stationary in the given frame, so the
++        # velocity is the time derivative of the position vector relative to
++        # the most distant related point.
++        other = self._position_related_points(farthest=True)
++        if other is not None:
++            return self.pos_from(other).dt(frame)
++        raise ValueError('Velocity of point ' + self.name + ' has not been'
++                         ' defined in ReferenceFrame ' + frame.name)
++
++    def _position_related_points(self, farthest=False):
++        """Returns the point, or points, that are connected to this point
++        through position relationships.
++
++        If ``farthest`` is False, the points are returned in a list, ordered
++        from the closest to the furthest from this point, starting with this
++        point itself. If ``farthest`` is True, only the most distant point is
++        returned, or None if no point is connected to this point.
++
++        """
++        order = [self]
++        visited = {self}
++        for point in order:
++            for other in point._pos_dict.keys():
++                if other in visited:
++                    continue
++                visited.add(other)
++                order.append(other)
++        if farthest:
++            return order[-1] if len(order) > 1 else None
++        return order
+ 
+     def partial_velocity(self, frame, *gen_speeds):
+         """Returns the partial velocities of the linear velocity vector of this

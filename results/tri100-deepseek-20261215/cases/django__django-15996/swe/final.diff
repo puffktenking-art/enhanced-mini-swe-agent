@@ -1,0 +1,65 @@
+diff --git a/django/db/migrations/serializer.py b/django/db/migrations/serializer.py
+index 38da1e6..c48a860 100644
+--- a/django/db/migrations/serializer.py
++++ b/django/db/migrations/serializer.py
+@@ -125,11 +125,33 @@ class EnumSerializer(BaseSerializer):
+     def serialize(self):
+         enum_class = self.value.__class__
+         module = enum_class.__module__
++        if isinstance(self.value, enum.Flag) and self.value._name_ is None:
++            # A combination of flags that doesn't have a name of its own.
++            return self._serialize_flag_combination(module, enum_class)
+         return (
+             "%s.%s[%r]" % (module, enum_class.__qualname__, self.value.name),
+             {"import %s" % module},
+         )
+ 
++    def _serialize_flag_combination(self, module, enum_class):
++        flags, _ = enum._decompose(enum_class, self.value.value)
++        strings = []
++        combined = 0
++        for flag in flags:
++            if flag.name is None:
++                continue
++            strings.append("%s.%s[%r]" % (module, enum_class.__qualname__, flag.name))
++            combined |= flag.value
++        if not strings or combined != self.value.value:
++            # The value can't be rebuilt from the named flags, e.g. it's the
++            # zero value of a Flag class without a zero member, or it holds
++            # flags that aren't members of the enumeration.
++            return (
++                "%s.%s(%r)" % (module, enum_class.__qualname__, self.value.value),
++                {"import %s" % module},
++            )
++        return " | ".join(strings), {"import %s" % module}
++
+ 
+ class FloatSerializer(BaseSimpleSerializer):
+     def serialize(self):
+diff --git a/docs/releases/4.2.txt b/docs/releases/4.2.txt
+index d7e40f6..bdbea28 100644
+--- a/docs/releases/4.2.txt
++++ b/docs/releases/4.2.txt
+@@ -192,7 +192,8 @@ Management Commands
+ Migrations
+ ~~~~~~~~~~
+ 
+-* ...
++* The migrations autodetector now supports the serialization of combinations
++  of :class:`enum.Flag` members (e.g. ``re.IGNORECASE | re.UNICODE``).
+ 
+ Models
+ ~~~~~~
+diff --git a/docs/topics/migrations.txt b/docs/topics/migrations.txt
+index cf3451a..5cb34ac 100644
+--- a/docs/topics/migrations.txt
++++ b/docs/topics/migrations.txt
+@@ -739,7 +739,7 @@ Django can serialize the following:
+ - ``datetime.date``, ``datetime.time``, and ``datetime.datetime`` instances
+   (include those that are timezone-aware)
+ - ``decimal.Decimal`` instances
+-- ``enum.Enum`` instances
++- ``enum.Enum`` instances, including combinations of ``enum.Flag`` members
+ - ``uuid.UUID`` instances
+ - :func:`functools.partial` and :class:`functools.partialmethod` instances
+   which have serializable ``func``, ``args``, and ``keywords`` values.

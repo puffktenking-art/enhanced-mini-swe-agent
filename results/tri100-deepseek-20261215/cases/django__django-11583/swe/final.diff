@@ -1,0 +1,36 @@
+diff --git a/django/utils/autoreload.py b/django/utils/autoreload.py
+index 25c3b44..3343f65 100644
+--- a/django/utils/autoreload.py
++++ b/django/utils/autoreload.py
+@@ -143,6 +143,11 @@ def iter_modules_and_files(modules, extra_files):
+             # The module could have been removed, don't fail loudly if this
+             # is the case.
+             continue
++        except ValueError as e:
++            # Path.resolve() may raise an error on a bad path. For example,
++            # a path containing a null byte.
++            logger.error('Error while resolving %s: %s', path, e)
++            continue
+         results.add(resolved_path)
+     return frozenset(results)
+ 
+@@ -187,7 +192,7 @@ def sys_path_directories():
+         path = Path(path)
+         try:
+             resolved_path = path.resolve(strict=True).absolute()
+-        except FileNotFoundError:
++        except (FileNotFoundError, ValueError):
+             continue
+         # If the path is a file (like a zip file), watch the parent directory.
+         if resolved_path.is_file():
+diff --git a/docs/releases/2.2.4.txt b/docs/releases/2.2.4.txt
+index 0ad92f4..d1cbafc 100644
+--- a/docs/releases/2.2.4.txt
++++ b/docs/releases/2.2.4.txt
+@@ -18,3 +18,6 @@ Bugfixes
+   :class:`~django.contrib.postgres.fields.DateRangeField` or
+   :class:`~django.contrib.postgres.fields.DateTimeRangeField`, if the right
+   hand side of an expression is the same type (:ticket:`30621`).
++
++* Fixed a ``ValueError`` crash in the ``StatReloader`` if the ``Path``
++  of a watched file couldn't be resolved (:ticket:`30496`).

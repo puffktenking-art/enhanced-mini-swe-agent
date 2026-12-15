@@ -1,0 +1,15 @@
+diff --git a/sphinx/ext/autodoc/importer.py b/sphinx/ext/autodoc/importer.py
+index 477aae2..c6cb339 100644
+--- a/sphinx/ext/autodoc/importer.py
++++ b/sphinx/ext/autodoc/importer.py
+@@ -310,6 +310,10 @@ def get_class_members(subject: Any, objpath: List[str], attrgetter: Callable
+                     if ns == qualname and name not in members:
+                         members[name] = ObjectMember(name, INSTANCEATTR, class_=cls,
+                                                      docstring='\n'.join(docstring))
++                    elif ns == qualname and members[name].docstring is None:
++                        # attach docstring to the annotation only member
++                        members[name] = ObjectMember(name, INSTANCEATTR, class_=cls,
++                                                     docstring='\n'.join(docstring))
+             except (AttributeError, PycodeError):
+                 pass
+     except AttributeError:

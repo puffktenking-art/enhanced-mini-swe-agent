@@ -1,0 +1,32 @@
+--- a/django/core/management/commands/inspectdb.py
++++ b/django/core/management/commands/inspectdb.py
+@@ -133,6 +133,7 @@
+                 known_models.append(table2model(table_name))
+                 used_column_names = []  # Holds column names used in the table so far
+                 column_to_field_name = {}  # Maps column names to names of model fields
++                related_names = []
+                 for row in table_description:
+                     comment_notes = (
+                         []
+@@ -170,6 +171,8 @@
+                             rel_type = "OneToOneField"
+                         else:
+                             rel_type = "ForeignKey"
++                            if ref_db_table == table_name:
++                                extra_params["related_name"] = att_name
+                             ref_pk_column = (
+                                 connection.introspection.get_primary_key_column(
+                                     cursor, ref_db_table
+@@ -182,6 +185,12 @@
+                             if ref_db_table == table_name
+                             else table2model(ref_db_table)
+                         )
++                        if rel_to == "self":
++                            related_name = att_name
++                            if related_name in related_names:
++                                extra_params["related_name"] = related_name
++                            else:
++                                related_names.append(related_name)
+                         if rel_to in known_models:
+                             field_type = "%s(%s" % (rel_type, rel_to)
+                         else:

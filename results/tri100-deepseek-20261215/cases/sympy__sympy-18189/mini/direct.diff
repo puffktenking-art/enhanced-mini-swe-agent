@@ -1,0 +1,30 @@
+diff --git a/sympy/solvers/diophantine.py b/sympy/solvers/diophantine.py
+index 6092e35..30fc7d4 100644
+--- a/sympy/solvers/diophantine.py
++++ b/sympy/solvers/diophantine.py
+@@ -139,6 +139,15 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
+     >>> diophantine(eq, permute=True)
+     {(-3, -2), (-3, 2), (-2, -3), (-2, 3), (2, -3), (2, 3), (3, -2), (3, 2)}
+ 
++    The solutions are arranged in the order of the variables given in
++    ``syms`` (if it is given) or in the alphabetically sorted order of the
++    variables (otherwise):
++
++    >>> diophantine(eq, syms=(b, a))
++    {(3, 2)}
++    >>> diophantine(eq, syms=(b, a), permute=True)
++    {(-3, -2), (-3, 2), (-2, -3), (-2, 3), (2, -3), (2, 3), (3, -2), (3, 2)}
++
+     Details
+     =======
+ 
+@@ -182,7 +191,8 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
+             if syms != var:
+                 dict_sym_index = dict(zip(syms, range(len(syms))))
+                 return {tuple([t[dict_sym_index[i]] for i in var])
+-                            for t in diophantine(eq, param)}
++                            for t in diophantine(eq, param,
++                                                 permute=permute)}
+         n, d = eq.as_numer_denom()
+         if n.is_number:
+             return set()

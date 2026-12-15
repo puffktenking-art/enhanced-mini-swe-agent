@@ -1,0 +1,21 @@
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -2261,10 +2261,15 @@
+     The 'default' param is used to indicate which way no prefix (or a '+'
+     prefix) should sort. The '-' prefix always sorts the opposite way.
+     """
+-    dirn = ORDER_DIR[default]
++    if default in ORDER_DIR:
++        dirn = ORDER_DIR[default]
++    elif default in ('ASC', 'DESC'):
++        dirn = default
++    else:
++        raise ValueError("Invalid order direction: %r" % default)
+     if field[0] == '-':
+-        return field[1:], dirn[1]
+-    return field, dirn[0]
++        return field[1:], 'ASC' if dirn == 'DESC' else 'DESC'
++    return field, dirn
+ 
+ 
+ def add_to_dict(data, key, value):

@@ -1,0 +1,101 @@
+diff --git a/sympy/matrices/common.py b/sympy/matrices/common.py
+index 379a291..5c373dd 100644
+--- a/sympy/matrices/common.py
++++ b/sympy/matrices/common.py
+@@ -1973,6 +1973,35 @@ def __div__(self, other):
+ 
+     @call_highest_priority('__rmatmul__')
+     def __matmul__(self, other):
++        """Returns self @ other = self * other, but only if other is a matrix
++
++        Examples
++        ========
++
++        >>> from sympy import Matrix
++
++        >>> A = Matrix([[1, 2], [3, 4]])
++        >>> B = Matrix([[2, 3], [1, 2]])
++        >>> A @ B
++        Matrix([
++        [ 4,  7],
++        [10, 17]])
++
++        Use ``*`` for scalar multiplication:
++
++        >>> 2 * B
++        Matrix([
++        [4, 6],
++        [2, 4]])
++        >>> 2 @ B
++        Traceback (most recent call last):
++        ...
++        TypeError: Scalar operands are not allowed, use '*' instead
++
++        """
++        if not _is_matrix_like(other):
++            raise TypeError(
++                "Scalar operands are not allowed, use '*' instead")
+         return self.__mul__(other)
+ 
+     @call_highest_priority('__rmul__')
+@@ -2068,6 +2097,16 @@ def __radd__(self, other):
+ 
+     @call_highest_priority('__matmul__')
+     def __rmatmul__(self, other):
++        """Returns other @ self = other * self, but only if other is a matrix
++
++        See Also
++        ========
++
++        __matmul__
++        """
++        if not _is_matrix_like(other):
++            raise TypeError(
++                "Scalar operands are not allowed, use '*' instead")
+         return self.__rmul__(other)
+ 
+     @call_highest_priority('__mul__')
+@@ -2274,6 +2313,15 @@ def _matrixify(mat):
+     return mat
+ 
+ 
++def _is_matrix_like(mat):
++    """Return True if `mat` is a matrix or is matrix-like (e.g. a numpy
++    array) so that it makes sense to use it in a matrix multiplication."""
++    mat = _matrixify(mat)
++    if getattr(mat, 'is_Matrix', False):
++        return True
++    return bool(getattr(mat, 'is_MatrixLike', False))
++
++
+ def a2idx(j, n=None):
+     """Return integer after making positive and validating against n."""
+     if type(j) is not int:
+diff --git a/sympy/matrices/expressions/matexpr.py b/sympy/matrices/expressions/matexpr.py
+index 9262713..0c2d599 100644
+--- a/sympy/matrices/expressions/matexpr.py
++++ b/sympy/matrices/expressions/matexpr.py
+@@ -110,8 +110,10 @@ def __mul__(self, other):
+         return MatMul(self, other).doit()
+ 
+     @_sympifyit('other', NotImplemented)
+-    @call_highest_priority('__rmul__')
++    @call_highest_priority('__rmatmul__')
+     def __matmul__(self, other):
++        if not getattr(other, 'is_Matrix', False):
++            raise TypeError("Scalar operands are not allowed, use '*' instead")
+         return MatMul(self, other).doit()
+ 
+     @_sympifyit('other', NotImplemented)
+@@ -120,8 +122,10 @@ def __rmul__(self, other):
+         return MatMul(other, self).doit()
+ 
+     @_sympifyit('other', NotImplemented)
+-    @call_highest_priority('__mul__')
++    @call_highest_priority('__matmul__')
+     def __rmatmul__(self, other):
++        if not getattr(other, 'is_Matrix', False):
++            raise TypeError("Scalar operands are not allowed, use '*' instead")
+         return MatMul(other, self).doit()
+ 
+     @_sympifyit('other', NotImplemented)

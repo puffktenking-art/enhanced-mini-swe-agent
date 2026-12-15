@@ -1,0 +1,13 @@
+--- a/sympy/functions/elementary/complexes.py
++++ b/sympy/functions/elementary/complexes.py
+@@ -384,6 +384,10 @@
+     def _sage_(self):
+         import sage.all as sage
+         return sage.sgn(self.args[0]._sage_())
++
++    def _eval_rewrite_as_Abs(self, arg, **kwargs):
++        if fuzzy_not(arg.is_zero):
++            return arg / Abs(arg)
+ 
+     def _eval_rewrite_as_Piecewise(self, arg, **kwargs):
+         if arg.is_extended_real:

@@ -1,0 +1,28 @@
+diff --git a/sympy/functions/elementary/complexes.py b/sympy/functions/elementary/complexes.py
+index 7fda459..444546d 100644
+--- a/sympy/functions/elementary/complexes.py
++++ b/sympy/functions/elementary/complexes.py
+@@ -278,6 +278,13 @@ class sign(Function):
+     >>> _.evalf()
+     0.707106781186548 + 0.707106781186548*I
+ 
++    The sign can be expressed in terms of the absolute value:
++
++    >>> from sympy import Abs
++    >>> from sympy.abc import x
++    >>> sign(x).rewrite(Abs)
++    x/Abs(x)
++
+     See Also
+     ========
+ 
+@@ -385,6 +392,9 @@ def _sage_(self):
+         import sage.all as sage
+         return sage.sgn(self.args[0]._sage_())
+ 
++    def _eval_rewrite_as_Abs(self, arg, **kwargs):
++        return arg/Abs(arg)
++
+     def _eval_rewrite_as_Piecewise(self, arg, **kwargs):
+         if arg.is_extended_real:
+             return Piecewise((1, arg > 0), (-1, arg < 0), (0, True))

@@ -1,0 +1,10 @@
+{
+  "ok": false,
+  "direct": false,
+  "reason": "empty",
+  "report": null,
+  "applied": null,
+  "rejection": null,
+  "target_failed": null,
+  "regressions": null
+}

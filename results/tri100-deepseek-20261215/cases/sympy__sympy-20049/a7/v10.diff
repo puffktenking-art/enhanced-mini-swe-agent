@@ -1,0 +1,34 @@
+--- a/sympy/physics/vector/point.py
++++ b/sympy/physics/vector/point.py
+@@ -518,10 +518,27 @@
+         """
+ 
+         _check_frame(frame)
+-        if not (frame in self._vel_dict):
+-            raise ValueError('Velocity of point ' + self.name + ' has not been'
+-                             ' defined in ReferenceFrame ' + frame.name)
+-        return self._vel_dict[frame]
++        if frame in self._vel_dict:
++            return self._vel_dict[frame]
++        # If the position of this point is known relative to a point whose
++        # velocity is known, the velocity follows by time differentiation.
++        # Look for a path through the position graph that avoids the point
++        # whose velocity is needed (which is not stored as zero).
++        if self._pos_dict:
++            for point in self._pos_dict:
++                if point._has_vel(frame, self):
++                    return ((self.pos_from(point) + point.vel(frame)).dt(frame))
++        raise ValueError('Velocity of point ' + self.name + ' has not been'
++                         ' defined in ReferenceFrame ' + frame.name)
++
++    def _has_vel(self, frame, ori):
++        if frame in self._vel_dict:
++            return True
++        if self is ori or not self._pos_dict:
++            return False
++        if self._pos_dict.keys() & ori._pos_dict.keys():
++            return True
++        return False
+ 
+     def partial_velocity(self, frame, *gen_speeds):
+         """Returns the partial velocities of the linear velocity vector of this

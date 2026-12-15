@@ -1,0 +1,58 @@
+diff --git a/django/core/checks/model_checks.py b/django/core/checks/model_checks.py
+index 5c2266c..de0b45c 100644
+--- a/django/core/checks/model_checks.py
++++ b/django/core/checks/model_checks.py
+@@ -5,6 +5,7 @@ from itertools import chain
+ 
+ from django.apps import apps
+ from django.core.checks import Error, Tags, register
++from django.db import connections, router
+ 
+ 
+ @register(Tags.models)
+@@ -19,7 +20,7 @@ def check_all_models(app_configs=None, **kwargs):
+         models = chain.from_iterable(app_config.get_models() for app_config in app_configs)
+     for model in models:
+         if model._meta.managed and not model._meta.proxy:
+-            db_table_models[model._meta.db_table].append(model._meta.label)
++            db_table_models[model._meta.db_table].append(model)
+         if not inspect.ismethod(model.check):
+             errors.append(
+                 Error(
+@@ -35,16 +36,26 @@ def check_all_models(app_configs=None, **kwargs):
+             indexes[model_index.name].append(model._meta.label)
+         for model_constraint in model._meta.constraints:
+             constraints[model_constraint.name].append(model._meta.label)
+-    for db_table, model_labels in db_table_models.items():
+-        if len(model_labels) != 1:
+-            errors.append(
+-                Error(
+-                    "db_table '%s' is used by multiple models: %s."
+-                    % (db_table, ', '.join(db_table_models[db_table])),
+-                    obj=db_table,
+-                    id='models.E028',
+-                )
+-            )
++    for db_table, models in db_table_models.items():
++        if len(models) != 1:
++            # Models can share a table name if they're routed to different
++            # databases, so only report a clash when two models end up in the
++            # same database.
++            for connection in connections.all():
++                db_models = [
++                    model for model in models
++                    if router.allow_migrate_model(connection.alias, model)
++                ]
++                if len(db_models) > 1:
++                    errors.append(
++                        Error(
++                            "db_table '%s' is used by multiple models: %s."
++                            % (db_table, ', '.join(model._meta.label for model in models)),
++                            obj=db_table,
++                            id='models.E028',
++                        )
++                    )
++                    break
+     for index_name, model_labels in indexes.items():
+         if len(model_labels) > 1:
+             model_labels = set(model_labels)

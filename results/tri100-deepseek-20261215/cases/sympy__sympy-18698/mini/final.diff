@@ -1,0 +1,36 @@
+diff --git a/sympy/polys/polytools.py b/sympy/polys/polytools.py
+index c9e77a9..ee37d4c 100644
+--- a/sympy/polys/polytools.py
++++ b/sympy/polys/polytools.py
+@@ -5995,6 +5995,31 @@ def _generic_factor_list(expr, gens, args, method):
+                     f, _ = _poly_from_expr(f, _opt)
+                     factors[i] = (f, k)
+ 
++        if method == 'sqf':
++            # Square-free factors with the same (non-trivial) multiplicity
++            # should be combined into a single polynomial, e.g. the
++            # product (x - 2)**3*(x - 3)**3 must give (x**2 - 5*x + 6, 3)
++            # instead of two separate factors of multiplicity 3.  The
++            # combined polynomial might not be square-free, so decompose
++            # it again and scale the multiplicities accordingly.
++            def _combine_sqf(factors):
++                groups = {}
++                result = []
++                for f, k in factors:
++                    if k == 1:
++                        result.append((f, k))
++                    else:
++                        if k in groups:
++                            groups[k] = groups[k]*f
++                        else:
++                            groups[k] = f
++                for k, g in groups.items():
++                    _, sub = g.sqf_list()
++                    result.extend((h, m*k) for h, m in sub)
++                return result
++            fp = _combine_sqf(fp)
++            fq = _combine_sqf(fq)
++
+         fp = _sorted_factors(fp, method)
+         fq = _sorted_factors(fq, method)
+ 

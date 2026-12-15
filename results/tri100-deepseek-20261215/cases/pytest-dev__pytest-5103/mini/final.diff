@@ -1,0 +1,75 @@
+diff --git a/src/_pytest/assertion/rewrite.py b/src/_pytest/assertion/rewrite.py
+index 2903b89..62ae362 100644
+--- a/src/_pytest/assertion/rewrite.py
++++ b/src/_pytest/assertion/rewrite.py
+@@ -811,6 +811,70 @@ class AssertionRewriter(ast.NodeVisitor):
+         res = self.assign(node)
+         return res, self.explanation_param(self.display(res))
+ 
++    def _visit_any_all_assert(self, assert_, call, comprehension):
++        """Rewrite ``assert all(comp)``/``assert any(comp)`` as a loop.
++
++        Unrolling the comprehension into a plain ``for`` loop means the
++        failure report can show the element for which the predicate failed,
++        instead of the repr of a generator object (or of the list of all
++        results) which is not very useful.  See issue #5062.
++        """
++        name = call.func.id
++        is_all = name == "all"
++        generator = comprehension.generators[0]
++
++        # `@py_assert0` holds the outcome of the whole `all`/`any` call.
++        res_var = self.variable()
++
++        # Optimistic start: `all` holds until a falsy element is found and
++        # `any` holds once a truthy element is found.
++        self.statements.append(
++            ast.Assign([ast.Name(res_var, ast.Store())], _NameConstant(is_all))
++        )
++
++        # Build the predicate, reusing the regular visitor machinery so that
++        # the explanation of the offending element stays detailed.
++        self.push_format_context()
++        elt_res, elt_expl = self.visit(comprehension.elt)
++        elt_statements = self.statements[1:]
++        del self.statements[1:]
++        # The element explanation is formatted lazily, when the assertion
++        # actually fails (i.e. while the loop variable still holds the
++        # offending element).
++        n_failure_statements = len(self.on_failure)
++        msg = self.pop_format_context(ast.Str("assert " + elt_expl))
++        format_statements = self.on_failure[n_failure_statements:]
++        del self.on_failure[n_failure_statements:]
++
++        fmt = self.helper("_format_explanation", msg)
++        exc = ast_Call(ast.Name("AssertionError", ast.Load()), [fmt], [])
++        if sys.version_info[0] >= 3:
++            raise_ = ast.Raise(exc, None)
++        else:
++            raise_ = ast.Raise(exc, None, None)
++
++        if is_all:
++            # The offending element is one where the predicate is falsy.
++            offender_cond = ast.UnaryOp(ast.Not(), elt_res)
++        else:
++            # The offending element is one where the predicate is truthy.
++            offender_cond = elt_res
++
++        on_offender = format_statements + [
++            ast.Assign([ast.Name(res_var, ast.Store())], _NameConstant(not is_all)),
++            raise_,
++        ]
++        loop_body = elt_statements + [ast.If(offender_cond, on_offender, [])]
++        loop_body += self._comprehension_guards(generator, loop_body)
++        self.statements.append(
++            ast.For(
++                target=generator.target,
++                iter=generator.iter,
++                body=loop_body,
++                orelse=[],
++            )
++        )
++        return ast.Name(res_var, ast.Load())
+     def visit_Assert(self, assert_):
+         """Return the AST statements to replace the ast.Assert instance.
+ 

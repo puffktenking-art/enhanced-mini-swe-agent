@@ -1,0 +1,14 @@
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -919,6 +919,11 @@
+     def none(self):
+         """Return an empty QuerySet."""
+         clone = self._chain()
++        if clone.query.combinator:
++            clone.query = clone.query.clone()
++            clone.query.combined_queries = ()
++            clone.query.combinator = None
++            clone.query.combinator_all = False
+         clone.query.set_empty()
+         return clone
+ 

@@ -1,0 +1,20 @@
+--- a/sympy/solvers/diophantine.py
++++ b/sympy/solvers/diophantine.py
+@@ -342,7 +342,16 @@
+                 permuted_sign = set(lst)
+                 final_soln.update(permuted_sign)
+             elif do_permute_signs_var:
+-                permuted_sign_var = set(signed_permutations(sol))
++                from sympy.utilities.iterables import permutations
++                from itertools import product
++                permuted_sign_var = set(
++                    tuple(p) for p in permutations(sol)
++                )
++                permuted_sign_var = set(
++                    tuple(s*i for s, i in zip(signs, p))
++                    for p in permuted_sign_var
++                    for signs in product((-1, 1), repeat=len(sol))
++                )
+                 final_soln.update(permuted_sign_var)
+             else:
+                 final_soln.add(sol)

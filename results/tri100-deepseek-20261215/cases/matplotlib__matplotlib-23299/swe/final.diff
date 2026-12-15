@@ -1,0 +1,32 @@
+diff --git a/lib/matplotlib/__init__.py b/lib/matplotlib/__init__.py
+index c268a56..e531f26 100644
+--- a/lib/matplotlib/__init__.py
++++ b/lib/matplotlib/__init__.py
+@@ -1087,6 +1087,14 @@ def rc_context(rc=None, fname=None):
+              plt.plot(x, y)  # uses 'print.rc'
+ 
+     """
++    # The "auto" backend sentinel, if any, is resolved on the first access to
++    # rcParams["backend"], and switch_backend() closes all figures when doing
++    # so.  Resolution is thus a one-way operation, so we keep track of it and
++    # do not restore the sentinel if it has been resolved meanwhile (restoring
++    # it would trigger another backend switch, closing all figures, the next
++    # time the backend is queried).
++    sentinel = rcsetup._auto_backend_sentinel
++    default_backend = dict.__getitem__(rcParamsDefault, "backend")
+     orig = rcParams.copy()
+     try:
+         if fname:
+@@ -1096,6 +1104,12 @@ def rc_context(rc=None, fname=None):
+         yield
+     finally:
+         dict.update(rcParams, orig)  # Revert to the original rcs.
++        if (dict.__getitem__(rcParams, "backend") is sentinel
++                and default_backend is sentinel
++                and dict.__getitem__(rcParamsDefault, "backend")
++                is not sentinel):
++            dict.__setitem__(rcParams, "backend",
++                             dict.__getitem__(rcParamsDefault, "backend"))
+ 
+ 
+ def use(backend, *, force=True):

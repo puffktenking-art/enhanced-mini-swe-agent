@@ -1,0 +1,40 @@
+--- a/pylint/reporters/text.py
++++ b/pylint/reporters/text.py
+@@ -15,6 +15,7 @@
+ import sys
+ import warnings
+ from dataclasses import asdict, fields
++from string import Formatter
+ from typing import TYPE_CHECKING, Dict, NamedTuple, Optional, TextIO, cast, overload
+ 
+ from pylint.message import Message
+@@ -174,15 +175,23 @@
+         # Set template to the currently selected template
+         self._template = template
+ 
+-        # Check to see if all parameters in the template are attributes of the Message
+-        arguments = re.findall(r"\{(.+?)(:.*)?\}", template)
+-        for argument in arguments:
+-            if argument[0] not in MESSAGE_FIELDS:
++        # Check to see if all parameters in the template are attributes of the Message.
++        # Only match single braces so escaped braces (e.g. ``{{ ... }}``) are preserved.
++        arguments = Formatter().parse(template)
++        for _, field_name, _, _ in arguments:
++            if field_name is None:
++                continue
++            argument = field_name.split(".")[0].split("[")[0]
++            if argument and argument not in MESSAGE_FIELDS:
+                 warnings.warn(
+-                    f"Don't recognize the argument '{argument[0]}' in the --msg-template. "
++                    f"Don't recognize the argument '{argument}' in the --msg-template. "
+                     "Are you sure it is supported on the current version of pylint?"
+                 )
+-                template = re.sub(r"\{" + argument[0] + r"(:.*?)?\}", "", template)
++                template = re.sub(
++                    r"(?<!\{)\{" + re.escape(field_name) + r"(:[^}]*)?\}(?!\})",
++                    "",
++                    template,
++                )
+         self._fixed_template = template
+ 
+     def write_message(self, msg: Message) -> None:

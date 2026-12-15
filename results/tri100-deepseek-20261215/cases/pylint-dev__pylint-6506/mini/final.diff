@@ -1,0 +1,29 @@
+diff --git a/ChangeLog b/ChangeLog
+index 98d71e9..9cef216 100644
+--- a/ChangeLog
++++ b/ChangeLog
+@@ -287,6 +287,11 @@ Release date: TBA
+ 
+   Relates to #6493
+ 
++* Fixed a crash (traceback) when an unrecognized option was passed on the command
++  line. Pylint now prints a usage message to stderr and exits instead.
++
++  Closes #6546
++
+ ..
+   Insert your changelog randomly, it will reduce merge conflicts
+   (Ie. not necessarily at the end)
+diff --git a/pylint/config/config_initialization.py b/pylint/config/config_initialization.py
+index 24e453a..a60fe2b 100644
+--- a/pylint/config/config_initialization.py
++++ b/pylint/config/config_initialization.py
+@@ -82,7 +82,7 @@ def _config_initialization(
+     if unrecognized_options:
+         msg = ", ".join(unrecognized_options)
+         linter.add_message("unrecognized-option", line=0, args=msg)
+-        raise _UnrecognizedOptionError(options=unrecognized_options)
++        linter._arg_parser.error(f"Unrecognized option found: {msg}")
+ 
+     # Set the current module to configuration as we don't know where
+     # the --load-plugins key is coming from

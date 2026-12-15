@@ -1,0 +1,15 @@
+--- a/django/template/autoreload.py
++++ b/django/template/autoreload.py
+@@ -19,7 +19,11 @@
+         if not isinstance(backend, DjangoTemplates):
+             continue
+ 
+-        items.update(cwd / to_path(dir) for dir in backend.engine.dirs)
++        items.update(
++            cwd / to_path(dir)
++            for dir in backend.engine.dirs
++            if not is_django_path(dir)
++        )
+ 
+         for loader in backend.engine.template_loaders:
+             if not hasattr(loader, 'get_dirs'):

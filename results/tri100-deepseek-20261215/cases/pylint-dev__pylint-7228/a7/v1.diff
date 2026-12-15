@@ -1,0 +1,25 @@
+--- a/pylint/config/argument.py
++++ b/pylint/config/argument.py
+@@ -99,11 +99,21 @@
+     return version
+ 
+ 
++def _regexp_transformer(value: str) -> Pattern[str]:
++    """Transforms a regular expression, falling back to a literal pattern on error."""
++    try:
++        return re.compile(value)
++    except re.error:
++        # If the regex is invalid, escape it so it is treated as a literal
++        # (e.g. patterns using the regex module syntax like ``\\p{Han}``).
++        return re.compile(re.escape(value))
++
++
+ def _regexp_csv_transfomer(value: str) -> Sequence[Pattern[str]]:
+     """Transforms a comma separated list of regular expressions."""
+     patterns: list[Pattern[str]] = []
+     for pattern in _csv_transformer(value):
+-        patterns.append(re.compile(pattern))
++        patterns.append(_regexp_transformer(pattern))
+     return patterns
+ 
+ 

@@ -1,0 +1,35 @@
+diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py
+index 2154a46..622938f 100644
+--- a/django/urls/resolvers.py
++++ b/django/urls/resolvers.py
+@@ -17,6 +17,7 @@ from django.conf import settings
+ from django.core.checks import Error, Warning
+ from django.core.checks.urls import check_resolver
+ from django.core.exceptions import ImproperlyConfigured, ViewDoesNotExist
++from django.http import Http404
+ from django.utils.datastructures import MultiValueDict
+ from django.utils.functional import cached_property
+ from django.utils.http import RFC3986_SUBDELIMS, escape_leading_slashes
+@@ -260,6 +261,8 @@ class RoutePattern(CheckURLMixin):
+                     kwargs[key] = converter.to_python(value)
+                 except ValueError:
+                     return None
++                except Http404:
++                    return None
+             return path[match.end():], (), kwargs
+         return None
+ 
+diff --git a/docs/topics/http/urls.txt b/docs/topics/http/urls.txt
+index ed7257d..ea8222e 100644
+--- a/docs/topics/http/urls.txt
++++ b/docs/topics/http/urls.txt
+@@ -148,7 +148,8 @@ A converter is a class that includes the following:
+   string into the type that should be passed to the view function. It should
+   raise ``ValueError`` if it can't convert the given value. A ``ValueError`` is
+   interpreted as no match and as a consequence a 404 response is sent to the
+-  user.
++  user. Similarly, raising ``Http404`` is also interpreted as no match, and
++  gives the same response as ``ValueError``.
+ 
+ * A ``to_url(self, value)`` method, which handles converting the Python type
+   into a string to be used in the URL.

@@ -1,0 +1,14 @@
+--- a/sympy/solvers/polysys.py
++++ b/sympy/solvers/polysys.py
+@@ -239,8 +239,9 @@
+                 return None
+ 
+         univariate = list(filter(_is_univariate, basis))
+-
+-        if len(univariate) == 1:
++        zero_dim = len(univariate) == 1 and len(gens) == 1
++
++        if zero_dim:
+             f = univariate.pop()
+         else:
+             raise NotImplementedError(filldedent('''

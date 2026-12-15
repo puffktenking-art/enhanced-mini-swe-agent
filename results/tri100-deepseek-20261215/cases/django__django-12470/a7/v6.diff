@@ -1,0 +1,23 @@
+--- a/django/db/models/sql/constants.py
++++ b/django/db/models/sql/constants.py
+@@ -21,6 +21,7 @@
+     'ASC': ('ASC', 'DESC'),
+     'DESC': ('DESC', 'ASC'),
+ }
++# NOTE: temporary marker
+ 
+ # SQL join types.
+ INNER = 'INNER JOIN'
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -2263,8 +2263,8 @@
+     """
+     dirn = ORDER_DIR[default]
+     if field[0] == '-':
+-        return field[1:], dirn[1]
+-    return field, dirn[0]
++        return field[1:], 'DESC' if dirn == 'ASC' else 'ASC'
++    return field, dirn
+ 
+ 
+ def add_to_dict(data, key, value):

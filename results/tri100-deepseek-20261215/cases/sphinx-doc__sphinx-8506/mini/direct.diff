@@ -1,0 +1,49 @@
+diff --git a/CHANGES b/CHANGES
+index 2aea319..7277400 100644
+--- a/CHANGES
++++ b/CHANGES
+@@ -52,6 +52,8 @@ Bugs fixed
+   is decorated
+ * #8434: autodoc: :confval:`autodoc_type_aliases` does not effect to variables
+   and attributes
++* #8489: std domain: :rst:dir:`option` directive raises a warning for unusual
++  option syntax
+ * #8443: autodoc: autodata directive can't create document for PEP-526 based
+   type annotated variables
+ * #8443: autodoc: autoattribute directive can't create document for PEP-526
+diff --git a/sphinx/domains/std.py b/sphinx/domains/std.py
+index c87217c..f329769 100644
+--- a/sphinx/domains/std.py
++++ b/sphinx/domains/std.py
+@@ -43,7 +43,7 @@ logger = logging.getLogger(__name__)
+ 
+ 
+ # RE for option descriptions
+-option_desc_re = re.compile(r'((?:/|--|-|\+)?[^\s=[]+)(=?\s*.*)')
++option_desc_re = re.compile(r'((?:/|--|-|\+)?(?:\[[^\]\s]*\])?[^\s=\[]+)(=?\s*.*)')
+ # RE for grammar tokens
+ token_re = re.compile(r'`(\w+)`', re.U)
+ 
+@@ -189,14 +189,15 @@ class Cmdoption(ObjectDescription):
+         firstname = ''
+         for potential_option in sig.split(', '):
+             potential_option = potential_option.strip()
+-            m = option_desc_re.match(potential_option)
+-            if not m:
+-                logger.warning(__('Malformed option description %r, should '
+-                                  'look like "opt", "-opt args", "--opt args", '
+-                                  '"/opt args" or "+opt args"'), potential_option,
+-                               location=signode)
++            if not potential_option:
+                 continue
+-            optname, args = m.groups()
++            m = option_desc_re.match(potential_option)
++            if m:
++                optname, args = m.groups()
++            else:
++                # Accept any string as an option description, even if it does
++                # not look like a conventional option (refs: #8489).
++                optname, args = potential_option, ''
+             if count:
+                 signode += addnodes.desc_addname(', ', ', ')
+             signode += addnodes.desc_name(optname, optname)

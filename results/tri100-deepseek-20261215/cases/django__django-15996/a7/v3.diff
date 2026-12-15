@@ -1,0 +1,17 @@
+--- a/django/db/migrations/serializer.py
++++ b/django/db/migrations/serializer.py
+@@ -125,6 +125,14 @@
+     def serialize(self):
+         enum_class = self.value.__class__
+         module = enum_class.__module__
++        if isinstance(self.value, enum.Flag) and self.value.name is None:
++            return (
++                "|".join(
++                    "%s.%s[%r]" % (module, enum_class.__qualname__, member.name)
++                    for member, _ in enum._decompose(enum_class, self.value.value)
++                ),
++                {"import %s" % module},
++            )
+         return (
+             "%s.%s[%r]" % (module, enum_class.__qualname__, self.value.name),
+             {"import %s" % module},

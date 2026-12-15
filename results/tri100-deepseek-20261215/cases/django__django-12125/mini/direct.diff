@@ -1,0 +1,72 @@
+diff --git a/django/db/migrations/serializer.py b/django/db/migrations/serializer.py
+index 7d22695..5a956af 100644
+--- a/django/db/migrations/serializer.py
++++ b/django/db/migrations/serializer.py
+@@ -8,6 +8,7 @@ import math
+ import re
+ import types
+ import uuid
++from importlib import import_module
+ 
+ from django.conf import SettingsReference
+ from django.db import models
+@@ -90,7 +91,12 @@ class DeconstructableSerializer(BaseSerializer):
+ 
+     @staticmethod
+     def _serialize_path(path):
+-        module, name = path.rsplit(".", 1)
++        """
++        Serialize a dotted path to an object (e.g. "module.ClassName" or
++        "module.OuterClass.InnerClass") into a string and the imports needed
++        to make it available.
++        """
++        module, name = DeconstructableSerializer._get_module_and_name(path)
+         if module == "django.db.models":
+             imports = {"from django.db import models"}
+             name = "models.%s" % name
+@@ -99,6 +105,30 @@ class DeconstructableSerializer(BaseSerializer):
+             name = path
+         return name, imports
+ 
++    @staticmethod
++    def _get_module_and_name(path):
++        """
++        Split a dotted path into the (importable) module it belongs to and the
++        remaining attribute path. This accounts for nested classes, where the
++        object isn't a top-level attribute of its module, e.g.
++        "module.OuterClass.InnerClass" is split into ("module",
++        "OuterClass.InnerClass").
++        """
++        parts = path.split(".")
++        # Find the longest prefix that is an importable module, so that nested
++        # classes are correctly attributed to the module that defines them.
++        for index in range(len(parts) - 1, 0, -1):
++            candidate = ".".join(parts[:index])
++            try:
++                import_module(candidate)
++            except ImportError:
++                continue
++            return candidate, ".".join(parts[index:])
++        # Fall back to the previous behavior if no importable module prefix
++        # could be found.
++        module, _ = path.rsplit(".", 1)
++        return module, parts[-1]
++
+     def serialize(self):
+         return self.serialize_deconstructed(*self.value.deconstruct())
+ 
+@@ -269,7 +299,13 @@ class TypeSerializer(BaseSerializer):
+             if module == builtins.__name__:
+                 return self.value.__name__, set()
+             else:
+-                return "%s.%s" % (module, self.value.__name__), {"import %s" % module}
++                # Use __qualname__ to include enclosing classes for nested
++                # classes. Local classes (<locals> in __qualname__) aren't
++                # reachable by a dotted path, so fall back to __name__.
++                qualname = self.value.__qualname__
++                if "<locals>" in qualname:
++                    qualname = self.value.__name__
++                return "%s.%s" % (module, qualname), {"import %s" % module}
+ 
+ 
+ class UUIDSerializer(BaseSerializer):

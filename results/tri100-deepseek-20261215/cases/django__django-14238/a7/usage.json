@@ -1,0 +1,122 @@
+[
+  {
+    "call": 1,
+    "attempt": 1,
+    "signature": "0e41e0d62d0bd2c44048169a81d960a70cd2fcf32a1d4607605d02b7904dbf3c",
+    "model": "deepseek-flash",
+    "reported_model": "deepseek-flash",
+    "status": "completed",
+    "finish": "tool_calls",
+    "period": "peak",
+    "usage": {
+      "prompt_tokens": 2177,
+      "completion_tokens": 137,
+      "prompt_cache_hit_tokens": 2043
+    },
+    "bytes": 8121,
+    "estimate": 0.000216858,
+    "cny": 0.00144572,
+    "peak": 0.000216858,
+    "reserve": 0.005508299999999999,
+    "seconds": 0.875,
+    "headers": 0.344,
+    "tool_calls": 2,
+    "utc": "2026-12-15T06:17:07+00:00"
+  },
+  {
+    "call": 2,
+    "attempt": 2,
+    "signature": "ec8fafe6c9c3f175d9aab4218e161e8f5385d8161e56abb238522e97bf7bc481",
+    "model": "deepseek-flash",
+    "reported_model": "deepseek-flash",
+    "status": "completed",
+    "finish": "tool_calls",
+    "period": "peak",
+    "usage": {
+      "prompt_tokens": 2439,
+      "completion_tokens": 146,
+      "prompt_cache_hit_tokens": 2304
+    },
+    "bytes": 9030,
+    "estimate": 0.000229524,
+    "cny": 0.0015301599999999998,
+    "peak": 0.000229524,
+    "reserve": 0.005781,
+    "seconds": 0.813,
+    "headers": 0.282,
+    "tool_calls": 2,
+    "utc": "2026-12-15T06:17:07+00:00"
+  },
+  {
+    "call": 3,
+    "attempt": 3,
+    "signature": "2bfcdb0e2321c19402fec9a6c513858535d6b4f9f1544e2322c2ceed5bb2b706",
+    "model": "deepseek-flash",
+    "reported_model": "deepseek-flash",
+    "status": "completed",
+    "finish": "tool_calls",
+    "period": "peak",
+    "usage": {
+      "prompt_tokens": 3449,
+      "completion_tokens": 152,
+      "prompt_cache_hit_tokens": 2560
+    },
+    "bytes": 13048,
+    "estimate": 0.00046446000000000004,
+    "cny": 0.0030964,
+    "peak": 0.00046446000000000004,
+    "reserve": 0.006986399999999999,
+    "seconds": 0.953,
+    "headers": 0.359,
+    "tool_calls": 1,
+    "utc": "2026-12-15T06:17:08+00:00"
+  },
+  {
+    "call": 4,
+    "attempt": 4,
+    "signature": "0dbde7db429fd5626061700181bf553c34596fd3ac49094babc95b6b27a9fab8",
+    "model": "deepseek-flash",
+    "reported_model": "deepseek-flash",
+    "status": "completed",
+    "finish": "tool_calls",
+    "period": "peak",
+    "usage": {
+      "prompt_tokens": 3795,
+      "completion_tokens": 230,
+      "prompt_cache_hit_tokens": 3584
+    },
+    "bytes": 14304,
+    "estimate": 0.000360804,
+    "cny": 0.00240536,
+    "peak": 0.000360804,
+    "reserve": 0.007363199999999999,
+    "seconds": 1.156,
+    "headers": 0.188,
+    "tool_calls": 2,
+    "utc": "2026-12-15T06:17:10+00:00"
+  },
+  {
+    "call": 5,
+    "attempt": 5,
+    "signature": "9f33a4a28b0b2c2bcb5c61b9f358e76dda6ece11e02d3b6133eda883601b6f7d",
+    "model": "deepseek-flash",
+    "reported_model": "deepseek-flash",
+    "status": "completed",
+    "finish": "tool_calls",
+    "period": "peak",
+    "usage": {
+      "prompt_tokens": 4434,
+      "completion_tokens": 20,
+      "prompt_cache_hit_tokens": 3968
+    },
+    "bytes": 16672,
+    "estimate": 0.00018760799999999997,
+    "cny": 0.00125072,
+    "peak": 0.00018760799999999997,
+    "reserve": 0.0080736,
+    "seconds": 0.719,
+    "headers": 0.391,
+    "tool_calls": 1,
+    "utc": "2026-12-15T06:17:34+00:00"
+  }
+]

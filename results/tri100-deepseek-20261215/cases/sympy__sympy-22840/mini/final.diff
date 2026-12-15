@@ -1,0 +1,29 @@
+diff --git a/sympy/simplify/cse_main.py b/sympy/simplify/cse_main.py
+index d649dd0..5f4119f 100644
+--- a/sympy/simplify/cse_main.py
++++ b/sympy/simplify/cse_main.py
+@@ -567,6 +567,7 @@ def tree_cse(exprs, symbols, opt_subs=None, order='canonical', ignore=()):
+         Substitutions containing any Symbol from ``ignore`` will be ignored.
+     """
+     from sympy.matrices.expressions import MatrixExpr, MatrixSymbol, MatMul, MatAdd
++    from sympy.matrices.expressions.matexpr import MatrixElement
+     from sympy.polys.rootoftools import RootOf
+ 
+     if opt_subs is None:
+@@ -591,6 +592,16 @@ def _find_repeated(expr):
+                 excluded_symbols.add(expr)
+             return
+ 
++        if isinstance(expr, MatrixSymbol):
++            # A MatrixSymbol has non-Basic (Str) arguments and would
++            # otherwise be treated as a compound expression and extracted
++            # as a common subexpression whenever more than one of its
++            # elements appears (which is the normal case). It is really
++            # an atomic symbol, though, so skip it here. A MatrixElement
++            # is similarly a symbol-like object (``is_symbol`` is True)
++            # that should not be pulled out as a common subexpression.
++            return
++
+         if iterable(expr):
+             args = expr
+ 

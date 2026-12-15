@@ -1,0 +1,40 @@
+diff --git a/doc/whats_new/v0.20.rst b/doc/whats_new/v0.20.rst
+index 7e7d39d..0461ad7 100644
+--- a/doc/whats_new/v0.20.rst
++++ b/doc/whats_new/v0.20.rst
+@@ -290,6 +290,13 @@ Neighbors
+   warning when no neighbors are found for samples.  :issue:`9655` by
+   :user:`Andreas Bjerre-Nielsen <abjer>`.
+ 
++Preprocessing
++
++- Fixed a bug in :class:`preprocessing.LabelEncoder` where ``transform``
++  would fail with a ``TypeError`` when given an empty array and the encoder
++  had been fitted with non-numeric labels. :issue:`10902` by
++  :user:`Hanmin Qin <qinhanmin2014>`.
++
+ Feature Extraction
+ 
+ - Fixed a bug in :func:`feature_extraction.image.extract_patches_2d` which would
+diff --git a/sklearn/preprocessing/label.py b/sklearn/preprocessing/label.py
+index 61b8d4a..4941777 100644
+--- a/sklearn/preprocessing/label.py
++++ b/sklearn/preprocessing/label.py
+@@ -132,6 +132,8 @@ class LabelEncoder(BaseEstimator, TransformerMixin):
+             diff = np.setdiff1d(classes, self.classes_)
+             raise ValueError(
+                     "y contains previously unseen labels: %s" % str(diff))
++        if len(y) == 0:
++            return np.array([], dtype=int)
+         return np.searchsorted(self.classes_, y)
+ 
+     def inverse_transform(self, y):
+@@ -153,6 +155,8 @@ class LabelEncoder(BaseEstimator, TransformerMixin):
+             raise ValueError(
+                     "y contains previously unseen labels: %s" % str(diff))
+         y = np.asarray(y)
++        if len(y) == 0:
++            return np.array([], dtype=self.classes_.dtype)
+         return self.classes_[y]
+ 
+ 

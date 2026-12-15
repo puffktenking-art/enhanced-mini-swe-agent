@@ -1,0 +1,38 @@
+--- a/sympy/physics/vector/point.py
++++ b/sympy/physics/vector/point.py
+@@ -518,10 +518,31 @@
+         """
+ 
+         _check_frame(frame)
+-        if not (frame in self._vel_dict):
+-            raise ValueError('Velocity of point ' + self.name + ' has not been'
+-                             ' defined in ReferenceFrame ' + frame.name)
+-        return self._vel_dict[frame]
++        if frame in self._vel_dict:
++            return self._vel_dict[frame]
++        # If the velocity has not been defined explicitly, it can be computed
++        # by time differentiating the position relative to a point whose
++        # velocity is known (see also ReferenceFrame.ang_vel_in, which works
++        # through a chain of set_ang_vel definitions).
++        if self._pos_dict:
++            for point in self._position_tree_points():
++                if frame in point._vel_dict:
++                    return ((self.pos_from(point) +
++                             point._vel_dict[frame]).dt(frame))
++        raise ValueError('Velocity of point ' + self.name + ' has not been'
++                         ' defined in ReferenceFrame ' + frame.name)
++
++    def _position_tree_points(self):
++        """Yield all points connected to self through set_pos definitions."""
++        seen = {self}
++        stack = list(self._pos_dict)
++        while stack:
++            point = stack.pop()
++            if point in seen:
++                continue
++            seen.add(point)
++            yield point
++            stack.extend(point._pos_dict)
+ 
+     def partial_velocity(self, frame, *gen_speeds):
+         """Returns the partial velocities of the linear velocity vector of this

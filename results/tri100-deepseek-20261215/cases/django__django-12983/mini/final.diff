@@ -1,0 +1,73 @@
+diff --git a/django/template/defaultfilters.py b/django/template/defaultfilters.py
+index 8bd865a..59b5650 100644
+--- a/django/template/defaultfilters.py
++++ b/django/template/defaultfilters.py
+@@ -211,9 +211,10 @@ def make_list(value):
+ @stringfilter
+ def slugify(value):
+     """
+-    Convert to ASCII. Convert spaces to hyphens. Remove characters that aren't
+-    alphanumerics, underscores, or hyphens. Convert to lowercase. Also strip
+-    leading and trailing whitespace.
++    Convert to ASCII. Convert spaces or repeated dashes to single dashes.
++    Remove characters that aren't alphanumerics, underscores, or hyphens.
++    Convert to lowercase. Also strip leading and trailing whitespace, dashes,
++    and underscores.
+     """
+     return _slugify(value)
+ 
+diff --git a/django/utils/text.py b/django/utils/text.py
+index fb5f629..4d77ce7 100644
+--- a/django/utils/text.py
++++ b/django/utils/text.py
+@@ -393,17 +393,18 @@ def unescape_string_literal(s):
+ @keep_lazy_text
+ def slugify(value, allow_unicode=False):
+     """
+-    Convert to ASCII if 'allow_unicode' is False. Convert spaces to hyphens.
+-    Remove characters that aren't alphanumerics, underscores, or hyphens.
+-    Convert to lowercase. Also strip leading and trailing whitespace.
++    Convert to ASCII if 'allow_unicode' is False. Convert spaces or repeated
++    dashes to single dashes. Remove characters that aren't alphanumerics,
++    underscores, or hyphens. Convert to lowercase. Also strip leading and
++    trailing whitespace, dashes, and underscores.
+     """
+     value = str(value)
+     if allow_unicode:
+         value = unicodedata.normalize('NFKC', value)
+     else:
+         value = unicodedata.normalize('NFKD', value).encode('ascii', 'ignore').decode('ascii')
+-    value = re.sub(r'[^\w\s-]', '', value.lower()).strip()
+-    return re.sub(r'[-\s]+', '-', value)
++    value = re.sub(r'[^\w\s-]', '', value.lower())
++    return re.sub(r'[-\s]+', '-', value).strip('-_')
+ 
+ 
+ def camel_case_to_spaces(value):
+diff --git a/docs/ref/templates/builtins.txt b/docs/ref/templates/builtins.txt
+index a8e8ad9..105664a 100644
+--- a/docs/ref/templates/builtins.txt
++++ b/docs/ref/templates/builtins.txt
+@@ -2124,7 +2124,7 @@ If ``some_list`` is ``['a', 'b', 'c']``, the output will be ``['a', 'b']``.
+ 
+ Converts to ASCII. Converts spaces to hyphens. Removes characters that aren't
+ alphanumerics, underscores, or hyphens. Converts to lowercase. Also strips
+-leading and trailing whitespace.
++leading and trailing whitespace, dashes, and underscores.
+ 
+ For example::
+ 
+diff --git a/docs/ref/utils.txt b/docs/ref/utils.txt
+index dcc354e..2589cf3 100644
+--- a/docs/ref/utils.txt
++++ b/docs/ref/utils.txt
+@@ -853,8 +853,8 @@ appropriate entities.
+     #. Converting to lowercase.
+     #. Removing characters that aren't alphanumerics, underscores, hyphens, or
+        whitespace.
+-    #. Removing leading and trailing whitespace.
+     #. Replacing any whitespace or repeated dashes with single dashes.
++    #. Removing leading and trailing whitespace, dashes, and underscores.
+ 
+     For example::
+ 

@@ -1,0 +1,27 @@
+diff --git a/sklearn/preprocessing/_encoders.py b/sklearn/preprocessing/_encoders.py
+index 1e05aba..e722bd5 100644
+--- a/sklearn/preprocessing/_encoders.py
++++ b/sklearn/preprocessing/_encoders.py
+@@ -110,8 +110,20 @@ class _BaseEncoder(BaseEstimator, TransformerMixin):
+                     # continue `The rows are marked `X_mask` and will be
+                     # removed later.
+                     X_mask[:, i] = valid_mask
+-                    Xi = Xi.copy()
+-                    Xi[~valid_mask] = self.categories_[i][0]
++                    # Assign the encoding of the first category (index 0) to
++                    # the unknown entries. We only encode the known entries
++                    # because the unknown values cannot necessarily be
++                    # stored in `Xi` (e.g. when `Xi` has a fixed-width
++                    # numpy string dtype that is too narrow to hold the
++                    # first category).
++                    valid_values = Xi[valid_mask]
++                    _, encoded = _encode(valid_values, self.categories_[i],
++                                         encode=True)
++                    Xi_encoded = np.zeros(Xi.shape[0], dtype=encoded.dtype)
++                    Xi_encoded[valid_mask] = encoded
++                    X_int[:, i] = Xi_encoded
++                    continue
++
+             _, encoded = _encode(Xi, self.categories_[i], encode=True)
+             X_int[:, i] = encoded
+ 

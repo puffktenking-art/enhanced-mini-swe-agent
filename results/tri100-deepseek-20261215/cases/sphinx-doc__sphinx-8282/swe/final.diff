@@ -1,0 +1,60 @@
+diff --git a/CHANGES b/CHANGES
+index d86bd2e..4836d9f 100644
+--- a/CHANGES
++++ b/CHANGES
+@@ -48,6 +48,7 @@ Bugs fixed
+ * #8200: autodoc: type aliases break type formatting of autoattribute
+ * #7786: autodoc: can't detect overloaded methods defined in other file
+ * #8294: autodoc: single-string __slots__ is not handled correctly
++* #8179: autodoc: autodoc_typehints does not effect to overloaded callables
+ * #8192: napoleon: description is disappeared when it contains inline literals
+ * #8142: napoleon: Potential of regex denial of service in google style docs
+ * #8169: LaTeX: pxjahyper loaded even when latex_engine is not platex
+diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py
+index 978fd5d..8cf6aa7 100644
+--- a/sphinx/ext/autodoc/__init__.py
++++ b/sphinx/ext/autodoc/__init__.py
+@@ -1239,8 +1239,12 @@ class FunctionDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # typ
+             self.add_line('   :async:', sourcename)
+ 
+     def format_signature(self, **kwargs: Any) -> str:
++        if self.env.config.autodoc_typehints in ('none', 'description'):
++            kwargs.setdefault('show_annotation', False)
++
+         sigs = []
+-        if self.analyzer and '.'.join(self.objpath) in self.analyzer.overloads:
++        if (self.analyzer and '.'.join(self.objpath) in self.analyzer.overloads and
++                self.env.config.autodoc_typehints != 'none'):
+             # Use signatures for overloaded functions instead of the implementation function.
+             overloaded = True
+         else:
+@@ -1470,11 +1474,14 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type:
+         if self.doc_as_attr:
+             return ''
+ 
++        if self.env.config.autodoc_typehints in ('none', 'description'):
++            kwargs.setdefault('show_annotation', False)
++
+         sig = super().format_signature()
+         sigs = []
+ 
+         overloads = self.get_overloaded_signatures()
+-        if overloads:
++        if overloads and self.env.config.autodoc_typehints != 'none':
+             # Use signatures for overloaded methods instead of the implementation method.
+             method = safe_getattr(self._signature_class, self._signature_method_name, None)
+             __globals__ = safe_getattr(method, '__globals__', {})
+@@ -1881,8 +1888,12 @@ class MethodDocumenter(DocstringSignatureMixin, ClassLevelDocumenter):  # type:
+         pass
+ 
+     def format_signature(self, **kwargs: Any) -> str:
++        if self.env.config.autodoc_typehints in ('none', 'description'):
++            kwargs.setdefault('show_annotation', False)
++
+         sigs = []
+-        if self.analyzer and '.'.join(self.objpath) in self.analyzer.overloads:
++        if (self.analyzer and '.'.join(self.objpath) in self.analyzer.overloads and
++                self.env.config.autodoc_typehints != 'none'):
+             # Use signatures for overloaded methods instead of the implementation method.
+             overloaded = True
+         else:

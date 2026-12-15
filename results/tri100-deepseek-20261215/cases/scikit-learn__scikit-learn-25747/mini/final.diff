@@ -1,0 +1,35 @@
+diff --git a/sklearn/utils/_set_output.py b/sklearn/utils/_set_output.py
+index 335773c..24f4f5f 100644
+--- a/sklearn/utils/_set_output.py
++++ b/sklearn/utils/_set_output.py
+@@ -34,7 +34,8 @@ def _wrap_in_pandas_container(
+         `range(n_features)`.
+ 
+     index : array-like, default=None
+-        Index for data.
++        Index for data. It is ignored if its length does not match the number
++        of rows of `data_to_wrap`, e.g. when a transformer aggregates samples.
+ 
+     Returns
+     -------
+@@ -52,13 +53,19 @@ def _wrap_in_pandas_container(
+ 
+     pd = check_pandas_support("Setting output container to 'pandas'")
+ 
++    # `index` is only set if its length matches the number of rows of
++    # `data_to_wrap`. Transformers can change the number of samples, e.g. when
++    # aggregating samples, in which case the input index is not applicable.
+     if isinstance(data_to_wrap, pd.DataFrame):
+         if columns is not None:
+             data_to_wrap.columns = columns
+-        if index is not None:
++        if index is not None and len(index) == len(data_to_wrap.index):
+             data_to_wrap.index = index
+         return data_to_wrap
+ 
++    if index is not None and len(index) != len(data_to_wrap):
++        index = None
++
+     return pd.DataFrame(data_to_wrap, index=index, columns=columns)
+ 
+ 

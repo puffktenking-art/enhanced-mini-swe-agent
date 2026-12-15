@@ -1,0 +1,20 @@
+--- a/lib/mpl_toolkits/mplot3d/art3d.py
++++ b/lib/mpl_toolkits/mplot3d/art3d.py
+@@ -161,6 +161,8 @@
+     3D line object.
+     """
+ 
++    _verts3d = ([], [], [])
++
+     def __init__(self, xs, ys, zs, *args, **kwargs):
+         """
+         Keyword arguments are passed onto :func:`~matplotlib.lines.Line2D`.
+@@ -211,7 +213,7 @@
+ 
+     @artist.allow_rasterization
+     def draw(self, renderer):
+-        xs3d, ys3d, zs3d = self._verts3d
++        xs3d, ys3d, zs3d = self.get_data_3d()
+         xs, ys, zs = proj3d.proj_transform(xs3d, ys3d, zs3d, self.axes.M)
+         self.set_data(xs, ys)
+         super().draw(renderer)

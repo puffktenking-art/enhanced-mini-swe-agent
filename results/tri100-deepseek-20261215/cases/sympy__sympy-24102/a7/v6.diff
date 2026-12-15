@@ -1,0 +1,34 @@
+--- a/sympy/parsing/mathematica.py
++++ b/sympy/parsing/mathematica.py
+@@ -174,18 +174,18 @@
+         # a single whitespace to '*'
+         'whitespace': (
+             re.compile(r'''
+-                (?:(?<=[a-zA-Z\d])|(?<=\d\.))     # a letter or a number
++                (?:(?<=[a-zA-Z\d\u0370-\u03FF])|(?<=\d\.))     # a letter or a number
+                 \s+                               # any number of whitespaces
+-                (?:(?=[a-zA-Z\d])|(?=\.\d))       # a letter or a number
++                (?:(?=[a-zA-Z\d\u0370-\u03FF])|(?=\.\d))       # a letter or a number
+                 ''', re.VERBOSE),
+             '*'),
+ 
+         # add omitted '*' character
+         'add*_1': (
+             re.compile(r'''
+-                (?:(?<=[])\d])|(?<=\d\.))       # ], ) or a number
++                (?:(?<=[\]\)])|(?<=\))          # ], ) or a number
+                                                 # ''
+-                (?=[(a-zA-Z])                   # ( or a single letter
++                (?=[(a-zA-Z\u0370-\u03FF])      # ( or a single letter
+                 ''', re.VERBOSE),
+             '*'),
+ 
+@@ -586,7 +586,7 @@
+         "##": lambda: ["SlotSequence", "1"],
+     }
+ 
+-    _literal = r"[A-Za-z][A-Za-z0-9]*"
++    _literal = r"[A-Za-z\u0370-\u03FF][A-Za-z0-9\u0370-\u03FF]*"
+     _number = r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)"
+ 
+     _enclosure_open = ["(", "[", "[[", "{"]

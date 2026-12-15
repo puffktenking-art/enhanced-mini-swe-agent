@@ -1,0 +1,21 @@
+--- a/django/forms/boundfield.py
++++ b/django/forms/boundfield.py
+@@ -144,13 +144,13 @@
+                 hidden_widget,
+                 self.html_initial_name,
+             )
+-            try:
+-                initial_value = field.to_python(initial_value)
+-            except ValidationError:
+-                # Always assume data has changed if validation fails.
+-                return True
+         else:
+             initial_value = self.initial
++        try:
++            initial_value = field.to_python(initial_value)
++        except ValidationError:
++            # Always assume data has changed if validation fails.
++            return True
+         return field.has_changed(initial_value, self.data)
+ 
+     def label_tag(self, contents=None, attrs=None, label_suffix=None, tag=None):

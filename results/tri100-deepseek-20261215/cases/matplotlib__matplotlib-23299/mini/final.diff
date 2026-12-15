@@ -1,0 +1,19 @@
+diff --git a/lib/matplotlib/__init__.py b/lib/matplotlib/__init__.py
+index c268a56..e140e4d 100644
+--- a/lib/matplotlib/__init__.py
++++ b/lib/matplotlib/__init__.py
+@@ -1095,6 +1095,14 @@ def rc_context(rc=None, fname=None):
+             rcParams.update(rc)
+         yield
+     finally:
++        # If the backend was resolved (i.e. switched away from the
++        # auto-backend sentinel) while inside the context, we must not restore
++        # the sentinel: doing so would trigger a backend switch (and thus
++        # close all open figures) the next time the backend is accessed.
++        if (orig.get("backend") is rcsetup._auto_backend_sentinel
++                and rcParamsDefault["backend"]
++                is not rcsetup._auto_backend_sentinel):
++            orig["backend"] = rcParamsDefault["backend"]
+         dict.update(rcParams, orig)  # Revert to the original rcs.
+ 
+ 

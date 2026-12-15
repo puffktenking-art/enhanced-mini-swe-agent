@@ -1,0 +1,11 @@
+--- a/lib/matplotlib/cbook.py
++++ b/lib/matplotlib/cbook.py
+@@ -293,6 +293,8 @@
+                         self.exception_handler(exc)
+                     else:
+                         raise
++                finally:
++                    _ = cid, ref  # scope locals to avoid callback reentrancy
+ 
+     @contextlib.contextmanager
+     def blocked(self, *, signal=None):

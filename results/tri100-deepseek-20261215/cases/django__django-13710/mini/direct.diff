@@ -1,0 +1,63 @@
+diff --git a/django/contrib/admin/options.py b/django/contrib/admin/options.py
+index dadd4ac..cd7e068 100644
+--- a/django/contrib/admin/options.py
++++ b/django/contrib/admin/options.py
+@@ -2025,7 +2025,7 @@ class InlineModelAdmin(BaseModelAdmin):
+     max_num = None
+     template = None
+     verbose_name = None
+-    verbose_name_plural = None
++    _verbose_name_plural = None
+     can_delete = True
+     show_change_link = False
+     checks_class = InlineModelAdminChecks
+@@ -2039,8 +2039,16 @@ class InlineModelAdmin(BaseModelAdmin):
+         super().__init__()
+         if self.verbose_name is None:
+             self.verbose_name = self.model._meta.verbose_name
+-        if self.verbose_name_plural is None:
+-            self.verbose_name_plural = self.model._meta.verbose_name_plural
++
++    @property
++    def verbose_name_plural(self):
++        if self._verbose_name_plural is None:
++            return format_lazy('{}s', self.verbose_name)
++        return self._verbose_name_plural
++
++    @verbose_name_plural.setter
++    def verbose_name_plural(self, value):
++        self._verbose_name_plural = value
+ 
+     @property
+     def media(self):
+diff --git a/docs/ref/contrib/admin/index.txt b/docs/ref/contrib/admin/index.txt
+index fc1eab4..fb1fe8e 100644
+--- a/docs/ref/contrib/admin/index.txt
++++ b/docs/ref/contrib/admin/index.txt
+@@ -2461,6 +2461,12 @@ The ``InlineModelAdmin`` class adds or customizes:
+     An override to the ``verbose_name_plural`` found in the model's inner
+     ``Meta`` class.
+ 
++    .. versionchanged:: 4.0
++
++        If ``verbose_name_plural`` is not set, the plural form of
++        ``verbose_name`` is used, if set, otherwise the model's
++        ``verbose_name_plural``.
++
+ .. attribute:: InlineModelAdmin.can_delete
+ 
+     Specifies whether or not inline objects can be deleted in the inline.
+diff --git a/docs/releases/4.0.txt b/docs/releases/4.0.txt
+index 7ae566d..28ac7a5 100644
+--- a/docs/releases/4.0.txt
++++ b/docs/releases/4.0.txt
+@@ -85,6 +85,9 @@ Minor features
+ * The new :attr:`.ModelAdmin.search_help_text` attribute allows specifying a
+   descriptive text for the search box.
+ 
++* The :attr:`.InlineModelAdmin.verbose_name_plural` attribute now defaults to
++  the plural form of :attr:`.InlineModelAdmin.verbose_name`.
++
+ :mod:`django.contrib.admindocs`
+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 

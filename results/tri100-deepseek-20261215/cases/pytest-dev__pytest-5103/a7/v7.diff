@@ -1,0 +1,67 @@
+--- a/src/_pytest/assertion/rewrite.py
++++ b/src/_pytest/assertion/rewrite.py
+@@ -964,10 +964,64 @@
+         res = self.assign(ast.BinOp(left_expr, binop.op, right_expr))
+         return res, explanation
+ 
++    def visit_AllAnyCall(self, call, is_or):
++        comp = call.args[0]
++        if len(comp.generators) != 1:
++            return None
++        gen = comp.generators[0]
++        if gen.ifs:
++            return None
++        if not isinstance(comp.elt, ast.Call):
++            return None
++        if not isinstance(comp.elt.func, ast.Name):
++            return None
++        if not isinstance(comp.elt.func.id, six.string_types):
++            return None
++
++        self.push_format_context()
++        arg_expls = []
++        new_args = []
++        for arg in comp.elt.args:
++            res, expl = self.visit(arg)
++            arg_expls.append(expl)
++            new_args.append(res)
++        func_expl = "{%s = %s\n}" % (
++            self.explanation_param(self.display(comp.elt.func)),
++            comp.elt.func.id,
++        )
++        expl = "%s(%s)" % (func_expl, ", ".join(arg_expls))
++        self.pop_format_context(ast.Str(""))
++
++        res_var = ast.Name(self.variable(), ast.Store())
++        result = ast.Name(res_var.id, ast.Load())
++        if is_or:
++            test = ast.UnaryOp(ast.Not(), result)
++        else:
++            test = result
++        body = [
++            ast.Assign([res_var], ast_Call(comp.elt.func, new_args, [])),
++            ast.If(test, [ast.Break()], []),
++        ]
++        self.statements.append(ast.For(gen.target, gen.iter, body, []))
++        res_expl = self.explanation_param(self.display(result))
++        outer_expl = "%s\n{%s = %s\n}" % (res_expl, res_expl, expl)
++        return result, outer_expl
++
+     def visit_Call_35(self, call):
+         """
+         visit `ast.Call` nodes on Python3.5 and after
+         """
++        if (
++            isinstance(call.func, ast.Name)
++            and call.func.id in ("all", "any")
++            and len(call.args) == 1
++            and not call.keywords
++        ):
++            arg = call.args[0]
++            if isinstance(arg, (ast.GeneratorExp, ast.ListComp)):
++                res = self.visit_AllAnyCall(call, is_or=call.func.id == "any")
++                if res is not None:
++                    return res
+         new_func, func_expl = self.visit(call.func)
+         arg_expls = []
+         new_args = []

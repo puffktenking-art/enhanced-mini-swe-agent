@@ -1,0 +1,39 @@
+--- a/lib/mpl_toolkits/mplot3d/art3d.py
++++ b/lib/mpl_toolkits/mplot3d/art3d.py
+@@ -708,6 +708,8 @@
+                 raise ValueError('verts must be a list of (N, 3) array-like')
+         self.set_zsort(zsort)
+         self._codes3d = None
++        self._facecolors2d = None
++        self._edgecolors2d = None
+ 
+     _zsort_functions = {
+         'average': np.average,
+@@ -765,6 +767,10 @@
+         self._facecolor3d = PolyCollection.get_facecolor(self)
+         self._edgecolor3d = PolyCollection.get_edgecolor(self)
+         self._alpha3d = PolyCollection.get_alpha(self)
++        # The 2D colors are only computed on draw; until then, mirror the 3D
++        # colors so that get_facecolor() / get_edgecolor() work immediately.
++        self._facecolors2d = self._facecolor3d
++        self._edgecolors2d = self._edgecolor3d
+         self.stale = True
+ 
+     def set_sort_zpos(self, val):
+@@ -867,10 +873,14 @@
+         self.stale = True
+ 
+     def get_facecolor(self):
+-        return self._facecolors2d
++        # docstring inherited
++        # self._facecolors2d is populated on draw
++        return self._facecolors2d if hasattr(self, '_facecolors2d') else self._facecolor3d
+ 
+     def get_edgecolor(self):
+-        return self._edgecolors2d
++        # docstring inherited
++        # self._edgecolors2d is populated on draw
++        return self._edgecolors2d if hasattr(self, '_edgecolors2d') else self._edgecolor3d
+ 
+ 
+ def poly_collection_2d_to_3d(col, zs=0, zdir='z'):

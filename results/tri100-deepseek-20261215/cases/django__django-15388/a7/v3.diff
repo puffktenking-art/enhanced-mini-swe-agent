@@ -1,0 +1,11 @@
+--- a/django/template/autoreload.py
++++ b/django/template/autoreload.py
+@@ -29,7 +29,7 @@
+                 for directory in loader.get_dirs()
+                 if not is_django_path(directory)
+             )
+-    return items
++    return frozenset(items)
+ 
+ 
+ def reset_loaders():

@@ -1,0 +1,28 @@
+--- a/pylint/checkers/misc.py
++++ b/pylint/checkers/misc.py
+@@ -119,11 +119,21 @@
+     def open(self):
+         super().open()
+ 
+-        notes = "|".join(re.escape(note) for note in self.config.notes)
+-        if self.config.notes_rgx:
+-            regex_string = rf"#\s*({notes}|{self.config.notes_rgx})\b"
++        notes = "|".join(
++            re.escape(note)
++            + (r"(?![^\s])" if note and note[-1].isalnum() else "")
++            for note in self.config.notes
++            if note
++        )
++        trailing = r"(?:\b|\s|$)" if not self.config.notes or any(
++            note and not note[-1].isalnum() for note in self.config.notes
++        ) else ""
++        if self.config.notes_rgx and notes:
++            regex_string = rf"#\s*((?:{notes})|{self.config.notes_rgx})\b"
++        elif self.config.notes_rgx:
++            regex_string = rf"#\s*({self.config.notes_rgx})\b"
+         else:
+-            regex_string = rf"#\s*({notes})\b"
++            regex_string = rf"#\s*({notes}){trailing}"
+ 
+         self._fixme_pattern = re.compile(regex_string, re.I)
+ 

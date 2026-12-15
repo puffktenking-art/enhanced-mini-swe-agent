@@ -1,0 +1,21 @@
+--- a/sympy/solvers/polysys.py
++++ b/sympy/solvers/polysys.py
+@@ -248,6 +248,9 @@
+                 (finite number of solutions)
+                 '''))
+ 
++        all_gens = gens
++        zero_dim = (len(basis) == 1 or len(all_gens) != len(f.gens))
++
+         gens = f.gens
+         gen = gens[-1]
+ 
+@@ -274,7 +277,7 @@
+             for solution in _solve_reduced_system(new_system, new_gens):
+                 solutions.append(solution + (zero,))
+ 
+-        if solutions and len(solutions[0]) != len(gens):
++        if solutions and len(solutions[0]) != len(gens) and not zero_dim:
+             raise NotImplementedError(filldedent('''
+                 only zero-dimensional systems supported
+                 (finite number of solutions)

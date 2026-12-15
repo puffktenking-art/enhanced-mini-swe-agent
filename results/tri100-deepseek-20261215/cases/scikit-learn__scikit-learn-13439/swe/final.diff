@@ -1,0 +1,43 @@
+diff --git a/doc/whats_new/v0.21.rst b/doc/whats_new/v0.21.rst
+index 8787b07..1c377bb 100644
+--- a/doc/whats_new/v0.21.rst
++++ b/doc/whats_new/v0.21.rst
+@@ -413,6 +413,10 @@ Support for Python 3.4 and below has been officially dropped.
+ - |API| :class:`pipeline.Pipeline` now supports using ``'passthrough'`` as a
+   transformer. :issue:`11144` by :user:`Thomas Fan <thomasjpfan>`.
+ 
++- |Feature| :class:`pipeline.Pipeline` and :class:`pipeline.FeatureUnion`
++  now implement ``__len__``, so that ``len(pipeline)`` returns the number of
++  steps. :issue:`12924` by :user:`Johannes Hansen <johanneshansen>`.
++
+ :mod:`sklearn.preprocessing`
+ ............................
+ 
+diff --git a/sklearn/pipeline.py b/sklearn/pipeline.py
+index 7eaf9a4..9ef644b 100644
+--- a/sklearn/pipeline.py
++++ b/sklearn/pipeline.py
+@@ -219,6 +219,11 @@ class Pipeline(_BaseComposition):
+             return self.named_steps[ind]
+         return est
+ 
++    def __len__(self):
++        """Returns the length of the pipeline
++        """
++        return len(self.steps)
++
+     @property
+     def _estimator_type(self):
+         return self.steps[-1][1]._estimator_type
+@@ -771,6 +776,11 @@ class FeatureUnion(_BaseComposition, TransformerMixin):
+                 for name, trans in self.transformer_list
+                 if trans is not None and trans != 'drop')
+ 
++    def __len__(self):
++        """Returns the length of the transformer list
++        """
++        return len(self.transformer_list)
++
+     def get_feature_names(self):
+         """Get feature names from all transformers.
+ 

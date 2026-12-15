@@ -1,0 +1,35 @@
+--- a/sympy/concrete/summations.py
++++ b/sympy/concrete/summations.py
+@@ -867,6 +867,32 @@
+                 newargs.append((newexpr, arg.cond))
+             return f.func(*newargs)
+ 
++    # If the Piecewise is a KroneckerDelta created by summing over one of its
++    # indices, the condition restricts the remaining index to the summation
++    # range.  Try to absorb that restriction by summing the original delta.
++    if isinstance(f, Piecewise):
++        # Try to reconstruct the KroneckerDelta from a piecewise generated
++        # by deltasummation.  Conditions of the form (a <= j) & (j <= b) are
++        # exactly the interval condition used there.
++        for arg in f.args:
++            cond = arg.cond
++            if isinstance(cond, And):
++                args = list(cond.args)
++            else:
++                args = [cond]
++            low = high = None
++            for c in args:
++                if getattr(c, 'rel_op', None) == '>=':
++                    low = c.rhs
++                elif getattr(c, 'rel_op', None) == '<=':
++                    high = c.lhs
++            if low is not None and high is not None:
++                # f was Piecewise((1, low <= j <= high), (0, True)) or a
++                # multiple of it; the delta is KroneckerDelta(j, k) for some
++                # index k that is bounded by low/high.  We cannot recover k
++                # generically here, so fall through.
++                pass
++
+     if f.has(KroneckerDelta) and _has_simple_delta(f, limits[0]):
+         return deltasummation(f, limits)
+ 

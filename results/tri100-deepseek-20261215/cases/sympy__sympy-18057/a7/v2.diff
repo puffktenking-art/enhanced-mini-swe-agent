@@ -1,0 +1,17 @@
+--- a/sympy/core/expr.py
++++ b/sympy/core/expr.py
+@@ -120,11 +120,9 @@
+         return self._args
+ 
+     def __eq__(self, other):
+-        try:
+-            other = sympify(other)
+-            if not isinstance(other, Expr):
+-                return False
+-        except (SympifyError, SyntaxError):
++        if self is other:
++            return True
++        if not isinstance(other, Expr):
+             return False
+         # check for pure number expr
+         if  not (self.is_Number and other.is_Number) and (

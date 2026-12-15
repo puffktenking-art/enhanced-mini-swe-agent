@@ -1,0 +1,66 @@
+diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py
+index 63ca817..7b449a2 100644
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -131,6 +131,7 @@ class SQLCompiler:
+         result = []
+         seen = set()
+         expressions = self.collapse_group_by(expressions, having_group_by)
++        expressions = self.expand_ambiguous_group_by_refs(expressions)
+ 
+         for expr in expressions:
+             sql, params = self.compile(expr)
+@@ -140,6 +141,53 @@ class SQLCompiler:
+                 seen.add((sql, params_hash))
+         return result
+ 
++    def expand_ambiguous_group_by_refs(self, expressions):
++        """
++        Expand GROUP BY expressions referencing a SELECT alias (Ref) to the
++        referenced expression if the alias is ambiguous, i.e. if a table of
++        the query has a column with the same name as the alias.
++        """
++        ambiguous_aliases = self.get_ambiguous_group_by_aliases(expressions)
++        if not ambiguous_aliases:
++            return expressions
++        expanded = []
++        for expr in expressions:
++            if isinstance(expr, Ref) and expr.refs in ambiguous_aliases:
++                source = expr.source
++                if self.connection.features.supports_subqueries_in_group_by:
++                    # Group by the referenced expression itself, e.g. a
++                    # subquery. The alias can't be used as it is ambiguous.
++                    expanded.append(source)
++                else:
++                    # The backend doesn't support subqueries in GROUP BY. Fall
++                    # back to grouping by the columns referenced by the
++                    # expression, as was done before aliases were introduced.
++                    expanded.extend(source.get_group_by_cols())
++            else:
++                expanded.append(expr)
++        return expanded
++
++    def get_ambiguous_group_by_aliases(self, expressions):
++        """
++        Return the set of aliases of GROUP BY Ref expressions that are
++        ambiguous, i.e. that are the name of a column of a table of the query.
++        """
++        aliases = {
++            expr.refs for expr in expressions
++            if isinstance(expr, Ref) and expr.refs is not None
++        }
++        if not aliases:
++            return set()
++        names = set()
++        for alias, join in self.query.alias_map.items():
++            if not self.query.alias_refcount[alias]:
++                # The table isn't part of the FROM clause.
++                continue
++            join_field = getattr(join, 'join_field', None)
++            model = join_field.related_model if join_field is not None else self.query.model
++            names.update(f.column.lower() for f in model._meta.concrete_fields)
++        return {alias for alias in aliases if alias.lower() in names}
++
+     def collapse_group_by(self, expressions, having):
+         # If the DB can group by primary key, then group by the primary key of
+         # query's main model. Note that for PostgreSQL the GROUP BY clause must

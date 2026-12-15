@@ -1,0 +1,20 @@
+--- a/sympy/simplify/cse_main.py
++++ b/sympy/simplify/cse_main.py
+@@ -591,6 +591,17 @@
+                 excluded_symbols.add(expr)
+             return
+ 
++        if isinstance(expr, MatrixSymbol):
++            # A MatrixSymbol is an atomic symbol and should not be replaced
++            # by a new (copy) symbol. Its entries (which are MatrixElement)
++            # are atomic as well and should not be replaced either.
++            excluded_symbols.add(expr)
++            return
++
++        if expr.is_Symbol:
++            excluded_symbols.add(expr)
++            return
++
+         if iterable(expr):
+             args = expr
+ 

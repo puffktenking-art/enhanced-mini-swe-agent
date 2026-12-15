@@ -1,0 +1,44 @@
+diff --git a/sympy/printing/mathml.py b/sympy/printing/mathml.py
+index 1aa0ee0..a5d5570 100644
+--- a/sympy/printing/mathml.py
++++ b/sympy/printing/mathml.py
+@@ -449,6 +449,19 @@ def _print_Basic(self, e):
+             x.appendChild(self._print(arg))
+         return x
+ 
++    def _print_Indexed(self, e):
++        x = self.dom.createElement('apply')
++        x.appendChild(self.dom.createElement('selector'))
++        b = self._print(e.base)
++        b.appendChild(self._print(e.indices[0]))
++        x.appendChild(b)
++        for index in e.indices[1:]:
++            x.appendChild(self._print(index))
++        return x
++
++    def _print_IndexedBase(self, e):
++        return self._print(e.label)
++
+     def _print_AssocOp(self, e):
+         x = self.dom.createElement('apply')
+         x_1 = self.dom.createElement(self.mathml_tag(e))
+@@ -848,6 +861,19 @@ def _print_MatrixSymbol(self, sym):
+ 
+     _print_RandomSymbol = _print_Symbol
+ 
++    def _print_Indexed(self, e):
++        base = self._print(e.base)
++        indices = [self._print(i) for i in e.indices]
++        while indices:
++            msub = self.dom.createElement('msub')
++            msub.appendChild(base)
++            msub.appendChild(indices.pop(0))
++            base = msub
++        return base
++
++    def _print_IndexedBase(self, e):
++        return self._print(e.label)
++
+     def _print_conjugate(self, expr):
+         enc = self.dom.createElement('menclose')
+         enc.setAttribute('notation', 'top')

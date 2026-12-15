@@ -1,0 +1,69 @@
+--- a/src/flask/cli.py
++++ b/src/flask/cli.py
+@@ -999,7 +999,7 @@
+ @click.option("--all-methods", is_flag=True, help="Show HEAD and OPTIONS methods.")
+ @with_appcontext
+ def routes_command(sort: str, all_methods: bool) -> None:
+-    """Show all registered routes with endpoints and methods."""
++    """Show all registered routes with domains, endpoints and methods."""
+ 
+     rules = list(current_app.url_map.iter_rules())
+     if not rules:
+@@ -1018,20 +1018,43 @@
+         for rule in rules
+     ]
+ 
+-    headers = ("Endpoint", "Methods", "Rule")
+-    widths = (
+-        max(len(rule.endpoint) for rule in rules),
+-        max(len(methods) for methods in rule_methods),
+-        max(len(rule.rule) for rule in rules),
+-    )
+-    widths = [max(len(h), w) for h, w in zip(headers, widths)]
+-    row = "{{0:<{0}}}  {{1:<{1}}}  {{2:<{2}}}".format(*widths)
+-
+-    click.echo(row.format(*headers).strip())
+-    click.echo(row.format(*("-" * width for width in widths)))
+-
+-    for rule, methods in zip(rules, rule_methods):
+-        click.echo(row.format(rule.endpoint, methods, rule.rule).rstrip())
++    server_name = current_app.config["SERVER_NAME"]
++    if server_name is not None:
++        base_domain = server_name.split(":", 1)[0]
++        rule_hosts = [
++            f"{rule.subdomain}.{base_domain}" if rule.subdomain else base_domain
++            for rule in rules
++        ]
++        headers = ("Domain", "Endpoint", "Methods", "Rule")
++        widths = (
++            max(len(host) for host in rule_hosts),
++            max(len(rule.endpoint) for rule in rules),
++            max(len(methods) for methods in rule_methods),
++            max(len(rule.rule) for rule in rules),
++        )
++        widths = [max(len(h), w) for h, w in zip(headers, widths)]
++        row = "{{0:<{0}}}  {{1:<{1}}}  {{2:<{2}}}  {{3:<{3}}}".format(*widths)
++
++        click.echo(row.format(*headers).strip())
++        click.echo(row.format(*("-" * width for width in widths)))
++
++        for host, rule, methods in zip(rule_hosts, rules, rule_methods):
++            click.echo(row.format(host, rule.endpoint, methods, rule.rule).rstrip())
++    else:
++        headers = ("Endpoint", "Methods", "Rule")
++        widths = (
++            max(len(rule.endpoint) for rule in rules),
++            max(len(methods) for methods in rule_methods),
++            max(len(rule.rule) for rule in rules),
++        )
++        widths = [max(len(h), w) for h, w in zip(headers, widths)]
++        row = "{{0:<{0}}}  {{1:<{1}}}  {{2:<{2}}}".format(*widths)
++
++        click.echo(row.format(*headers).strip())
++        click.echo(row.format(*("-" * width for width in widths)))
++
++        for rule, methods in zip(rules, rule_methods):
++            click.echo(row.format(rule.endpoint, methods, rule.rule).rstrip())
+ 
+ 
+ cli = FlaskGroup(

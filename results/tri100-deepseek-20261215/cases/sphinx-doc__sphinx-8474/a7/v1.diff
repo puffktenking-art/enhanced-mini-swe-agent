@@ -1,0 +1,13 @@
+--- a/sphinx/domains/std.py
++++ b/sphinx/domains/std.py
+@@ -843,6 +843,10 @@
+         if figtype is None:
+             return None
+ 
++        if figtype != 'section' and self.get_numfig_title(target_node) is None:
++            # uncaptioned node is not numbered
++            return None
++
+         if figtype != 'section' and env.config.numfig is False:
+             logger.warning(__('numfig is disabled. :numref: is ignored.'), location=node)
+             return contnode

@@ -1,0 +1,25 @@
+--- a/pylint/checkers/misc.py
++++ b/pylint/checkers/misc.py
+@@ -120,10 +120,20 @@
+         super().open()
+ 
+         notes = "|".join(re.escape(note) for note in self.config.notes)
++        trailing = regex_string = ""
++
++        if notes:
++            trailing = r"\b"
+         if self.config.notes_rgx:
+-            regex_string = rf"#\s*({notes}|{self.config.notes_rgx})\b"
+-        else:
++            trailing = ""
++        if notes:
+             regex_string = rf"#\s*({notes})\b"
++        if self.config.notes_rgx:
++            if regex_string:
++                regex_string = rf"#\s*({notes}|{self.config.notes_rgx}){trailing}"
++            else:
++                regex_string = rf"#\s*({self.config.notes_rgx})\b"
++            trailing = ""
+ 
+         self._fixme_pattern = re.compile(regex_string, re.I)
+ 

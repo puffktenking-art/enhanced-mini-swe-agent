@@ -1,0 +1,50 @@
+diff --git a/HISTORY.rst b/HISTORY.rst
+index 1416c46..df92020 100644
+--- a/HISTORY.rst
++++ b/HISTORY.rst
+@@ -3,6 +3,12 @@
+ History
+ -------
+ 
++dev
+++++
++
++- Hooks may now be given as a list of callables in the ``hooks`` argument
++  (e.g. ``hooks={'response': [hook_one, hook_two]}``).
++
+ 0.14.0 (2012-09-02)
+ ++++++++++++++++++++
+ 
+diff --git a/docs/user/advanced.rst b/docs/user/advanced.rst
+index f9f314a..88d9e6d 100644
+--- a/docs/user/advanced.rst
++++ b/docs/user/advanced.rst
+@@ -185,6 +185,11 @@ parameter::
+ 
+     hooks=dict(args=print_url)
+ 
++If you want to register more than one hook function for a given hook name,
++simply pass a list of callback functions as the value::
++
++    hooks=dict(args=[print_url, record_hook])
++
+ That ``callback_function`` will receive a chunk of data as its first
+ argument.
+ 
+diff --git a/requests/models.py b/requests/models.py
+index d845637..4a497b9 100644
+--- a/requests/models.py
++++ b/requests/models.py
+@@ -463,7 +463,11 @@ class Request(object):
+     def register_hook(self, event, hook):
+         """Properly register a hook."""
+ 
+-        self.hooks[event].append(hook)
++        if hasattr(hook, '__call__'):
++            hook = [hook]
++
++        for hook in hook:
++            self.hooks[event].append(hook)
+ 
+     def deregister_hook(self, event, hook):
+         """Deregister a previously registered hook.

@@ -1,0 +1,65 @@
+diff --git a/django/core/management/commands/inspectdb.py b/django/core/management/commands/inspectdb.py
+index f33bcbd..8577d5a 100644
+--- a/django/core/management/commands/inspectdb.py
++++ b/django/core/management/commands/inspectdb.py
+@@ -68,6 +68,10 @@ class Command(BaseCommand):
+                 "#   * Make sure each ForeignKey and OneToOneField has `on_delete` set "
+                 "to the desired behavior"
+             )
++            yield (
++                "#   * Make sure each ForeignKey and OneToOneField has "
++                "`related_name` set to the desired behavior"
++            )
+             yield (
+                 "#   * Remove `managed = False` lines if you wish to allow "
+                 "Django to create, modify, and delete the table"
+@@ -133,6 +137,7 @@ class Command(BaseCommand):
+                 known_models.append(table2model(table_name))
+                 used_column_names = []  # Holds column names used in the table so far
+                 column_to_field_name = {}  # Maps column names to names of model fields
++                used_relations = set()  # Holds foreign relations used in the table.
+                 for row in table_description:
+                     comment_notes = (
+                         []
+@@ -186,6 +191,9 @@ class Command(BaseCommand):
+                             field_type = "%s(%s" % (rel_type, rel_to)
+                         else:
+                             field_type = "%s('%s'" % (rel_type, rel_to)
++                        if rel_to in used_relations:
++                            extra_params["related_name"] = "%s_set" % att_name
++                        used_relations.add(rel_to)
+                     else:
+                         # Calling `get_field_type` to get the field type string and any
+                         # additional parameters and notes.
+diff --git a/docs/ref/django-admin.txt b/docs/ref/django-admin.txt
+index 5016b25..d93902b 100644
+--- a/docs/ref/django-admin.txt
++++ b/docs/ref/django-admin.txt
+@@ -426,6 +426,12 @@ output:
+   ``'Field renamed because it was a Python reserved word.'`` next to the
+   field.
+ 
++* If a table has more than one foreign key to the same table, ``inspectdb``
++  will add a ``related_name`` to the second and subsequent fields to avoid a
++  clash between their reverse accessors. If the referenced table is
++  introspected after the referencing one, the ``<field_name>_set`` values may
++  also be hidden by other relations and will need to be renamed manually.
++
+ This feature is meant as a shortcut, not as definitive model generation. After
+ you run it, you'll want to look over the generated models yourself to make
+ customizations. In particular, you'll need to rearrange models' order, so that
+diff --git a/docs/releases/4.2.txt b/docs/releases/4.2.txt
+index 34f8362..36ccd99 100644
+--- a/docs/releases/4.2.txt
++++ b/docs/releases/4.2.txt
+@@ -163,6 +163,10 @@ Management Commands
+ * :djadmin:`makemessages` command now supports locales with private sub-tags
+   such as ``nl_NL-x-informal``.
+ 
++* The :djadmin:`inspectdb` command now adds a ``related_name`` to foreign keys
++  that refer to the same table more than once, in order to avoid clashes
++  between the generated reverse accessors.
++
+ * The new :option:`makemigrations --update` option merges model changes into
+   the latest migration and optimizes the resulting operations.
+ 

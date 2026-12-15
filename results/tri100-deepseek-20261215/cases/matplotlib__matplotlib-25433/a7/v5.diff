@@ -1,0 +1,17 @@
+--- a/lib/matplotlib/widgets.py
++++ b/lib/matplotlib/widgets.py
+@@ -904,6 +904,14 @@
+             self._update_val_from_pos(event.ydata)
+         else:
+             self._update_val_from_pos(event.xdata)
++
++        # If the callback cleared the figure or replaced the axes/canvas, the
++        # old mouse grab would otherwise block input to the newly created
++        # widgets.
++        if (self._changed_canvas() or self.ax not in self.ax.figure.axes):
++            self.drag_active = False
++            self._active_handle = None
++            event.canvas.release_mouse(self.ax)
+ 
+     def _format(self, val):
+         """Pretty-print *val*."""

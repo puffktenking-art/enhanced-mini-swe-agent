@@ -1,0 +1,20 @@
+--- a/sympy/printing/mathml.py
++++ b/sympy/printing/mathml.py
+@@ -391,6 +391,17 @@
+     _print_MatrixSymbol = _print_Symbol
+     _print_RandomSymbol = _print_Symbol
+ 
++    def _print_Indexed(self, expr):
++        mrow = self.dom.createElement('apply')
++        mrow.appendChild(self.dom.createElement('indexed'))
++        mrow.appendChild(self._print(expr.base))
++        for index in expr.indices:
++            mrow.appendChild(self._print(index))
++        return mrow
++
++    def _print_IndexedBase(self, expr):
++        return self._print(expr.label)
++
+     def _print_Pow(self, e):
+         # Here we use root instead of power if the exponent is the reciprocal of an integer
+         if self._settings['root_notation'] and e.exp.is_Rational and e.exp.p == 1:

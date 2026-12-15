@@ -1,0 +1,32 @@
+diff --git a/sympy/sets/sets.py b/sympy/sets/sets.py
+index 03cf57a..242c68c 100644
+--- a/sympy/sets/sets.py
++++ b/sympy/sets/sets.py
+@@ -1073,7 +1073,7 @@ def __new__(cls, *args, **kwargs):
+             args = list(cls._new_args_filter(args))
+             return simplify_union(args)
+ 
+-        args = list(ordered(args, Set._infimum_key))
++        args = list(ordered(set(args), Set._infimum_key))
+ 
+         obj = Basic.__new__(cls, *args)
+         obj._argset = frozenset(args)
+@@ -1267,7 +1267,7 @@ def __new__(cls, *args, **kwargs):
+             args = list(cls._new_args_filter(args))
+             return simplify_intersection(args)
+ 
+-        args = list(ordered(args, Set._infimum_key))
++        args = list(ordered(set(args), Set._infimum_key))
+ 
+         obj = Basic.__new__(cls, *args)
+         obj._argset = frozenset(args)
+@@ -1992,6 +1992,9 @@ def simplify_intersection(args):
+         return S.EmptySet
+ 
+     # Handle Finite sets
++    # remove duplicates so that the same set appearing more than
++    # once does not affect the result
++    args = list(ordered(set(args), Set._infimum_key))
+     rv = Intersection._handle_finite_sets(args)
+ 
+     if rv is not None:

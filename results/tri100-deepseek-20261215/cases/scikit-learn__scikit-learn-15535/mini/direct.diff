@@ -1,0 +1,36 @@
+diff --git a/doc/whats_new/v0.22.rst b/doc/whats_new/v0.22.rst
+index 279a8ea..669f674 100644
+--- a/doc/whats_new/v0.22.rst
++++ b/doc/whats_new/v0.22.rst
+@@ -568,6 +568,14 @@ Changelog
+   precomputed distance matrix contains non-zero diagonal entries.
+   :pr:`12258` by :user:`Stephen Tierney <sjtrny>`.
+ 
++- |Fix| Fix a regression in the input validation of clustering metrics
++  (:func:`metrics.adjusted_mutual_info_score`,
++  :func:`metrics.mutual_info_score`,
++  :func:`metrics.normalized_mutual_info_score`,
++  :func:`metrics.adjusted_rand_score`, ...) where string labels would
++  previously be converted to floats.
++  :pr:`13659` by :user:`Roman Yurchak <rth>`.
++
+ - |Enhancement| Multilabel metrics now supports list of lists as input.
+   :pr:`14865` :user:`Srivatsan Ramesh <srivatsan-ramesh>`,
+   :user:`Herilalaina Rakotoarison <herilalaina>`,
+diff --git a/sklearn/metrics/cluster/_supervised.py b/sklearn/metrics/cluster/_supervised.py
+index 4bddae3..b22902c 100644
+--- a/sklearn/metrics/cluster/_supervised.py
++++ b/sklearn/metrics/cluster/_supervised.py
+@@ -43,10 +43,10 @@ def check_clusterings(labels_true, labels_pred):
+         The predicted labels.
+     """
+     labels_true = check_array(
+-        labels_true, ensure_2d=False, ensure_min_samples=0
++        labels_true, ensure_2d=False, dtype=None, ensure_min_samples=0
+     )
+     labels_pred = check_array(
+-        labels_pred, ensure_2d=False, ensure_min_samples=0
++        labels_pred, ensure_2d=False, dtype=None, ensure_min_samples=0
+     )
+ 
+     # input checks

@@ -1,0 +1,110 @@
+diff --git a/CHANGES.rst b/CHANGES.rst
+index e75719e..ba0cd95 100644
+--- a/CHANGES.rst
++++ b/CHANGES.rst
+@@ -44,6 +44,9 @@ Unreleased
+     to set the domain, which modern browsers interpret as an exact match rather than
+     a subdomain match. Warnings about ``localhost`` and IP addresses are also removed.
+     :issue:`5051`
++-   The ``flask routes`` command shows the domain (or host) each route is
++    registered for, if the app uses subdomain or host matching. Routes can be
++    sorted with ``--sort domain``.
+ 
+ 
+ Version 2.2.4
+diff --git a/src/flask/cli.py b/src/flask/cli.py
+index 37a15ff..1353604 100644
+--- a/src/flask/cli.py
++++ b/src/flask/cli.py
+@@ -989,49 +989,73 @@ def shell_command() -> None:
+ @click.option(
+     "--sort",
+     "-s",
+-    type=click.Choice(("endpoint", "methods", "rule", "match")),
++    type=click.Choice(("endpoint", "methods", "domain", "rule", "match")),
+     default="endpoint",
+     help=(
+-        'Method to sort routes by. "match" is the order that Flask will match '
+-        "routes when dispatching a request."
++        "Method to sort routes by. 'match' is the order that Flask will match routes"
++        " when dispatching a request."
+     ),
+ )
+ @click.option("--all-methods", is_flag=True, help="Show HEAD and OPTIONS methods.")
+ @with_appcontext
+ def routes_command(sort: str, all_methods: bool) -> None:
+     """Show all registered routes with endpoints and methods."""
+-
+     rules = list(current_app.url_map.iter_rules())
++
+     if not rules:
+         click.echo("No routes were registered.")
+         return
+ 
+-    ignored_methods = set(() if all_methods else ("HEAD", "OPTIONS"))
++    ignored_methods = set() if all_methods else {"HEAD", "OPTIONS"}
++    host_matching = current_app.url_map.host_matching
++    # Domain information is only meaningful if the app matches on the domain,
++    # which is either the host (host matching) or the subdomain.
++    show_domain = host_matching or current_app.config["SERVER_NAME"] is not None
+ 
+     if sort in ("endpoint", "rule"):
+         rules = sorted(rules, key=attrgetter(sort))
+     elif sort == "methods":
+         rules = sorted(rules, key=lambda rule: sorted(rule.methods))  # type: ignore
++    elif sort == "domain":
++        rules = sorted(
++            rules, key=attrgetter("host" if host_matching else "subdomain")
++        )
++
++    def get_domain(rule: t.Any) -> str:
++        """Get the domain to show for a rule, if domain information is shown."""
++        if host_matching:
++            return rule.host or ""
+ 
+-    rule_methods = [
+-        ", ".join(sorted(rule.methods - ignored_methods))  # type: ignore
++        return rule.subdomain or ""
++
++    headers = ["Endpoint", "Methods", "Rule"]
++    rows = [
++        [
++            rule.endpoint,
++            ", ".join(sorted(rule.methods - ignored_methods)),
++            rule.rule,
++        ]
+         for rule in rules
+     ]
+ 
+-    headers = ("Endpoint", "Methods", "Rule")
+-    widths = (
+-        max(len(rule.endpoint) for rule in rules),
+-        max(len(methods) for methods in rule_methods),
+-        max(len(rule.rule) for rule in rules),
++    if show_domain:
++        headers.insert(0, "Host" if host_matching else "Domain")
++
++        for rule, row_data in zip(rules, rows):
++            row_data.insert(0, get_domain(rule))
++
++    widths = [
++        max(len(value) for value in column) for column in zip(headers, *rows)
++    ]
++    row_format = "  ".join(
++        "{{{0}:<{1}}}".format(index, width) for index, width in enumerate(widths)
+     )
+-    widths = [max(len(h), w) for h, w in zip(headers, widths)]
+-    row = "{{0:<{0}}}  {{1:<{1}}}  {{2:<{2}}}".format(*widths)
+ 
+-    click.echo(row.format(*headers).strip())
+-    click.echo(row.format(*("-" * width for width in widths)))
++    click.echo(row_format.format(*headers).strip())
++    click.echo(row_format.format(*(("-" * width) for width in widths)))
+ 
+-    for rule, methods in zip(rules, rule_methods):
+-        click.echo(row.format(rule.endpoint, methods, rule.rule).rstrip())
++    for row_data in rows:
++        click.echo(row_format.format(*row_data).rstrip())
+ 
+ 
+ cli = FlaskGroup(

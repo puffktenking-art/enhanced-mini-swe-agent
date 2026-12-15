@@ -1,0 +1,69 @@
+diff --git a/CHANGES b/CHANGES
+index e66f11c..82e5fc0 100644
+--- a/CHANGES
++++ b/CHANGES
+@@ -35,6 +35,10 @@ Features added
+ Bugs fixed
+ ----------
+ 
++* #11482: Fix ``rst_prolog`` inserting text in the middle of a section title
++  whose text looks like a ``docinfo`` field (for example, a heading containing
++  a domain directive such as ``:mod:`mypackage```).
++
+ Testing
+ --------
+ 
+diff --git a/sphinx/util/rst.py b/sphinx/util/rst.py
+index 7a15383..744f72e 100644
+--- a/sphinx/util/rst.py
++++ b/sphinx/util/rst.py
+@@ -10,6 +10,7 @@ from unicodedata import east_asian_width
+ 
+ from docutils.parsers.rst import roles
+ from docutils.parsers.rst.languages import en as english
++from docutils.parsers.rst.states import Body
+ from docutils.statemachine import StringList
+ from docutils.utils import Reporter
+ from jinja2 import Environment
+@@ -25,7 +26,11 @@ except ImportError:
+ 
+ logger = logging.getLogger(__name__)
+ 
+-docinfo_re = re.compile(':\\w+:.*?')
++#: A line of a document's ``docinfo`` field list (a bibliographic field).
++#: This is the same pattern as docutils uses to recognise field list items.
++docinfo_re = re.compile(Body.patterns['field_marker'])
++#: A section title underline (or overline), as recognised by docutils.
++underline_re = re.compile(Body.patterns['line'])
+ symbols_re = re.compile(r'([!-\-/:-@\[-`{-~])')  # symbols without dot(0x2e)
+ SECTIONING_CHARS = ['=', '-', '~']
+ 
+@@ -75,12 +80,28 @@ def default_role(docname: str, name: str) -> Generator[None, None, None]:
+     docutils.unregister_role('')
+ 
+ 
++def _is_section_underline(line: str) -> bool:
++    """Check whether *line* is a section title underline (or overline)."""
++    if not underline_re.match(line):
++        return False
++    # Lines that docutils recognises as explicit markup or directive options
++    # take precedence over section title underlines.
++    return not line.startswith(('..', ':', '|', '>>>'))
++
++
+ def prepend_prolog(content: StringList, prolog: str) -> None:
+     """Prepend a string to content body as prolog."""
+     if prolog:
+         pos = 0
+         for line in content:
+             if docinfo_re.match(line):
++                # A line that looks like a field list item is only treated as
++                # a docinfo field if it is not the text of a section title.
++                # Otherwise, the line is a section title that happens to look
++                # like a field list item (e.g. ``:mod:`mypackage2```
++                # followed by a title underline).
++                if pos + 1 < len(content) and _is_section_underline(content[pos + 1]):
++                    break
+                 pos += 1
+             else:
+                 break

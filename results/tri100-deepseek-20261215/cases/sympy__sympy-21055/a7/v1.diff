@@ -1,0 +1,34 @@
+--- a/sympy/assumptions/refine.py
++++ b/sympy/assumptions/refine.py
+@@ -206,6 +206,31 @@
+                     return expr
+ 
+ 
++def refine_arg(expr, assumptions):
++    """
++    Handler for the complex argument function.
++
++    Examples
++    ========
++    >>> from sympy import Q, arg, pi
++    >>> from sympy.assumptions.refine import refine_arg
++    >>> from sympy.abc import x
++    >>> refine_arg(arg(x), Q.positive(x))
++    0
++    >>> refine_arg(arg(x), Q.negative(x))
++    pi
++    >>> refine_arg(arg(x), Q.zero(x))
++    nan
++    """
++    arg = expr.args[0]
++    if ask(Q.positive(arg), assumptions):
++        return S.Zero
++    if ask(Q.negative(arg), assumptions):
++        return S.Pi
++    if ask(Q.zero(arg), assumptions):
++        return S.NaN
++
++
+ def refine_atan2(expr, assumptions):
+     """
+     Handler for the atan2 function.

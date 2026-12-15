@@ -1,0 +1,81 @@
+diff --git a/lib/mpl_toolkits/mplot3d/art3d.py b/lib/mpl_toolkits/mplot3d/art3d.py
+index 8fe6e7a..84a91c5 100644
+--- a/lib/mpl_toolkits/mplot3d/art3d.py
++++ b/lib/mpl_toolkits/mplot3d/art3d.py
+@@ -171,8 +171,7 @@ class Line3D(lines.Line2D):
+     def set_3d_properties(self, zs=0, zdir='z'):
+         xs = self.get_xdata()
+         ys = self.get_ydata()
+-        zs = np.broadcast_to(zs, len(xs))
+-        self._verts3d = juggle_axes(xs, ys, zs, zdir)
++        self._verts3d = _xs_y_zs_to_verts3d(xs, ys, zs, zdir)
+         self.stale = True
+ 
+     def set_data_3d(self, *args):
+@@ -218,11 +217,29 @@ class Line3D(lines.Line2D):
+         self.stale = False
+ 
+ 
++def _xs_y_zs_to_verts3d(xs, ys, zs, zdir='z'):
++    """Broadcast *zs* to the length of *xs* and reorder the axes."""
++    try:
++        zs = np.broadcast_to(zs, len(xs))
++    except ValueError as err:
++        raise ValueError(
++            f"'zs' (of shape {np.shape(zs)}) is not broadcastable to the "
++            f"x and y data (of length {len(xs)}); x, y and zs must have the "
++            "same length.") from err
++    return juggle_axes(xs, ys, zs, zdir)
++
++
+ def line_2d_to_3d(line, zs=0, zdir='z'):
+     """Convert a 2D line to 3D."""
+ 
++    # Compute the 3D vertices first so that, if the conversion fails, the line
++    # is left untouched (rather than as a `Line3D` without 3D data).
++    verts3d = _xs_y_zs_to_verts3d(line.get_xdata(), line.get_ydata(), zs,
++                                  zdir)
++
+     line.__class__ = Line3D
+-    line.set_3d_properties(zs, zdir)
++    line._verts3d = verts3d
++    line.stale = True
+ 
+ 
+ def _path_to_3d_segment(path, zs=0, zdir='z'):
+diff --git a/lib/mpl_toolkits/mplot3d/axes3d.py b/lib/mpl_toolkits/mplot3d/axes3d.py
+index e470295..6889de9 100644
+--- a/lib/mpl_toolkits/mplot3d/axes3d.py
++++ b/lib/mpl_toolkits/mplot3d/axes3d.py
+@@ -1277,14 +1277,29 @@ class Axes3D(Axes):
+             zs = kwargs.pop('zs', 0)
+ 
+         # Match length
+-        zs = np.broadcast_to(zs, np.shape(xs))
++        try:
++            zs = np.broadcast_to(zs, np.shape(xs))
++        except ValueError as err:
++            raise ValueError(
++                f"'zs' (of shape {np.shape(zs)}) is not broadcastable to the "
++                f"x and y data (of shape {np.shape(xs)}); x, y and zs must "
++                "have the same length.") from err
++
++        scalex = kwargs.pop("scalex", True)
++        scaley = kwargs.pop("scaley", True)
+ 
+-        lines = super().plot(xs, ys, *args, **kwargs)
++        lines = [*self._get_lines(xs, ys, *args, **kwargs)]
+         for line in lines:
+             art3d.line_2d_to_3d(line, zs=zs, zdir=zdir)
++        for line in lines:
++            self.add_line(line)
+ 
+         xs, ys, zs = art3d.juggle_axes(xs, ys, zs, zdir)
+         self.auto_scale_xyz(xs, ys, zs, had_data)
++        if scalex:
++            self._request_autoscale_view("x")
++        if scaley:
++            self._request_autoscale_view("y")
+         return lines
+ 
+     plot3D = plot

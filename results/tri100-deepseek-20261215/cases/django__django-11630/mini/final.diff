@@ -1,0 +1,101 @@
+diff --git a/django/core/checks/model_checks.py b/django/core/checks/model_checks.py
+index 5c2266c..aabace9 100644
+--- a/django/core/checks/model_checks.py
++++ b/django/core/checks/model_checks.py
+@@ -5,11 +5,11 @@ from itertools import chain
+ 
+ from django.apps import apps
+ from django.core.checks import Error, Tags, register
++from django.db import connections, router
+ 
+ 
+ @register(Tags.models)
+ def check_all_models(app_configs=None, **kwargs):
+-    db_table_models = defaultdict(list)
+     indexes = defaultdict(list)
+     constraints = defaultdict(list)
+     errors = []
+@@ -17,9 +17,8 @@ def check_all_models(app_configs=None, **kwargs):
+         models = apps.get_models()
+     else:
+         models = chain.from_iterable(app_config.get_models() for app_config in app_configs)
++    models = list(models)
+     for model in models:
+-        if model._meta.managed and not model._meta.proxy:
+-            db_table_models[model._meta.db_table].append(model._meta.label)
+         if not inspect.ismethod(model.check):
+             errors.append(
+                 Error(
+@@ -35,16 +34,7 @@ def check_all_models(app_configs=None, **kwargs):
+             indexes[model_index.name].append(model._meta.label)
+         for model_constraint in model._meta.constraints:
+             constraints[model_constraint.name].append(model._meta.label)
+-    for db_table, model_labels in db_table_models.items():
+-        if len(model_labels) != 1:
+-            errors.append(
+-                Error(
+-                    "db_table '%s' is used by multiple models: %s."
+-                    % (db_table, ', '.join(db_table_models[db_table])),
+-                    obj=db_table,
+-                    id='models.E028',
+-                )
+-            )
++    errors.extend(_check_db_table_collisions(models))
+     for index_name, model_labels in indexes.items():
+         if len(model_labels) > 1:
+             model_labels = set(model_labels)
+@@ -74,6 +64,39 @@ def check_all_models(app_configs=None, **kwargs):
+     return errors
+ 
+ 
++def _check_db_table_collisions(models):
++    """
++    Report ``models.E028`` when a ``db_table`` is used by multiple models that
++    may be migrated to the same database. Models sharing a table name but
++    living in different databases (as decided by their ``Meta`` options and
++    the database routers) do not collide.
++    """
++    errors = []
++    reported = set()
++    for connection in connections.all():
++        db = connection.alias
++        db_table_models = defaultdict(list)
++        for model in models:
++            if not model._meta.can_migrate(connection):
++                continue
++            if not router.allow_migrate_model(db, model):
++                continue
++            db_table_models[model._meta.db_table].append(model._meta.label)
++        for db_table, model_labels in db_table_models.items():
++            if len(model_labels) == 1 or db_table in reported:
++                continue
++            reported.add(db_table)
++            errors.append(
++                Error(
++                    "db_table '%s' is used by multiple models: %s."
++                    % (db_table, ', '.join(sorted(set(model_labels)))),
++                    obj=db_table,
++                    id='models.E028',
++                )
++            )
++    return errors
++
++
+ def _check_lazy_references(apps, ignore=None):
+     """
+     Ensure all lazy (i.e. string) model references have been resolved.
+diff --git a/docs/ref/checks.txt b/docs/ref/checks.txt
+index 99f4e1d..a825533 100644
+--- a/docs/ref/checks.txt
++++ b/docs/ref/checks.txt
+@@ -305,7 +305,9 @@ Models
+   ``primary_key=True``.
+ * **models.W027**: ``<database>`` does not support check constraints.
+ * **models.E028**: ``db_table`` ``<db_table>`` is used by multiple models:
+-  ``<model list>``.
++  ``<model list>``. Models that are migrated to different databases (as
++  decided by their ``Meta`` options and the :setting:`DATABASE_ROUTERS`
++  setting) don't conflict.
+ * **models.E029**: index name ``<index>`` is not unique for model ``<model>``.
+ * **models.E030**: index name ``<index>`` is not unique amongst models:
+   ``<model list>``.

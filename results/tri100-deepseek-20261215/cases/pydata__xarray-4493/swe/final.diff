@@ -1,0 +1,14 @@
+diff --git a/xarray/core/variable.py b/xarray/core/variable.py
+index 64c1895..8f628bd 100644
+--- a/xarray/core/variable.py
++++ b/xarray/core/variable.py
+@@ -207,6 +207,9 @@ def as_compatible_data(data, fastpath=False):
+     if isinstance(data, NON_NUMPY_SUPPORTED_ARRAY_TYPES):
+         return _maybe_wrap_data(data)
+ 
++    if isinstance(data, xr.DataArray):
++        return data.variable._data
++
+     if isinstance(data, tuple):
+         data = utils.to_0d_object_array(data)
+ 

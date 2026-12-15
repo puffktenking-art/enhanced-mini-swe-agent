@@ -1,0 +1,96 @@
+diff --git a/sklearn/neighbors/base.py b/sklearn/neighbors/base.py
+index 3e5e729..a1de38a 100644
+--- a/sklearn/neighbors/base.py
++++ b/sklearn/neighbors/base.py
+@@ -6,6 +6,7 @@
+ #          Multi-output support by Arnaud Joly <a.joly@ulg.ac.be>
+ #
+ # License: BSD 3 clause (C) INRIA, University of Amsterdam
++import numbers
+ import warnings
+ from abc import ABCMeta, abstractmethod
+ 
+@@ -44,6 +45,45 @@ VALID_METRICS_SPARSE = dict(ball_tree=[],
+                             brute=PAIRWISE_DISTANCE_FUNCTIONS.keys())
+ 
+ 
++def _check_n_neighbors(n_neighbors, allow_float=True):
++    """Validate the ``n_neighbors`` parameter and cast it to an int.
++
++    Parameters
++    ----------
++    n_neighbors : int, float or None
++        The number of neighbors. ``None`` is returned unchanged.
++
++    allow_float : bool, default=True
++        Whether whole float values, such as 3.0, are accepted and cast to an
++        integer. The ``n_neighbors`` attribute set at construction time and
++        the one given to the ``kneighbors`` methods must be integers, whereas
++        the ``n_neighbors`` argument of the ``kneighbors`` methods is more
++        lenient and accepts whole float values.
++
++    Returns
++    -------
++    n_neighbors : int or None
++        The validated number of neighbors.
++    """
++    if n_neighbors is None:
++        return n_neighbors
++
++    if isinstance(n_neighbors, numbers.Integral):
++        # numpy integers (and booleans) are accepted, but cast to a plain int
++        return int(n_neighbors)
++
++    if allow_float and isinstance(n_neighbors, numbers.Real):
++        # float values representing a whole number, such as 3.0, are accepted
++        try:
++            if float(n_neighbors).is_integer():
++                return int(n_neighbors)
++        except (TypeError, ValueError, OverflowError):
++            pass
++
++    raise TypeError("n_neighbors does not take %s value, "
++                    "enter integer value" % type(n_neighbors))
++
++
+ def _check_weights(weights):
+     """Check to make sure weights are valid"""
+     if weights in (None, 'uniform', 'distance'):
+@@ -156,6 +196,7 @@ class NeighborsBase(six.with_metaclass(ABCMeta, BaseEstimator)):
+ 
+     def _fit(self, X):
+         self._check_algorithm_metric()
++        _check_n_neighbors(self.n_neighbors, allow_float=False)
+         if self.metric_params is None:
+             self.effective_metric_params_ = {}
+         else:
+@@ -328,6 +369,8 @@ class KNeighborsMixin(object):
+         if n_neighbors is None:
+             n_neighbors = self.n_neighbors
+ 
++        n_neighbors = _check_n_neighbors(n_neighbors)
++
+         if X is not None:
+             query_is_train = False
+             X = check_array(X, accept_sparse='csr')
+@@ -345,6 +388,11 @@ class KNeighborsMixin(object):
+                 " but n_samples = %d, n_neighbors = %d" %
+                 (train_size, n_neighbors)
+             )
++        elif n_neighbors <= 0:
++            raise ValueError(
++                "Expected n_neighbors > 0. Got %d" %
++                n_neighbors
++            )
+         n_samples, _ = X.shape
+         sample_range = np.arange(n_samples)[:, None]
+ 
+@@ -467,6 +515,8 @@ class KNeighborsMixin(object):
+         if n_neighbors is None:
+             n_neighbors = self.n_neighbors
+ 
++        n_neighbors = _check_n_neighbors(n_neighbors)
++
+         # kneighbors does the None handling.
+         if X is not None:
+             X = check_array(X, accept_sparse='csr')

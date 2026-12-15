@@ -1,0 +1,12 @@
+--- a/sympy/solvers/polysys.py
++++ b/sympy/solvers/polysys.py
+@@ -248,6 +248,9 @@
+                 (finite number of solutions)
+                 '''))
+ 
++        all_gens = gens
++        zero_dim = (len(basis) == 1 or len(all_gens) != len(f.gens))
++
+         gens = f.gens
+         gen = gens[-1]
+ 

@@ -1,0 +1,11 @@
+--- a/lib/matplotlib/colorbar.py
++++ b/lib/matplotlib/colorbar.py
+@@ -510,6 +510,8 @@
+         if mappable.norm != self.norm:
+             self.norm = mappable.norm
+             self._reset_locator_formatter_scale()
++        else:
++            self.norm = mappable.norm
+ 
+         self._draw_all()
+         if isinstance(self.mappable, contour.ContourSet):

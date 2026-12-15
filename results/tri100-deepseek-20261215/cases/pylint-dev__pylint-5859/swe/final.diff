@@ -1,0 +1,49 @@
+diff --git a/ChangeLog b/ChangeLog
+index b6ba4be..a8e3365 100644
+--- a/ChangeLog
++++ b/ChangeLog
+@@ -9,6 +9,11 @@ Release date: TBA
+ ..
+   Put new features here and also in 'doc/whatsnew/2.13.rst'
+ 
++* The ``--notes`` option now also recognises note tags that consist entirely
++  of punctuation (e.g. ``???``).
++
++  Closes #5936
++
+ * ``using-f-string-in-unsupported-version`` and ``using-final-decorator-in-unsupported-version`` msgids
+     were renamed from ``W1601`` and ``W1602`` to ``W2601`` and ``W2602``. Disabling using these msgids will break.
+     This is done in order to restore consistency with the already existing msgids for ``apply-builtin`` and
+diff --git a/doc/whatsnew/2.13.rst b/doc/whatsnew/2.13.rst
+index 21f13c0..0f1ac2c 100644
+--- a/doc/whatsnew/2.13.rst
++++ b/doc/whatsnew/2.13.rst
+@@ -92,6 +92,11 @@ Extensions
+ Other Changes
+ =============
+ 
++* The ``--notes`` option now also recognises note tags that consist entirely
++  of punctuation (e.g. ``???``).
++
++  Closes #5936
++
+ * ``using-f-string-in-unsupported-version`` and ``using-final-decorator-in-unsupported-version`` msgids
+     were renamed from ``W1601`` and ``W1602`` to ``W2601`` and ``W2602``. Disables using these msgids will break.
+     This is done in order to restore consistency with the already existing msgids for ``apply-builtin`` and
+diff --git a/pylint/checkers/misc.py b/pylint/checkers/misc.py
+index 69149e6..d4914f4 100644
+--- a/pylint/checkers/misc.py
++++ b/pylint/checkers/misc.py
+@@ -123,7 +123,11 @@ class EncodingChecker(BaseChecker):
+         if self.config.notes_rgx:
+             regex_string = rf"#\s*({notes}|{self.config.notes_rgx})\b"
+         else:
+-            regex_string = rf"#\s*({notes})\b"
++            # A note tag can be entirely made of punctuation (e.g. "???").
++            # In that case a word boundary can't be used, as there is no word
++            # character to anchor it on, so we instead require the note to be
++            # followed by a non-word character or the end of the comment.
++            regex_string = rf"#\s*({notes})(?=\W|$)"
+ 
+         self._fixme_pattern = re.compile(regex_string, re.I)
+ 

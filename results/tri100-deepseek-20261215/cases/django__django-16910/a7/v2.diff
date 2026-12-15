@@ -1,0 +1,16 @@
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -779,7 +779,12 @@
+         # Only include fields mentioned in the mask.
+         for field_name, field_mask in mask.items():
+             field = opts.get_field(field_name)
+-            field_select_mask = select_mask.setdefault(field, {})
++            # Reverse relations are represented by their foreign field in the
++            # select mask; anything else (virtual relations, etc.) is ignored.
++            if hasattr(field, "field"):
++                field_select_mask = select_mask.setdefault(field.field, {})
++            else:
++                field_select_mask = select_mask.setdefault(field, {})
+             if field_mask:
+                 if not field.is_relation:
+                     raise FieldError(next(iter(field_mask)))

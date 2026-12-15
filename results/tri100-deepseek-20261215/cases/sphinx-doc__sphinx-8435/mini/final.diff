@@ -1,0 +1,137 @@
+diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py
+index 171a3e7..8d391c8 100644
+--- a/sphinx/ext/autodoc/__init__.py
++++ b/sphinx/ext/autodoc/__init__.py
+@@ -33,7 +33,7 @@ from sphinx.util import inspect, logging
+ from sphinx.util.docstrings import extract_metadata, prepare_docstring
+ from sphinx.util.inspect import (evaluate_signature, getdoc, object_description, safe_getattr,
+                                  stringify_signature)
+-from sphinx.util.typing import restify
++from sphinx.util.typing import restify, restify_type_aliases
+ from sphinx.util.typing import stringify as stringify_typehint
+ 
+ if False:
+@@ -87,7 +87,6 @@ UNINITIALIZED_ATTR = object()
+ INSTANCEATTR = object()
+ SLOTSATTR = object()
+ 
+-
+ def members_option(arg: Any) -> Union[object, List[str]]:
+     """Used to convert the :members: option to auto directives."""
+     if arg is None or arg is True:
+@@ -1717,12 +1716,14 @@ class DataDocumenter(ModuleLevelDocumenter):
+ 
+             if self.objpath[-1] in annotations:
+                 objrepr = stringify_typehint(annotations.get(self.objpath[-1]))
++                objrepr = restify_type_aliases(objrepr, self.config.autodoc_type_aliases)
+                 self.add_line('   :type: ' + objrepr, sourcename)
+             else:
+                 key = ('.'.join(self.objpath[:-1]), self.objpath[-1])
+                 if self.analyzer and key in self.analyzer.annotations:
+-                    self.add_line('   :type: ' + self.analyzer.annotations[key],
+-                                  sourcename)
++                    objrepr = self.analyzer.annotations[key]
++                    objrepr = restify_type_aliases(objrepr, self.config.autodoc_type_aliases)
++                    self.add_line('   :type: ' + objrepr, sourcename)
+ 
+             try:
+                 if self.object is UNINITIALIZED_ATTR:
+@@ -2108,12 +2109,14 @@ class AttributeDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter):
+ 
+             if self.objpath[-1] in annotations:
+                 objrepr = stringify_typehint(annotations.get(self.objpath[-1]))
++                objrepr = restify_type_aliases(objrepr, self.config.autodoc_type_aliases)
+                 self.add_line('   :type: ' + objrepr, sourcename)
+             else:
+                 key = ('.'.join(self.objpath[:-1]), self.objpath[-1])
+                 if self.analyzer and key in self.analyzer.annotations:
+-                    self.add_line('   :type: ' + self.analyzer.annotations[key],
+-                                  sourcename)
++                    objrepr = self.analyzer.annotations[key]
++                    objrepr = restify_type_aliases(objrepr, self.config.autodoc_type_aliases)
++                    self.add_line('   :type: ' + objrepr, sourcename)
+ 
+             # data descriptors do not have useful values
+             if not self._datadescriptor:
+diff --git a/sphinx/ext/autodoc/typehints.py b/sphinx/ext/autodoc/typehints.py
+index 70cbc3b..e6451b5 100644
+--- a/sphinx/ext/autodoc/typehints.py
++++ b/sphinx/ext/autodoc/typehints.py
+@@ -27,7 +27,7 @@ def record_typehints(app: Sphinx, objtype: str, name: str, obj: Any,
+         if callable(obj):
+             annotations = app.env.temp_data.setdefault('annotations', {})
+             annotation = annotations.setdefault(name, OrderedDict())
+-            sig = inspect.signature(obj)
++            sig = inspect.signature(obj, type_aliases=app.config.autodoc_type_aliases)
+             for param in sig.parameters.values():
+                 if param.annotation is not param.empty:
+                     annotation[param.name] = typing.stringify(param.annotation)
+diff --git a/sphinx/util/inspect.py b/sphinx/util/inspect.py
+index 4f4f12e..724acda 100644
+--- a/sphinx/util/inspect.py
++++ b/sphinx/util/inspect.py
+@@ -26,7 +26,7 @@ from sphinx.deprecation import RemovedInSphinx40Warning, RemovedInSphinx50Warnin
+ from sphinx.pycode.ast import ast  # for py35-37
+ from sphinx.pycode.ast import unparse as ast_unparse
+ from sphinx.util import logging
+-from sphinx.util.typing import ForwardRef
++from sphinx.util.typing import ForwardRef, restify_type_aliases
+ from sphinx.util.typing import stringify as stringify_annotation
+ 
+ if sys.version_info > (3, 7):
+@@ -500,6 +500,15 @@ def signature(subject: Callable, bound_method: bool = False, follow_wrapped: boo
+         # ForwardRef and so on.
+         pass
+ 
++    if type_aliases:
++        # Apply type aliases to unresolved (string) annotations.
++        for i, param in enumerate(parameters):
++            if isinstance(param.annotation, str):
++                annotation = restify_type_aliases(param.annotation, type_aliases)
++                parameters[i] = param.replace(annotation=annotation)
++        if isinstance(return_annotation, str):
++            return_annotation = restify_type_aliases(return_annotation, type_aliases)
++
+     if bound_method:
+         if inspect.ismethod(subject):
+             # ``inspect.signature()`` considers the subject is a bound method and removes
+diff --git a/sphinx/util/typing.py b/sphinx/util/typing.py
+index 28f9c5e..e352903 100644
+--- a/sphinx/util/typing.py
++++ b/sphinx/util/typing.py
+@@ -8,6 +8,7 @@
+     :license: BSD, see LICENSE for details.
+ """
+ 
++import re
+ import sys
+ import typing
+ from typing import Any, Callable, Dict, Generator, List, Optional, Tuple, TypeVar, Union
+@@ -252,6 +253,27 @@ def _restify_py36(cls: Optional["Type"]) -> str:
+             return ':obj:`%s.%s`' % (cls.__module__, qualname)
+ 
+ 
++def restify_type_aliases(annotation: str, type_aliases: Dict[str, str]) -> str:
++    """Replace type aliases in the given *annotation* string.
++
++    ``type_aliases`` maps an alias name used in the annotation to the fully
++    qualified name of the target object (ex. ``{'myint': 'mypackage.myint'}``).
++    This replaces the alias names in *annotation* with the target names so
++    that the aliases take effect on the generated document.
++    """
++    if not type_aliases:
++        return annotation
++
++    def replace(match: "re.Match") -> str:
++        name = match.group(0)
++        if name in type_aliases:
++            return str(type_aliases[name])
++        else:
++            return name
++
++    return re.sub(r'[A-Za-z_][A-Za-z0-9_.]*', replace, annotation)
++
++
+ def stringify(annotation: Any) -> str:
+     """Stringify type annotation object."""
+     if isinstance(annotation, str):

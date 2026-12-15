@@ -1,0 +1,10 @@
+{
+  "ok": false,
+  "direct": false,
+  "reason": "preserve",
+  "report": "d32ad482cd537ce3f7dc50d09f800141ef91cd01610bb0652a5e49c52de84063",
+  "applied": true,
+  "rejection": null,
+  "target_failed": 0,
+  "regressions": 2
+}

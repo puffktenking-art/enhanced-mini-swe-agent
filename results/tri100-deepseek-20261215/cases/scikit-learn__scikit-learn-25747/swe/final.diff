@@ -1,0 +1,51 @@
+diff --git a/doc/whats_new/v1.3.rst b/doc/whats_new/v1.3.rst
+index b297155..83f6193 100644
+--- a/doc/whats_new/v1.3.rst
++++ b/doc/whats_new/v1.3.rst
+@@ -271,6 +271,12 @@ Changelog
+ - |Enhancement| :func:`utils.multiclass.type_of_target` can identify pandas
+   nullable data types as classification targets. :pr:`25638` by `Thomas Fan`_.
+ 
++- |Fix| :class:`pipeline.FeatureUnion` and meta-estimators no longer raise an
++  error when the output of a transformer with `set_output(transform="pandas")`
++  has a different number of samples than its input, for instance when the
++  transformer aggregates the data. The index of the output is kept unchanged in
++  this case. :pr:`25600` by :user:`Guillaume Lemaitre <glemaitre>`.
++
+ :mod:`sklearn.semi_supervised`
+ ..............................
+ 
+diff --git a/sklearn/utils/_set_output.py b/sklearn/utils/_set_output.py
+index 335773c..310ecee 100644
+--- a/sklearn/utils/_set_output.py
++++ b/sklearn/utils/_set_output.py
+@@ -34,7 +34,10 @@ def _wrap_in_pandas_container(
+         `range(n_features)`.
+ 
+     index : array-like, default=None
+-        Index for data.
++        Index for data. If `data_to_wrap` is a dataframe, the index is left
++        unchanged when `index` does not have the same length as `data_to_wrap`.
++        This happens for instance when a transformer aggregates the data and,
++        therefore, changes the number of samples of the output.
+ 
+     Returns
+     -------
+@@ -56,7 +59,16 @@ def _wrap_in_pandas_container(
+         if columns is not None:
+             data_to_wrap.columns = columns
+         if index is not None:
+-            data_to_wrap.index = index
++            # Only set `index` when it is consistent with the number of samples
++            # of the output. Otherwise, we keep the index of `data_to_wrap`
++            # since the transformer changed the number of samples, for instance
++            # when aggregating the data.
++            try:
++                has_consistent_index = len(index) == len(data_to_wrap)
++            except TypeError:
++                has_consistent_index = False
++            if has_consistent_index:
++                data_to_wrap.index = index
+         return data_to_wrap
+ 
+     return pd.DataFrame(data_to_wrap, index=index, columns=columns)

@@ -1,0 +1,13 @@
+--- a/sympy/simplify/powsimp.py
++++ b/sympy/simplify/powsimp.py
+@@ -202,6 +202,10 @@
+         be = list(c_powers.items())
+         _n = S.NegativeOne
+         for i, (b, e) in enumerate(be):
++            # Avoid joining numeric bases such as -2 and 2: (-2)**x*2**(-x)
++            # is not equal to (-1)**x for non-integer x.
++            if b.is_Number and -b in c_powers:
++                continue
+             if ((-b).is_Symbol or b.is_Add) and -b in c_powers:
+                 if (b.is_positive in (0, 1) or e.is_integer):
+                     c_powers[-b] += c_powers.pop(b)

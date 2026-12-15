@@ -1,0 +1,76 @@
+diff --git a/sphinx/util/typing.py b/sphinx/util/typing.py
+index 28f9c5e..426ef5b 100644
+--- a/sphinx/util/typing.py
++++ b/sphinx/util/typing.py
+@@ -57,6 +57,29 @@ TitleGetter = Callable[[nodes.Node], str]
+ Inventory = Dict[str, Dict[str, Tuple[str, str, str, str]]]
+ 
+ 
++class TypeAliasForwardRef:
++    """A pseudo class for type aliases (defined in ``autodoc_type_aliases``).
++
++    This is used for type aliases which are not defined in the actual source
++    code.  Sphinx does not know the actual type of them.  So this class keeps
++    the name of the alias only.
++    """
++    def __init__(self, name: str) -> None:
++        self.name = name
++
++    def __repr__(self) -> str:
++        return "TypeAliasForwardRef(%r)" % self.name
++
++    def __eq__(self, other: Any) -> bool:
++        if isinstance(other, TypeAliasForwardRef):
++            return self.name == other.name
++        else:
++            return NotImplemented
++
++    def __hash__(self) -> int:
++        return hash(self.name)
++
++
+ def is_system_TypeVar(typ: Any) -> bool:
+     """Check *typ* is system defined TypeVar."""
+     modname = getattr(typ, '__module__', '')
+@@ -278,7 +301,30 @@ def stringify(annotation: Any) -> str:
+         return _stringify_py36(annotation)
+ 
+ 
+-def _stringify_py37(annotation: Any) -> str:
++def stringify_annotation(annotation: Any, mode: str = 'smart') -> str:
++    """Stringify type annotation object."""
++    if isinstance(annotation, str):
++        return annotation
++    elif isinstance(annotation, TypeVar):
++        return annotation.__name__
++    elif annotation is NoneType:
++        return 'None'
++    elif not annotation:
++        return repr(annotation)
++    elif (getattr(annotation, '__module__', None) == 'builtins' and
++          hasattr(annotation, '__qualname__')):
++        return annotation.__qualname__
++    elif annotation is Ellipsis:
++        return '...'
++
++    if sys.version_info >= (3, 7):  # py37+
++        return _stringify_annotation_py37(annotation, mode, type_aliases)
++    else:
++        return _stringify_annotation_py36(annotation, mode, type_aliases)
++
++
++def _stringify_py37(annotation: Any, mode: str = 'smart',
++                    type_aliases: Dict = {}) -> str:
+     """stringify() for py37+."""
+     module = getattr(annotation, '__module__', None)
+     if module == 'typing':
+@@ -330,7 +376,8 @@ def _stringify_py37(annotation: Any) -> str:
+     return qualname
+ 
+ 
+-def _stringify_py36(annotation: Any) -> str:
++def _stringify_py36(annotation: Any, mode: str = 'smart',
++                    type_aliases: Dict = {}) -> str:
+     """stringify() for py35 and py36."""
+     module = getattr(annotation, '__module__', None)
+     if module == 'typing':

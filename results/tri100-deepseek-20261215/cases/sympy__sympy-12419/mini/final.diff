@@ -1,0 +1,86 @@
+diff --git a/sympy/concrete/summations.py b/sympy/concrete/summations.py
+index 3724876..54784ad 100644
+--- a/sympy/concrete/summations.py
++++ b/sympy/concrete/summations.py
+@@ -3,7 +3,7 @@
+ from sympy.concrete.expr_with_limits import AddWithLimits
+ from sympy.concrete.expr_with_intlimits import ExprWithIntLimits
+ from sympy.core.function import Derivative
+-from sympy.core.relational import Eq
++from sympy.core.relational import Eq, Le
+ from sympy.core.singleton import S
+ from sympy.core.symbol import Dummy, Wild, Symbol
+ from sympy.core.add import Add
+@@ -866,6 +866,14 @@ def eval_sum(f, limits):
+                     return None
+                 newargs.append((newexpr, arg.cond))
+             return f.func(*newargs)
++        if (a <= b) is not False:
++            # The Piecewise conditions depend on the summation variable.  Using
++            # the knowledge that the summation variable lies between a and b we
++            # may be able to simplify the Piecewise.  If that succeeded, repeat
++            # the summation on the simplified expression.
++            fnew = _eval_sum_piecewise(f, limits)
++            if fnew is not None and fnew != f:
++                return eval_sum(fnew, limits)
+ 
+     if f.has(KroneckerDelta) and _has_simple_delta(f, limits[0]):
+         return deltasummation(f, limits)
+@@ -888,6 +896,41 @@ def eval_sum(f, limits):
+         return eval_sum_direct(f, (i, a, b))
+ 
+ 
++def _eval_sum_piecewise(f, limits):
++    """Simplify the conditions of a Piecewise ``f`` with ``i``-dependent
++    conditions, using the fact that the summation variable ``i`` is bounded
++    by the summation ``limits = (i, a, b)``.
++
++    Returns the simplified Piecewise or ``None`` if nothing could be done.
++    """
++    from sympy.logic.boolalg import simplify_logic, Implies
++    from sympy.functions.elementary.piecewise import ExprCondPair
++
++    i, a, b = limits
++    if not (a <= b):
++        return None
++    in_range = And(Le(a, i), Le(i, b))
++    newargs = []
++    changed = False
++    for expr, cond in f.args:
++        if cond == True:
++            newargs.append(ExprCondPair(expr, cond))
++            break
++        if i in cond.free_symbols:
++            c = simplify_logic(Implies(in_range, cond))
++            if c == True:
++                changed = True
++                newargs.append(ExprCondPair(expr, True))
++                break
++            elif c == False:
++                changed = True
++                continue
++        newargs.append(ExprCondPair(expr, cond))
++    if not changed or not newargs:
++        return None
++    return Piecewise(*newargs)
++
++
+ def eval_sum_direct(expr, limits):
+     from sympy.core import Add
+     (i, a, b) = limits
+diff --git a/sympy/matrices/expressions/matexpr.py b/sympy/matrices/expressions/matexpr.py
+index b4d7598..544d9a9 100644
+--- a/sympy/matrices/expressions/matexpr.py
++++ b/sympy/matrices/expressions/matexpr.py
+@@ -479,7 +479,10 @@ def _entry(self, i, j):
+         if i == j:
+             return S.One
+         else:
+-            return S.Zero
++            from sympy import KroneckerDelta
++            if (i - j).is_zero is False:
++                return S.Zero
++            return KroneckerDelta(i, j)
+ 
+     def _eval_determinant(self):
+         return S.One

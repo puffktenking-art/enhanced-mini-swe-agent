@@ -1,0 +1,23 @@
+diff --git a/sympy/core/sympify.py b/sympy/core/sympify.py
+index ed4ea6c..6cda918 100644
+--- a/sympy/core/sympify.py
++++ b/sympy/core/sympify.py
+@@ -362,6 +362,9 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
+     # As a last chance, we try to take "a"'s normal form via unicode()
+     # and try to parse it. If it fails, then we have no luck and
+     # return an exception
++    if not isinstance(a, string_types):
++        raise SympifyError(a)
++
+     try:
+         from .compatibility import unicode
+         a = unicode(a)
+@@ -385,6 +388,8 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
+         expr = parse_expr(a, local_dict=locals, transformations=transformations, evaluate=evaluate)
+     except (TokenError, SyntaxError) as exc:
+         raise SympifyError('could not parse %r' % a, exc)
++    except Exception as exc:
++        raise SympifyError(a, exc)
+ 
+     return expr
+ 

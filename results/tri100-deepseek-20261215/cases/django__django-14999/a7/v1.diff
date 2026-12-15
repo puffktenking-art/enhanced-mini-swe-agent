@@ -1,0 +1,12 @@
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -318,6 +318,9 @@
+ 
+     def database_forwards(self, app_label, schema_editor, from_state, to_state):
+         new_model = to_state.apps.get_model(app_label, self.new_name)
++        old_model = from_state.apps.get_model(app_label, self.old_name)
++        if old_model._meta.db_table == new_model._meta.db_table:
++            return
+         if self.allow_migrate_model(schema_editor.connection.alias, new_model):
+             old_model = from_state.apps.get_model(app_label, self.old_name)
+             # Move the main table

@@ -1,0 +1,39 @@
+diff --git a/sympy/parsing/latex/_parse_latex_antlr.py b/sympy/parsing/latex/_parse_latex_antlr.py
+index 2e4a45a..f8d8eb6 100644
+--- a/sympy/parsing/latex/_parse_latex_antlr.py
++++ b/sympy/parsing/latex/_parse_latex_antlr.py
+@@ -140,6 +140,12 @@ def convert_mp(mp):
+     elif mp.DIV() or mp.CMD_DIV() or mp.COLON():
+         lh = convert_mp(mp_left)
+         rh = convert_mp(mp_right)
++        # The left hand side and the right hand side of the division are
++        # wrapped in an unevaluated Mul with 1 to preserve the structure of
++        # the expression, otherwise something like a/b/c would be
++        # indistinguishable from a/(b/c). See issue #21564.
++        lh = sympy.Mul(sympy.S.One, lh, evaluate=False)
++        rh = sympy.Mul(sympy.S.One, rh, evaluate=False)
+         return sympy.Mul(lh, sympy.Pow(rh, -1, evaluate=False), evaluate=False)
+     else:
+         if hasattr(mp, 'unary'):
+@@ -382,11 +388,16 @@ def convert_frac(frac):
+ 
+     expr_top = convert_expr(frac.upper)
+     expr_bot = convert_expr(frac.lower)
+-    inverse_denom = sympy.Pow(expr_bot, -1, evaluate=False)
+-    if expr_top == 1:
+-        return inverse_denom
+-    else:
+-        return sympy.Mul(expr_top, inverse_denom, evaluate=False)
++    # Wrap the numerator and the denominator in an unevaluated Mul with 1 so
++    # that the structure of the fraction is preserved. Dividing is then done
++    # by multiplying by the inverse of the denominator. This ensures that
++    # nested fractions like \frac{\frac{a}{b}}{\frac{c}{d}} are parsed as
++    # (a/b)/(c/d) instead of (a/b)/c/d, see issue #21564.
++    expr_top = sympy.Mul(sympy.S.One, expr_top, evaluate=False)
++    expr_bot = sympy.Mul(sympy.S.One, expr_bot, evaluate=False)
++    return sympy.Mul(expr_top,
++                     sympy.Pow(expr_bot, -1, evaluate=False),
++                     evaluate=False)
+ 
+ def convert_binom(binom):
+     expr_n = convert_expr(binom.n)

@@ -1,0 +1,20 @@
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index 982816b..58a462c 100644
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -326,8 +326,14 @@ class RenameModel(ModelOperation):
+                 old_model._meta.db_table,
+                 new_model._meta.db_table,
+             )
+-            # Alter the fields pointing to us
++            # Alter the fields pointing to us. A model with an explicit
++            # db_table has no table renaming to do, so foreign keys pointing
++            # to it don't need to be altered (only many-to-many relationships
++            # whose through model's column is based on the model's name).
++            table_renamed = old_model._meta.db_table != new_model._meta.db_table
+             for related_object in old_model._meta.related_objects:
++                if not table_renamed and not related_object.field.many_to_many:
++                    continue
+                 if related_object.related_model == old_model:
+                     model = new_model
+                     related_key = (app_label, self.new_name_lower)

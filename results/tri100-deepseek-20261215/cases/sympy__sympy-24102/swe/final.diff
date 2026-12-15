@@ -1,0 +1,160 @@
+diff --git a/sympy/parsing/mathematica.py b/sympy/parsing/mathematica.py
+index 7ea14ce..87e1cc7 100644
+--- a/sympy/parsing/mathematica.py
++++ b/sympy/parsing/mathematica.py
+@@ -581,13 +581,33 @@ def parse(self, s):
+         (PREFIX, None, {"#": "Slot", "##": "SlotSequence"}),
+     ]
+ 
++    # The operators "_", "__", "___", "_." (Pattern, Blank and Optional) are
++    # part of the literal token pattern and are used to split the literal
++    # tokens before these operators are parsed.
++    _pattern_ops = ("_", "__", "___", "_.")
++
+     _missing_arguments_default = {
+         "#": lambda: ["Slot", "1"],
+         "##": lambda: ["SlotSequence", "1"],
+     }
+ 
+-    _literal = r"[A-Za-z][A-Za-z0-9]*"
+-    _number = r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)"
++    # ``_literal`` matches symbol names. ``\w`` is used so that any (Unicode)
++    # letter, e.g. the Greek letters, can be part of a symbol name, just like
++    # in Mathematica. Python's ``re`` module is Unicode-aware by default, so
++    # this matches "λ", "α1", "x1", ...  The "_" and "_." characters are
++    # Mathematica operators (``Pattern`` and ``Optional``) which are matched
++    # separately by ``_underscore_pattern`` (they are removed from the input
++    # before the tokenizer is run, see ``_from_mathematica_to_tokens``).
++    _literal = r"[^\W\d][\w]*"
++    # ``_number`` matches the floating point exponent part as well, although
++    # "e" and "E" are also valid symbol names in Mathematica: number tokens
++    # with an exponent which is not followed by a digit are split again after
++    # tokenization (see ``_util_split_number_tokens``).
++    _number = r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
++    # Mathematica's ``_``, ``__``, ``___`` (``Pattern``/``Blank``) and ``_.``
++    # (``Optional``) operators. They are matched before the literal tokenizer
++    # in order to give them precedence over the ``\w`` pattern above.
++    _underscore_pattern = re.compile(r"___|__|_\.|_")
+ 
+     _enclosure_open = ["(", "[", "[[", "{"]
+     _enclosure_close = [")", "]", "]]", "}"]
+@@ -606,10 +626,14 @@ def _get_tokenizer(self):
+         if self._regex_tokenizer is not None:
+             # Check if the regular expression has already been compiled:
+             return self._regex_tokenizer
+-        tokens = [self._literal, self._number]
++        tokens = [self._literal, self._number, self._underscore_pattern.pattern]
+         tokens_escape = self._enclosure_open[:] + self._enclosure_close[:]
+         for typ, strat, symdict in self._mathematica_op_precedence:
+             for k in symdict:
++                if k.startswith("_"):
++                    # These operators are matched by ``_underscore_pattern``
++                    # in order to take precedence over ``_literal``:
++                    continue
+                 tokens_escape.append(k)
+         tokens_escape.sort(key=lambda x: -len(x))
+         tokens.extend(map(re.escape, tokens_escape))
+@@ -620,8 +644,6 @@ def _get_tokenizer(self):
+         return self._regex_tokenizer
+ 
+     def _from_mathematica_to_tokens(self, code: str):
+-        tokenizer = self._get_tokenizer()
+-
+         # Find strings:
+         code_splits: List[typing.Union[str, list]] = []
+         while True:
+@@ -654,7 +676,7 @@ def _from_mathematica_to_tokens(self, code: str):
+             code_splits[i] = code_split
+ 
+         # Tokenize the input strings with a regular expression:
+-        token_lists = [tokenizer.findall(i) if isinstance(i, str) else [i] for i in code_splits]
++        token_lists = [self._util_tokenize(i) if isinstance(i, str) else [i] for i in code_splits]
+         tokens = [j for i in token_lists for j in i]
+ 
+         # Remove newlines at the beginning
+@@ -666,11 +688,71 @@ def _from_mathematica_to_tokens(self, code: str):
+ 
+         return tokens
+ 
++    def _util_tokenize(self, code: str) -> list:
++        '''Tokenize a string, which is neither a string literal nor a comment.'''
++        tokenizer = self._get_tokenizer()
++        return tokenizer.findall(code)
++
++    def _util_split_literal_tokens(self, tokens: list):
++        '''
++        Split the tokens matched by the tokenizer as a single literal or number
++        into their actual tokens, e.g. "x_1" -> ["x", "_", "1"] and
++        "4.2" -> ["4.2"]. The tokens are replaced in place.
++        '''
++        pointer = 0
++        while pointer < len(tokens):
++            token = tokens[pointer]
++            if isinstance(token, str) and re.match(self._literal, token):
++                new_tokens = self._util_split_token(token)
++                if len(new_tokens) > 1:
++                    tokens[pointer:pointer + 1] = new_tokens
++                    pointer += len(new_tokens)
++                    continue
++            pointer += 1
++
++    def _util_split_token(self, token: str) -> list:
++        '''
++        Split a token, which was matched as a single literal or number, into
++        its actual pieces, i.e. numbers, symbol names and underscores, since
++        all of these characters can be part of either a number (e.g. "4e3" or
++        "4.2") or a symbol name (e.g. "x_1" or "λ"):
++
++        >>> MathematicaParser()._util_split_token("x_1")
++        ['x', '_', '1']
++        >>> MathematicaParser()._util_split_token("4.2λ")
++        ['4.2', 'λ']
++        '''
++        out: List[str] = []
++        rest = token
++        if token[0] in "0123456789.":
++            # The number part, including a possible exponent (e.g. "4e3"), is
++            # only accepted when it is not followed by another letter or
++            # digit, since "4e" and "4.2x" are a number and a symbol name:
++            match = re.match(self._number + r"(?![\w])", token)
++            if match is None:
++                match = re.match(self._number, token)
++            if match is not None:
++                out.append(match.group())
++                rest = token[match.end():]
++        # The rest can be split at the underscore operators, e.g. "x_1" ->
++        # ["x", "_", "1"], or "y__" -> ["y", "_", "_"]:
++        start = 0
++        for match in self._underscore_pattern.finditer(rest):
++            if match.start() > start:
++                out.append(rest[start:match.start()])
++            out.extend(match.group())
++            start = match.end()
++        if start < len(rest):
++            out.append(rest[start:])
++        return out
++
+     def _is_op(self, token: tUnion[str, list]) -> bool:
+         if isinstance(token, list):
+             return False
+         if re.match(self._literal, token):
+-            return False
++            # The underscore operators are matched by both ``_literal`` and
++            # ``_underscore_pattern``, but they are operators:
++            return bool(re.fullmatch(self._underscore_pattern.pattern, token))
+         if re.match("-?" + self._number, token):
+             return False
+         return True
+@@ -805,6 +887,12 @@ def _parse_after_braces(self, tokens: list, inside_enclosure: bool = False):
+         for op_type, grouping_strat, op_dict in reversed(self._mathematica_op_precedence):
+             if "*" in op_dict:
+                 self._util_add_missing_asterisks(tokens)
++            if len(tokens) > 0 and any(op in op_dict for op in self._pattern_ops):
++                # The numbers and the symbols are separated by now, so the
++                # tokens which were matched as a single literal can be split
++                # into the actual tokens (e.g. "x_1" -> "x", "_", "1" and
++                # "4.2" -> "4.2"):
++                self._util_split_literal_tokens(tokens)
+             size: int = len(tokens)
+             pointer: int = 0
+             while pointer < size:

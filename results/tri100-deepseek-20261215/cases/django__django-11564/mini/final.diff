@@ -1,0 +1,83 @@
+diff --git a/django/core/files/storage.py b/django/core/files/storage.py
+index 4c27fce..6939589 100644
+--- a/django/core/files/storage.py
++++ b/django/core/files/storage.py
+@@ -1,6 +1,6 @@
+ import os
+ from datetime import datetime
+-from urllib.parse import urljoin
++from urllib.parse import urljoin, urlsplit
+ 
+ from django.conf import settings
+ from django.core.exceptions import SuspiciousFileOperation
+@@ -332,7 +332,13 @@ class FileSystemStorage(Storage):
+         url = filepath_to_uri(name)
+         if url is not None:
+             url = url.lstrip('/')
+-        return urljoin(self.base_url, url)
++        url = urljoin(self.base_url, url)
++        # Prepend the script prefix to local URLs so that they keep working
++        # when the application is served from a sub-path.
++        if not urlsplit(url).netloc:
++            from django.templatetags.static import static_prefix
++            url = static_prefix(url)
++        return url
+ 
+     def _datetime_from_timestamp(self, ts):
+         """
+diff --git a/django/template/context_processors.py b/django/template/context_processors.py
+index 0e9efb2..c40c12a 100644
+--- a/django/template/context_processors.py
++++ b/django/template/context_processors.py
+@@ -67,7 +67,8 @@ def static(request):
+     """
+     Add static-related context variables to the context.
+     """
+-    return {'STATIC_URL': settings.STATIC_URL}
++    from django.templatetags.static import static_prefix
++    return {'STATIC_URL': static_prefix(settings.STATIC_URL)}
+ 
+ 
+ def media(request):
+diff --git a/django/templatetags/static.py b/django/templatetags/static.py
+index 39712aa..bb6a1ce 100644
+--- a/django/templatetags/static.py
++++ b/django/templatetags/static.py
+@@ -1,4 +1,4 @@
+-from urllib.parse import quote, urljoin
++from urllib.parse import quote, urljoin, urlsplit
+ 
+ from django import template
+ from django.apps import apps
+@@ -8,6 +8,22 @@ from django.utils.html import conditional_escape
+ register = template.Library()
+ 
+ 
++def static_prefix(url):
++    """
++    Prepend the current script prefix to a local URL.
++
++    Absolute URLs (e.g. pointing to a different host) are returned
++    unchanged, as they are not served by this site.
++    """
++    if not url or urlsplit(url).netloc:
++        return url
++    from django.urls import get_script_prefix
++    prefix = get_script_prefix()
++    if url.startswith('/'):
++        return prefix.rstrip('/') + url
++    return urljoin(prefix, url)
++
++
+ class PrefixNode(template.Node):
+ 
+     def __repr__(self):
+@@ -43,7 +59,7 @@ class PrefixNode(template.Node):
+         except ImportError:
+             prefix = ''
+         else:
+-            prefix = iri_to_uri(getattr(settings, name, ''))
++            prefix = static_prefix(iri_to_uri(getattr(settings, name, '')))
+         return prefix
+ 
+     def render(self, context):

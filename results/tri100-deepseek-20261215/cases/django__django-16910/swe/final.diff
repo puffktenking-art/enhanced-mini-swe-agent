@@ -1,0 +1,33 @@
+diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py
+index b28dc92..f86fec8 100644
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -1245,12 +1245,12 @@ class SQLCompiler:
+ 
+         if restricted:
+             related_fields = [
+-                (o.field, o.related_model)
++                (o, o.field, o.related_model)
+                 for o in opts.related_objects
+                 if o.field.unique and not o.many_to_many
+             ]
+-            for related_field, model in related_fields:
+-                related_select_mask = select_mask.get(related_field) or {}
++            for related_object, related_field, model in related_fields:
++                related_select_mask = select_mask.get(related_object) or {}
+                 if not select_related_descend(
+                     related_field,
+                     restricted,
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index 781dfd5..7fb98a8 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -765,7 +765,7 @@ class Query(BaseExpression):
+                 if not hasattr(reverse_rel, "field"):
+                     continue
+                 field = reverse_rel.field
+-                field_select_mask = select_mask.setdefault(field, {})
++                field_select_mask = select_mask.setdefault(reverse_rel, {})
+             related_model = field.model._meta.concrete_model
+             self._get_defer_select_mask(
+                 related_model._meta, field_mask, field_select_mask

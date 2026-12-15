@@ -1,0 +1,37 @@
+--- a/lib/matplotlib/__init__.py
++++ b/lib/matplotlib/__init__.py
+@@ -1096,6 +1096,14 @@
+         yield
+     finally:
+         dict.update(rcParams, orig)  # Revert to the original rcs.
++        if (rcParams._get_backend_or_none() is not None
++                and rcParams._get_backend_or_none()
++                != orig.get("backend")):
++            # The backend may have been resolved while the context was active;
++            # keep that resolution consistent across the rest of the process.
++            dict.__setitem__(rcParams, "backend", orig["backend"]
++                             if orig["backend"] is not None else
++                             rcParams._get_backend_or_none())
+ 
+ 
+ def use(backend, *, force=True):
+--- a/lib/matplotlib/pyplot.py
++++ b/lib/matplotlib/pyplot.py
+@@ -222,7 +222,6 @@
+     global _backend_mod
+     # make sure the init is pulled up so we can assign to it later
+     import matplotlib.backends
+-    close("all")
+ 
+     if newbackend is rcsetup._auto_backend_sentinel:
+         current_framework = cbook._get_running_interactive_framework()
+@@ -259,6 +258,9 @@
+             switch_backend("agg")
+             rcParamsOrig["backend"] = "agg"
+             return
++
++    # Don't close figures until the new backend has been successfully set up.
++    close("all")
+ 
+     backend_mod = importlib.import_module(
+         cbook._backend_module_name(newbackend))

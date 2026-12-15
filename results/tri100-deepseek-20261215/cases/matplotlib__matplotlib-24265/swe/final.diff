@@ -1,0 +1,112 @@
+diff --git a/doc/api/next_api_changes/behavior/24146-AL.rst b/doc/api/next_api_changes/behavior/24146-AL.rst
+new file mode 100644
+index 0000000..f41b0ec
+--- /dev/null
++++ b/doc/api/next_api_changes/behavior/24146-AL.rst
+@@ -0,0 +1,9 @@
++Deprecated seaborn styles are available in ``matplotlib.style.library``
++~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
++
++The seaborn styles shipped by Matplotlib were renamed to ``seaborn-v0_8-*`` in
++3.6 and the old names are deprecated, but they remain usable through
++`.matplotlib.style.use`.  We have restored the deprecated names in
++``matplotlib.style.library`` (as aliases of the renamed styles) so that code
++accessing, e.g., ``matplotlib.style.library["seaborn-colorblind"]`` keeps
++working.
+diff --git a/lib/matplotlib/style/core.py b/lib/matplotlib/style/core.py
+index fb0a542..e65d141 100644
+--- a/lib/matplotlib/style/core.py
++++ b/lib/matplotlib/style/core.py
+@@ -36,6 +36,27 @@ BASE_LIBRARY_PATH = os.path.join(mpl.get_data_path(), 'stylelib')
+ # Users may want multiple library paths, so store a list of paths.
+ USER_LIBRARY_PATHS = [os.path.join(mpl.get_configdir(), 'stylelib')]
+ STYLE_EXTENSION = 'mplstyle'
++# A map from the name of a style shipped by Matplotlib to the name under which
++# it is available in the style library, for the styles which have been
++# renamed.  The old names are still available as deprecated aliases.
++_LIBRARY_ALIASES = {
++    "seaborn": "seaborn-v0_8",
++    "seaborn-bright": "seaborn-v0_8-bright",
++    "seaborn-colorblind": "seaborn-v0_8-colorblind",
++    "seaborn-dark": "seaborn-v0_8-dark",
++    "seaborn-darkgrid": "seaborn-v0_8-darkgrid",
++    "seaborn-dark-palette": "seaborn-v0_8-dark-palette",
++    "seaborn-deep": "seaborn-v0_8-deep",
++    "seaborn-muted": "seaborn-v0_8-muted",
++    "seaborn-notebook": "seaborn-v0_8-notebook",
++    "seaborn-paper": "seaborn-v0_8-paper",
++    "seaborn-pastel": "seaborn-v0_8-pastel",
++    "seaborn-poster": "seaborn-v0_8-poster",
++    "seaborn-talk": "seaborn-v0_8-talk",
++    "seaborn-ticks": "seaborn-v0_8-ticks",
++    "seaborn-white": "seaborn-v0_8-white",
++    "seaborn-whitegrid": "seaborn-v0_8-whitegrid",
++}
+ # A list of rcParams that should not be applied from styles
+ STYLE_BLACKLIST = {
+     'interactive', 'backend', 'webagg.port', 'webagg.address',
+@@ -113,31 +134,14 @@ def use(style):
+     def fix_style(s):
+         if isinstance(s, str):
+             s = style_alias.get(s, s)
+-            if s in [
+-                "seaborn",
+-                "seaborn-bright",
+-                "seaborn-colorblind",
+-                "seaborn-dark",
+-                "seaborn-darkgrid",
+-                "seaborn-dark-palette",
+-                "seaborn-deep",
+-                "seaborn-muted",
+-                "seaborn-notebook",
+-                "seaborn-paper",
+-                "seaborn-pastel",
+-                "seaborn-poster",
+-                "seaborn-talk",
+-                "seaborn-ticks",
+-                "seaborn-white",
+-                "seaborn-whitegrid",
+-            ]:
++            if s in _LIBRARY_ALIASES:
+                 _api.warn_deprecated(
+                     "3.6", message="The seaborn styles shipped by Matplotlib "
+                     "are deprecated since %(since)s, as they no longer "
+                     "correspond to the styles shipped by seaborn. However, "
+                     "they will remain available as 'seaborn-v0_8-<style>'. "
+                     "Alternatively, directly use the seaborn API instead.")
+-                s = s.replace("seaborn", "seaborn-v0_8")
++                s = _LIBRARY_ALIASES[s]
+         return s
+ 
+     for style in map(fix_style, styles):
+@@ -244,6 +248,22 @@ def update_nested_dict(main_dict, new_dict):
+     return main_dict
+ 
+ 
++def _add_deprecated_styles(library):
++    """
++    Add the deprecated aliases of renamed styles to *library*.
++
++    The seaborn styles were renamed in 3.6 but are still usable through their
++    old names (with a deprecation warning) via `.use`.  Accessing them through
++    ``matplotlib.style.library`` does not go through the deprecation machinery
++    of `.use`, so the old names are added to the library as aliases of the
++    renamed styles to keep backwards compatibility.
++    """
++    for old_name, new_name in _LIBRARY_ALIASES.items():
++        if new_name in library:
++            library.setdefault(old_name, library[new_name])
++    return library
++
++
+ # Load style library
+ # ==================
+ _base_library = read_style_directory(BASE_LIBRARY_PATH)
+@@ -255,6 +275,7 @@ def reload_library():
+     """Reload the style library."""
+     global library
+     library = update_user_library(_base_library)
++    _add_deprecated_styles(library)
+     available[:] = sorted(library.keys())
+ 
+ 
