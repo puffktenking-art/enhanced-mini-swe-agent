@@ -19,8 +19,10 @@ from b_runtime import image_for, public_task, workspace
 from minisweagent.agents.default import DefaultAgent
 from minisweagent.config import get_config_from_spec
 from minisweagent.enhanced.guidance import COMBINED, GUARDED, LINKED, TRACE, GuidedAgent, guidance
+from minisweagent.enhanced.repair.adaptive import ADAPTIVE_TRACE, GUIDE, AdaptiveTraceAgent, regression_hint
 from minisweagent.enhanced.repair.progress import CHECK_GUIDE, ProgressMixin
 from minisweagent.enhanced.repository.retrieval import RepositoryIndex
+from minisweagent.enhanced.repository.shared_context import local_encoding
 from minisweagent.enhanced.repository.v4.catalog import catalog
 from minisweagent.enhanced.repository.v4.navigation import LIGHT
 from minisweagent.enhanced.repository.v4.policy import ADAPTIVE, DYNAMIC
@@ -62,6 +64,7 @@ MODES = {
     "B-V8": LINKED,
     "B-Loop": LINKED,
     "B-Trace": TRACE,
+    ADAPTIVE_TRACE: TRACE,
     "B-V8R": LINKED,
     "B-V7": GUARDED,
     "B-Fixed": GUARDED,
@@ -130,7 +133,11 @@ def agent_for(stack, env, model, task, config, data, dest, arm, pin):
         )
     if variant is None and arm not in TEAM:
         return DefaultAgent(model, env, **options)
-    hints = hints_for(data, task, variant, dest, include_tests=arm.startswith("ABC-")) if variant else None
+    include_tests = arm.startswith("ABC-") or arm == ADAPTIVE_TRACE
+    hints = hints_for(data, task, variant, dest, include_tests=include_tests) if variant else None
+    if arm == ADAPTIVE_TRACE and (tip := regression_hint(hints)):
+        hints.text += tip
+        hints.tokens = len(local_encoding().encode_ordinary(hints.text))
     if hints:
         (dest / "hints.txt").write_bytes(hints.text.encode())
     if variant == TRACE:
@@ -139,6 +146,9 @@ def agent_for(stack, env, model, task, config, data, dest, arm, pin):
         from b_bc import build_c
 
         return build_c(stack, env, model, task, pin, dest, arm, hints, options)
+    if arm == ADAPTIVE_TRACE:
+        options["system_template"] += "\n" + GUIDE
+        return AdaptiveTraceAgent(model, env, hints=hints, **options)
     if arm in {"B-Loop", "B-Trace"}:
         return ProgressAgent(model, env, hints=hints, **options)
     if arm in {"B-V7", "B-Fixed", "B-V8", "B-V8R"}:
