@@ -262,3 +262,84 @@ def test_algo_inspect_search_backoff_regression_and_review(tmp_path):
     assert agent.dispatch("submit", {}) == "Submitted"
     assert parse_review_json('```json\n{"verdict": "PASS", "reason": "ok"}\n```')[0] == "PASS"
     assert isinstance(PersistentRunner()._docker(), list)
+
+
+def test_persistent_runner_no_git_clean_x_and_django_support(monkeypatch):
+    captured = []
+    runner = PersistentRunner()
+    runner.container_id = "cid"
+    runner.task_key = ("django__django-11133", "0" * 40, "0" * 40)
+
+    def fake_exec(script, seconds):
+        captured.append(script)
+        return "A7_CHECK_BEGIN\nRan 1 test in 0.01s\n\nOK\n", 0, False
+
+    monkeypatch.setattr(runner, "_exec_capture", fake_exec)
+    res = runner(
+        {"instance_id": "django__django-11133", "repo": "django/django", "base_commit": "0" * 40, "tree": "0" * 40},
+        "",
+        "pytest",
+        "tests/template_tests/test_response.py::SimpleTemplateResponseTest::test_set_content -q",
+        30,
+    )
+    assert res["status"] == "pass"
+    assert "git clean -fdx" not in captured[0]
+    assert "git clean -fd -q 2>/dev/null || true" in captured[0]
+    assert "tests/runtests.py --parallel 1 template_tests.test_response.SimpleTemplateResponseTest.test_set_content" in captured[0]
+
+
+def test_algo_tool_tolerances_conftest_exclusion_and_inspect_nudge(tmp_path):
+    files = {
+        "pkg/core.py": "def compute(x):\n    return x\n",
+        "tests/conftest.py": "def fixture_helper():\n    return 'compute'\n",
+        "tests/sub/test_core.py": "from pkg.core import compute\n\ndef test_compute():\n    assert compute(1) == 1\n",
+    }
+    diff = "--- a/pkg/core.py\n+++ b/pkg/core.py\n@@ -1,2 +1,2 @@\n def compute(x):\n-    return x\n+    return x + 1\n"
+    events = []
+
+    class InspectLoopModel:
+        calls = 0
+
+        def __init__(self):
+            self.seen_msgs = []
+
+        def query(self, messages, tools, seconds, **_kw):
+            self.calls += 1
+            self.seen_msgs.append(list(messages))
+            if self.calls <= 5:
+                return {"role": "assistant", "tool_calls": [
+                    {"id": f"i{self.calls}", "function": {"name": "inspect", "arguments": json.dumps({"code": f"print({self.calls})"})}}
+                ]}
+            return {"role": "assistant", "content": "done"}
+
+    model = InspectLoopModel()
+    agent = Agent(
+        {"instance_id": "pkg__pkg-2", "repo": "pkg", "problem_statement": "compute wrong", "base_commit": "0" * 40, "tree": "0" * 40},
+        files,
+        {"seconds": 120, "max_checks": 12, "max_steps": 20},
+        "full",
+        model,
+        tmp_path,
+        lambda cat, **kw: events.append((cat, kw)),
+        runner=lambda *a, **k: {"status": "pass", "returncode": 0, "output": "ok"},
+        variant="v2-diff",
+        enable="manual,behavior,p21,a_lite,algo",
+    )
+    # 1. conftest.py never selected in regression targets
+    targets = select_regression_targets(files, files, diff, agent._initial_index, "compute")
+    assert all("conftest.py" not in t for t in targets)
+
+    # 2. read defaults start/count, search tolerates path scope, assertion-less check routes to inspect
+    assert "1: def compute" in agent.dispatch("read", {"path": "pkg/core.py"})
+    hits = agent.dispatch("search", {"query": "compute", "scope": "tests/sub"})
+    assert hits and all(h["path"].startswith("tests/sub/") for h in hits)
+    obs = agent.dispatch("check", {"kind": "probe", "body": "print(123)"})
+    assert obs["classification"] == "OBSERVATION_ONLY" and agent.checks.runs == 0
+
+    # 3. Reset inspect count & verify loop-break prompt triggers once after 5 inspects with no edit
+    agent._algo_inspects = 0
+    agent.run()
+    assert any(cat == "algo_progress_hint" and kw["trigger"] == "inspect_obs" for cat, kw in events)
+    assert any("concrete hypothesis" in m["content"] for m in model.seen_msgs[-1] if m["role"] == "user")
+    assert "-m pytest" in algo_command("pytest", "testing/code/test_source.py -q")
+    assert "-m pytest" in algo_command("pytest", "tests/sub/test_core.py -q")

@@ -1,0 +1,756 @@
+{
+  "generated_at": "2026-12-16T10:45:26",
+  "n": 30,
+  "batches": {
+    "test20": {
+      "n": 20,
+      "mini": {
+        "counts": {
+          "resolved": 11,
+          "unresolved": 4,
+          "empty": 5,
+          "error": 0,
+          "infra": 0,
+          "missing": 0
+        },
+        "total": {
+          "cost": 3.5971489999999995,
+          "tokens": 6377566,
+          "seconds": 2765.1299999999997,
+          "exits": {
+            "RepeatedFormatError": 5,
+            "Submitted": 15
+          }
+        },
+        "runs": [
+          "20261216-083423-967556-mini",
+          "20261216-083443-643997-mini"
+        ]
+      },
+      "algo": {
+        "counts": {
+          "resolved": 10,
+          "unresolved": 6,
+          "empty": 4,
+          "error": 0,
+          "infra": 0,
+          "missing": 0
+        },
+        "total": {
+          "cost": 6.1242106,
+          "tokens": 12157099,
+          "seconds": 3908.94,
+          "exits": {
+            "Submitted": 11,
+            "StepLimit": 9
+          }
+        },
+        "runs": [
+          "20261216-090435-552395-full",
+          "20261216-085744-646192-full"
+        ]
+      }
+    },
+    "test10": {
+      "n": 10,
+      "mini": {
+        "counts": {
+          "resolved": 5,
+          "unresolved": 1,
+          "empty": 4,
+          "error": 0,
+          "infra": 0,
+          "missing": 0
+        },
+        "total": {
+          "cost": 2.5494177999999996,
+          "tokens": 4583839,
+          "seconds": 1969.28,
+          "exits": {
+            "Submitted": 6,
+            "RepeatedFormatError": 4
+          }
+        },
+        "runs": [
+          "20261216-095939-268915-mini",
+          "20261216-100029-545157-mini"
+        ]
+      },
+      "algo": {
+        "counts": {
+          "resolved": 4,
+          "unresolved": 1,
+          "empty": 5,
+          "error": 0,
+          "infra": 0,
+          "missing": 0
+        },
+        "total": {
+          "cost": 2.9171696000000003,
+          "tokens": 5649003,
+          "seconds": 1944.8600000000001,
+          "exits": {
+            "Submitted": 4,
+            "StepLimit": 4,
+            "EnvironmentError": 1,
+            "ProviderResponseError": 1
+          }
+        },
+        "runs": [
+          "20261216-101544-270435-full",
+          "20261216-102117-796837-full",
+          "20261216-102903-600765-full",
+          "20261216-103211-920517-full"
+        ]
+      }
+    }
+  },
+  "overall": {
+    "mini_resolved": 16,
+    "algo_resolved": 14,
+    "mini_cost": 6.1465667999999996,
+    "algo_cost": 9.041380199999999,
+    "mini_tokens": 10961405,
+    "algo_tokens": 17806102,
+    "mini_seconds": 4734.410000000001,
+    "algo_seconds": 5853.8
+  },
+  "items": [
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "A",
+      "order": 1,
+      "iid": "astropy__astropy-14182",
+      "mini": {
+        "category": "empty",
+        "exit": "RepeatedFormatError",
+        "cost": 0.2547626,
+        "tokens": 328700,
+        "seconds": 205.27
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.406431,
+        "tokens": 881286,
+        "seconds": 238.16
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "A",
+      "order": 2,
+      "iid": "astropy__astropy-14995",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0918614,
+        "tokens": 174176,
+        "seconds": 78.09
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.2623502,
+        "tokens": 756375,
+        "seconds": 140.91
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "A",
+      "order": 3,
+      "iid": "psf__requests-2674",
+      "mini": {
+        "category": "empty",
+        "exit": "RepeatedFormatError",
+        "cost": 0.4464,
+        "tokens": 1155796,
+        "seconds": 272.91
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "StepLimit",
+        "cost": 0.6069398,
+        "tokens": 1273582,
+        "seconds": 303.25
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "A",
+      "order": 4,
+      "iid": "psf__requests-863",
+      "mini": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.2096682,
+        "tokens": 317216,
+        "seconds": 151.16
+      },
+      "algo": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.0794294,
+        "tokens": 153841,
+        "seconds": 77.39
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "A",
+      "order": 5,
+      "iid": "pytest-dev__pytest-5221",
+      "mini": {
+        "category": "empty",
+        "exit": "RepeatedFormatError",
+        "cost": 0.231603,
+        "tokens": 331181,
+        "seconds": 267.75
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "StepLimit",
+        "cost": 0.4388502,
+        "tokens": 659192,
+        "seconds": 261.14
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "A",
+      "order": 6,
+      "iid": "pytest-dev__pytest-5413",
+      "mini": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.3204004,
+        "tokens": 622051,
+        "seconds": 261.73
+      },
+      "algo": {
+        "category": "unresolved",
+        "exit": "StepLimit",
+        "cost": 0.4665464,
+        "tokens": 602611,
+        "seconds": 352.84
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "A",
+      "order": 7,
+      "iid": "pytest-dev__pytest-5692",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.1078354,
+        "tokens": 194065,
+        "seconds": 66.33
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.1143754,
+        "tokens": 291147,
+        "seconds": 61.23
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "A",
+      "order": 8,
+      "iid": "pytest-dev__pytest-7168",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0814712,
+        "tokens": 152839,
+        "seconds": 66.34
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.199894,
+        "tokens": 368855,
+        "seconds": 118.11
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "A",
+      "order": 9,
+      "iid": "pytest-dev__pytest-7490",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.3185028,
+        "tokens": 581665,
+        "seconds": 193.72
+      },
+      "algo": {
+        "category": "unresolved",
+        "exit": "StepLimit",
+        "cost": 0.4572504,
+        "tokens": 827186,
+        "seconds": 278.61
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "A",
+      "order": 10,
+      "iid": "pytest-dev__pytest-8906",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0515082,
+        "tokens": 90323,
+        "seconds": 54.09
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.2807108,
+        "tokens": 638246,
+        "seconds": 265.49
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "B",
+      "order": 1,
+      "iid": "astropy__astropy-14365",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.1048954,
+        "tokens": 192915,
+        "seconds": 74.28
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "StepLimit",
+        "cost": 0.2446194,
+        "tokens": 794584,
+        "seconds": 123.69
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "B",
+      "order": 2,
+      "iid": "psf__requests-2317",
+      "mini": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.1376174,
+        "tokens": 316301,
+        "seconds": 103.97
+      },
+      "algo": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.1306224,
+        "tokens": 230524,
+        "seconds": 78.86
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "B",
+      "order": 3,
+      "iid": "psf__requests-3362",
+      "mini": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.1088166,
+        "tokens": 192399,
+        "seconds": 73.19
+      },
+      "algo": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.1497018,
+        "tokens": 214230,
+        "seconds": 150.48
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "B",
+      "order": 4,
+      "iid": "pytest-dev__pytest-11148",
+      "mini": {
+        "category": "empty",
+        "exit": "RepeatedFormatError",
+        "cost": 0.2346134,
+        "tokens": 299342,
+        "seconds": 215.02
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "StepLimit",
+        "cost": 0.3855028,
+        "tokens": 672586,
+        "seconds": 273.8
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "B",
+      "order": 5,
+      "iid": "pytest-dev__pytest-5227",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0955316,
+        "tokens": 164164,
+        "seconds": 58.92
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.3294664,
+        "tokens": 763217,
+        "seconds": 215.92
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "B",
+      "order": 6,
+      "iid": "pytest-dev__pytest-5495",
+      "mini": {
+        "category": "empty",
+        "exit": "RepeatedFormatError",
+        "cost": 0.2722186,
+        "tokens": 341689,
+        "seconds": 224.24
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "StepLimit",
+        "cost": 0.434389,
+        "tokens": 691913,
+        "seconds": 318.59
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "B",
+      "order": 7,
+      "iid": "pytest-dev__pytest-6116",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0891926,
+        "tokens": 243477,
+        "seconds": 65.69
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "StepLimit",
+        "cost": 0.3227822,
+        "tokens": 761277,
+        "seconds": 139.91
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "B",
+      "order": 8,
+      "iid": "pytest-dev__pytest-7373",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0771042,
+        "tokens": 140069,
+        "seconds": 72.55
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "StepLimit",
+        "cost": 0.2247484,
+        "tokens": 556772,
+        "seconds": 117.78
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "B",
+      "order": 9,
+      "iid": "pytest-dev__pytest-8365",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0783568,
+        "tokens": 80249,
+        "seconds": 71.44
+      },
+      "algo": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.3314194,
+        "tokens": 579630,
+        "seconds": 215.09
+      }
+    },
+    {
+      "batch": "test20",
+      "batch_label": "旧 Test20",
+      "lane": "B",
+      "order": 10,
+      "iid": "pytest-dev__pytest-9359",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.2847892,
+        "tokens": 458949,
+        "seconds": 188.44
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.2581812,
+        "tokens": 440045,
+        "seconds": 177.69
+      }
+    },
+    {
+      "batch": "test10",
+      "batch_label": "新增 Test10",
+      "lane": "A",
+      "order": 1,
+      "iid": "django__django-11001",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0956634,
+        "tokens": 136104,
+        "seconds": 108.61
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.1596622,
+        "tokens": 233251,
+        "seconds": 135.92
+      }
+    },
+    {
+      "batch": "test10",
+      "batch_label": "新增 Test10",
+      "lane": "A",
+      "order": 2,
+      "iid": "django__django-11564",
+      "mini": {
+        "category": "empty",
+        "exit": "RepeatedFormatError",
+        "cost": 0.2748044,
+        "tokens": 331059,
+        "seconds": 207.47
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "StepLimit",
+        "cost": 0.639428,
+        "tokens": 871394,
+        "seconds": 554.39
+      }
+    },
+    {
+      "batch": "test10",
+      "batch_label": "新增 Test10",
+      "lane": "A",
+      "order": 3,
+      "iid": "sympy__sympy-13971",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0265622,
+        "tokens": 48112,
+        "seconds": 26.08
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.1000428,
+        "tokens": 269276,
+        "seconds": 129.33
+      }
+    },
+    {
+      "batch": "test10",
+      "batch_label": "新增 Test10",
+      "lane": "A",
+      "order": 4,
+      "iid": "scikit-learn__scikit-learn-11281",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.3673882,
+        "tokens": 737732,
+        "seconds": 326.0
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "StepLimit",
+        "cost": 0.5113482,
+        "tokens": 1279375,
+        "seconds": 247.62
+      }
+    },
+    {
+      "batch": "test10",
+      "batch_label": "新增 Test10",
+      "lane": "A",
+      "order": 5,
+      "iid": "psf__requests-1963",
+      "mini": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.1870948,
+        "tokens": 422240,
+        "seconds": 154.17
+      },
+      "algo": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.172039,
+        "tokens": 266098,
+        "seconds": 107.95
+      }
+    },
+    {
+      "batch": "test10",
+      "batch_label": "新增 Test10",
+      "lane": "B",
+      "order": 1,
+      "iid": "django__django-11133",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0992812,
+        "tokens": 209449,
+        "seconds": 79.25
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0814358,
+        "tokens": 142092,
+        "seconds": 117.2
+      }
+    },
+    {
+      "batch": "test10",
+      "batch_label": "新增 Test10",
+      "lane": "B",
+      "order": 2,
+      "iid": "sympy__sympy-12419",
+      "mini": {
+        "category": "empty",
+        "exit": "RepeatedFormatError",
+        "cost": 0.581667,
+        "tokens": 1091454,
+        "seconds": 527.69
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "StepLimit",
+        "cost": 0.4252288,
+        "tokens": 982546,
+        "seconds": 226.88
+      }
+    },
+    {
+      "batch": "test10",
+      "batch_label": "新增 Test10",
+      "lane": "B",
+      "order": 3,
+      "iid": "matplotlib__matplotlib-23964",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.031623,
+        "tokens": 55248,
+        "seconds": 62.89
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "EnvironmentError",
+        "cost": 0.0192996,
+        "tokens": 30075,
+        "seconds": 28.16
+      }
+    },
+    {
+      "batch": "test10",
+      "batch_label": "新增 Test10",
+      "lane": "B",
+      "order": 4,
+      "iid": "sphinx-doc__sphinx-7686",
+      "mini": {
+        "category": "empty",
+        "exit": "RepeatedFormatError",
+        "cost": 0.4458764,
+        "tokens": 726997,
+        "seconds": 248.17
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderResponseError",
+        "cost": 0.2824584,
+        "tokens": 435234,
+        "seconds": 148.55
+      }
+    },
+    {
+      "batch": "test10",
+      "batch_label": "新增 Test10",
+      "lane": "B",
+      "order": 5,
+      "iid": "pytest-dev__pytest-7220",
+      "mini": {
+        "category": "empty",
+        "exit": "RepeatedFormatError",
+        "cost": 0.4394572,
+        "tokens": 825444,
+        "seconds": 228.95
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "StepLimit",
+        "cost": 0.5262268,
+        "tokens": 1139662,
+        "seconds": 248.86
+      }
+    }
+  ],
+  "transitions": {
+    "both_resolved": 13,
+    "mini_only": 3,
+    "algo_only": 1,
+    "neither": 13
+  }
+}

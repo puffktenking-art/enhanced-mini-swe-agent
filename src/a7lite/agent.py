@@ -1,4 +1,5 @@
 """One controller. Retrieval, editing, diagnosis and evidence-guided verification expose tools, not sub-agents."""
+import ast
 import json
 import time
 from .workspace import Workspace, digest
@@ -22,13 +23,15 @@ from .evidence import ProgressTracker, diagnose_check, select_frontier
 from .algo import (
     flexible_search,
     nearby_test_nodes,
+    path_matches,
     run_repo_regressions,
     run_submit_review,
     test_excerpt,
 )
+from .l1_cache import L1Cache
 
 
-def tools_for(profile, *, lean=False, algo=False):
+def tools_for(profile, *, lean=False, algo=False, l1=False):
     tools = []
 
     def add(name, doc, **props):
@@ -67,7 +70,7 @@ def tools_for(profile, *, lean=False, algo=False):
                 props["kind"]["enum"] = ["probe", "pytest"]
                 props["role"]["enum"] = ["issue", "control"]
                 props["body"]["description"] = "Python with an observable assert or one pytest node with optional -k."
-            elif lean and definition["name"] == "read":
+            elif (lean or l1) and definition["name"] == "read":
                 props["reread"] = {"type": "boolean", "description": "Set true to show previously read lines again."}
     return tools
 
@@ -120,6 +123,7 @@ class Agent:
         self.balance = "balance" in self.enabled
         self.control_select = "control_select" in self.enabled
         self.algo = "algo" in self.enabled
+        self.l1 = L1Cache(files, event) if "l1" in self.enabled else None
         self.request_limit = cfg["max_steps"] if self.balance else None
         self.repair_started = False
         self.ws = Workspace(
@@ -152,6 +156,7 @@ class Agent:
             algo=self.algo,
         )
         self.index = None
+        self._index_cache = {}
         self.followup = None
         self.progress = ProgressTracker() if "review" in self.enabled else None
         event("config", profile=profile, variant=variant, enabled=sorted(self.enabled))
@@ -217,10 +222,10 @@ class Agent:
             elif "qualify" in self.enabled or "auto_submit" in self.enabled:
                 system += "\nUse existing repository pytest paths for control checks; invalid setups are excluded and VERIFIED solutions auto-submit."
         if self.algo:
-            system += "\nUse inspect freely for runtime debugging before editing; automated repo regression and final review run on submit."
+            system += "\nUse inspect briefly (1-3 runs) to observe the runtime symptom, then make a small reversible edit and verify with paired checks and repo tests."
         self.messages = [{"role": "system", "content": system},
                          {"role": "user", "content": task["repo"] + "\n" + clip(issue, 11000) + context}]
-        self.tools = tools_for(profile, lean=self.lean, algo=self.algo)
+        self.tools = tools_for(profile, lean=self.lean, algo=self.algo, l1=(self.l1 is not None))
         if self.control_select:
             self.controls = public_catalog(self.get_index())
             self.last_control_hint = None
@@ -228,14 +233,18 @@ class Agent:
             self._initial_index = self.get_index()
             self._title = issue.partition("\n")[0][:240]
             self._suggested_tests = set()
+            self._suggested_control_nodes = list(rec_tests) if profile != "basic" else []
             self._algo_base_cache = {}
             self._algo_regress_cache = {}
             self._algo_regressed_shas = set()
             self._think_reviewed = False
+            self._algo_inspects = 0
+            self._algo_nudges = set()
         if self.lean or self.algo:
             self.schemas = {x["function"]["name"]: x["function"]["parameters"] for x in self.tools}
-        if self.lean:
+        if self.lean or self.l1 is not None:
             self.read_lines = {}
+        if self.lean:
             self.last_progress = 0
             self.closeout_reminder = False
         self.allowed = {x["function"]["name"] for x in self.tools}
@@ -246,6 +255,10 @@ class Agent:
 
     def get_index(self):
         if self.index is None:
+            key = digest(self.ws.diff()) if self.l1 is not None else None
+            if self.l1 is not None and key in self._index_cache:
+                self.index = self._index_cache[key]
+                return self.index
             if "rank" in self.enabled:
                 self.index = Navigation(
                     self.ws.files,
@@ -254,6 +267,8 @@ class Agent:
                 )
             else:
                 self.index = Index(self.ws.files)
+            if self.l1 is not None:
+                self._index_cache[key] = self.index
         return self.index
 
     def status(self):
@@ -458,9 +473,53 @@ class Agent:
             return hint
         return None
 
+    def _run_inspect(self, code, *, note="Diagnostic observation only; not verification evidence."):
+        w = self.ws
+        sha = digest(w.diff())
+        self._algo_inspects += 1
+        if self.l1 is not None and (cached := self.l1.get_inspect(sha, code)) is not None:
+            return cached
+        room = int(self.deadline - time.monotonic()) - 10
+        if room < 2:
+            raise ValueError("Time budget exhausted before observation.")
+        res = self.checks.runner(self.checks.task, w.diff(), "inspect", code, min(room, 45))
+        self.event("observation", sha=sha, returncode=res.get("returncode"))
+        obs = {
+            "classification": "OBSERVATION_ONLY",
+            "returncode": res.get("returncode"),
+            "output": res.get("output", ""),
+            "note": note,
+        }
+        if self.l1 is not None:
+            self.l1.store_inspect(sha, code, obs)
+        return obs
+
     def dispatch(self, name, arg):
         if name not in self.allowed:
             raise ValueError("Tool unavailable")
+        path_prefix = ""
+        if self.algo:
+            arg = dict(arg)
+            if name == "read" and "path" in arg:
+                arg.setdefault("start", 1)
+                arg.setdefault("count", 120)
+            elif name == "search" and "query" in arg:
+                arg.setdefault("mode", "grep")
+                raw_scope = str(arg.get("scope") or "source")
+                if raw_scope not in {"source", "tests"}:
+                    clean_scope = raw_scope.strip().replace("\\", "/").removeprefix("./").strip("/")
+                    if clean_scope.startswith(("test", "testing")):
+                        arg["scope"] = "tests"
+                        if "/" in clean_scope:
+                            path_prefix = clean_scope + "/"
+                    else:
+                        arg["scope"] = "source"
+                        if clean_scope and clean_scope != "src":
+                            path_prefix = clean_scope + "/"
+                else:
+                    arg["scope"] = raw_scope
+            elif name == "check" and arg.get("kind") == "probe" and isinstance(arg.get("body"), str):
+                arg.setdefault("role", "issue")
         if self.lean or self.algo:
             schema = self.schemas[name]
             props = schema["properties"]
@@ -476,25 +535,34 @@ class Agent:
         w = self.ws
         if name == "search":
             tests = arg["scope"] == "tests"
+            diff_sha = digest(w.diff()) if self.l1 is not None else None
+            if self.l1 is not None and not path_prefix:
+                hit = self.l1.lookup_search(w, diff_sha, arg["mode"], arg["scope"], arg["query"])
+                if hit is not None:
+                    return hit
             if arg["mode"] == "grep" and self.algo:
-                return flexible_search(w.files, arg["query"], tests)
-            if arg["mode"] == "grep" or self.profile == "basic":
-                return grep(w.files, arg["query"], tests)
-            return self.get_index().find(arg["query"], tests)
+                hits = flexible_search(w.files, arg["query"], tests)
+            elif arg["mode"] == "grep" or self.profile == "basic":
+                hits = grep(w.files, arg["query"], tests)
+            else:
+                hits = self.get_index().find(arg["query"], tests)
+            if path_prefix:
+                filtered = [h for h in hits if isinstance(h, dict) and str(h.get("path", "")).startswith(path_prefix)]
+                if filtered:
+                    hits = filtered
+            if self.l1 is not None and not path_prefix:
+                self.l1.store_search(diff_sha, arg["mode"], arg["scope"], arg["query"], hits)
+            return hits
         if name == "inspect":
-            room = int(self.deadline - time.monotonic()) - 10
-            if room < 2:
-                raise ValueError("Time budget exhausted before observation.")
-            res = self.checks.runner(self.checks.task, w.diff(), "inspect", arg["code"], min(room, 45))
-            self.event("observation", sha=digest(w.diff()), returncode=res.get("returncode"))
-            return {
-                "classification": "OBSERVATION_ONLY",
-                "returncode": res.get("returncode"),
-                "output": res.get("output", ""),
-                "note": "Diagnostic observation only; not verification evidence.",
-            }
+            return self._run_inspect(arg["code"])
         if name == "read":
+            if (self.l1 is not None or self.algo) and arg["path"] not in w.files:
+                hints = self.l1.suggest_paths(arg["path"], w.files, editable_only=False) if self.l1 is not None else path_matches(w.files, arg["path"])
+                if hints:
+                    raise ValueError(f"Unknown path '{arg['path']}'. Did you mean: {', '.join(hints)}?")
             res = w.read(arg["path"], arg["start"], arg["count"])
+            if self.l1 is not None:
+                self.l1.record_read(arg["path"], arg["start"], arg["count"])
             if self.followup is not None:
                 self.followup.mark_read(arg["path"], int(arg["start"]), int(arg["count"]))
             return res
@@ -502,12 +570,26 @@ class Agent:
             return self.get_index().related(**arg)
         if name in ("restore", "edit"):
             edit_line = None
+            prev_changes = dict(w.history[w.active]) if self.l1 is not None else None
             if name == "restore":
                 w.restore(**arg)
+                if self.l1 is not None:
+                    cur_changes = w.history[w.active]
+                    changed = {
+                        p for p in (prev_changes.keys() | cur_changes.keys())
+                        if prev_changes.get(p) != cur_changes.get(p)
+                    }
+                    self.l1.invalidate_paths(changed, self.read_lines)
             else:
+                if self.l1 is not None and arg["path"] not in w.base:
+                    hints = self.l1.suggest_paths(arg["path"], w.base, editable_only=True)
+                    if hints:
+                        raise ValueError(f"Unknown source path '{arg['path']}'. Did you mean: {', '.join(hints)}?")
                 if self.algo and arg["path"] in w.files and arg["old"] in w.files[arg["path"]]:
                     edit_line = w.files[arg["path"]].count("\n", 0, w.files[arg["path"]].index(arg["old"])) + 1
                 w.edit(**arg)
+                if self.l1 is not None:
+                    self.l1.invalidate_paths([arg["path"]], self.read_lines)
                 if self.lean:
                     self.last_progress = self.model.calls
             self.index = None
@@ -522,6 +604,9 @@ class Agent:
                     nodes = nearby_test_nodes(self._initial_index, path, edit_line, self._title)
                     if nodes:
                         result["related_public_tests"] = nodes
+                        for node in nodes:
+                            if node not in self._suggested_control_nodes:
+                                self._suggested_control_nodes.append(node)
                         sample = test_excerpt(self._initial_index, w.base, nodes[0])
                         if sample:
                             result["first_test_excerpt"] = sample
@@ -536,8 +621,36 @@ class Agent:
         if name == "diff":
             return dict(diff=w.diff(), status=self.status(), snapshot=w.active)
         if name == "check":
+            if self.algo and arg.get("kind") == "probe" and isinstance(arg.get("body"), str):
+                try:
+                    tree = ast.parse(arg["body"])
+                except SyntaxError:
+                    tree = None
+                if tree is not None and not any(isinstance(n, ast.Assert) for n in ast.walk(tree)):
+                    return self._run_inspect(
+                        arg["body"],
+                        note="No assert found in probe; ran as inspect observation. Add assert for verified evidence.",
+                    )
             if self.profile == "full":
-                res = self.checks.run(w.diff(), **arg)
+                if self.l1 is not None:
+                    cached_rej = self.l1.get_rejected_check(
+                        arg["kind"], arg["role"], arg["body"],
+                        control_suggestions=getattr(self, "_suggested_control_nodes", None),
+                    )
+                    if cached_rej is not None:
+                        return cached_rej
+                try:
+                    res = self.checks.run(w.diff(), **arg)
+                except ValueError as exc:
+                    if self.l1 is not None and (
+                        "Insufficient check budget" in str(exc) or "Check budget exhausted" in str(exc)
+                    ):
+                        raise ValueError(self.l1.budget_guidance(self.checks, w.diff(), str(exc))) from None
+                    raise
+                if self.l1 is not None and res.get("qualified") is False:
+                    if arg["role"] == "control" and getattr(self, "_suggested_control_nodes", None):
+                        res["control_suggestions"] = self._suggested_control_nodes[:2]
+                    self.l1.record_rejected_check(arg["kind"], arg["role"], arg["body"], res)
                 cand = res.get("candidate")
                 if self.progress is not None and cand:
                     warn = self.progress.record(digest(w.diff()), arg["kind"], arg["body"], cand.get("status", "unknown"))
@@ -660,7 +773,8 @@ class Agent:
             if line != seen.get(number) or arg.get("reread"):
                 fresh.append(line)
         # Only remember source lines actually shown to the model.
-        if len("\n".join(fresh)) <= 5200:
+        cache_limit = 24000 if self.l1 is not None else 5200
+        if len("\n".join(fresh)) <= cache_limit:
             seen.update((line.partition(":")[0], line) for line in fresh)
         skipped = len(lines) - len(fresh)
         if skipped:
@@ -692,11 +806,11 @@ class Agent:
             self.event("tool", tool=name, args=raw, output=clip(text, 9000), version=self.ws.active)
             if "p21" in self.enabled and name == "check" and isinstance(result, dict):
                 text = self.compact_check(arg, result, text)
-            if self.lean and name == "read" and isinstance(result, str):
+            if (self.lean or self.l1 is not None) and name == "read" and isinstance(result, str):
                 text = self.compact_read(arg, result)
             sig = (self.ws.active, name, digest(text))
             if name in {"read", "search", "related"} and sig in self.seen and not (
-                self.lean and name == "read" and isinstance(result, str) and arg.get("reread")
+                (self.lean or self.l1 is not None) and name == "read" and isinstance(result, str) and arg.get("reread")
             ) and (
                 "p21" in self.enabled or len(self.messages)-self.seen[sig] < 10
             ):
@@ -713,6 +827,19 @@ class Agent:
                         "Use the existing checks to resolve the remaining uncertainty, then finish with the best patch.")
             self.event("closeout_hint", requests=self.model.calls, has_patch=bool(self.ws.diff()))
             self.messages.append({"role": "user", "content": guidance})
+        elif self.algo and not self.done and not self.ws.diff() and self.model is not None:
+            trigger = None
+            if self._algo_inspects >= 5 and "inspect_obs" not in self._algo_nudges:
+                trigger = "inspect_obs"
+            elif self.model.calls in (12, 24) and self.model.calls not in self._algo_nudges:
+                trigger = self.model.calls
+            if trigger is not None:
+                self._algo_nudges.add(trigger)
+                self.event("algo_progress_hint", trigger=trigger, calls=self.model.calls, inspects=self._algo_inspects)
+                self.messages.append({
+                    "role": "user",
+                    "content": "You have enough observations to form a concrete hypothesis. Make one small, reversible edit on the most likely source location and verify it with check.",
+                })
 
     def run(self):
         reason = "StepLimit"

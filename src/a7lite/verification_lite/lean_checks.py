@@ -32,11 +32,26 @@ PYTEST_NODE = re.compile(
 K_FILTER = re.compile(r"[\w. ()*?\[\]-]+")
 
 
+HARMLESS_PYTEST_FLAGS = {"-q", "-qq", "-v", "-vv", "-s", "-x", "--tb=short", "--tb=line", "--tb=no"}
+
+
 def pytest_command(body):
     try:
-        args = shlex.split(body)
+        raw_args = shlex.split(body)
     except ValueError:
-        args = []
+        raw_args = []
+    args = []
+    skip_next = False
+    for tok in raw_args:
+        if skip_next:
+            args.append(tok)
+            skip_next = False
+            continue
+        if tok in HARMLESS_PYTEST_FLAGS:
+            continue
+        args.append(tok)
+        if tok == "-k":
+            skip_next = True
     if len(args) in (1, 3) and PYTEST_NODE.fullmatch(args[0]):
         target = args[0].split("::", 1)[0]
         if not target.startswith(("/", "-")) and ".." not in target.split("/"):

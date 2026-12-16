@@ -4,6 +4,7 @@ import difflib
 import hashlib
 import io
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -29,7 +30,10 @@ def load_task(data, name):
         raise ValueError("Invalid task identity")
     repo = root / "repo"
     task["tree"] = git(repo, "rev-parse", rev + "^{tree}").decode().strip()
-    task["image"] = "swebench/sweb.eval.x86_64." + name.lower().replace("__", "_1776_") + ":latest"
+    image_tag = os.environ.get("A7_IMAGE_TAG", "latest").strip() or "latest"
+    if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}", image_tag):
+        raise ValueError("Invalid A7_IMAGE_TAG")
+    task["image"] = "swebench/sweb.eval.x86_64." + name.lower().replace("__", "_1776_") + ":" + image_tag
     files = {}
     blobs = []
     for record in git(repo, "ls-tree", "-rz", "-l", rev).split(b"\x00"):
@@ -38,7 +42,9 @@ def load_task(data, name):
         meta, path = record.split(b"\t", 1)
         mode, kind, sha, size = meta.split()
         path = path.decode("utf-8", "replace")
-        if (mode in (b"100644", b"100755") and path.endswith((".py", ".rst", ".md", ".toml"))
+        if (mode in (b"100644", b"100755")
+                and (path.endswith((".py", ".rst", ".md", ".toml"))
+                     or (path.endswith((".cfg", ".ini")) and int(size) <= 131_072))
                 and int(size) <= 1_500_000 and re.fullmatch(r"[\w./-]+", path)):
             blobs.append((path, sha))
     if not blobs:

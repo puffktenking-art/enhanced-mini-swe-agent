@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position=0)]
-    [ValidateSet('Plan','Prepare','Mini','P0','P22Balance','P22Control','A7Balance','A7Control','A7Algo','Compare')]
+    [ValidateSet('Plan','Prepare','Mini','P0','P22Balance','P22Control','A7Balance','A7Control','A7Algo','A7AlgoL1','Compare')]
     [string]$Stage = 'Plan',
     [string]$Baseline,
     [string]$Candidate,
@@ -64,6 +64,9 @@ try {
         $parameters.Profile = 'full'
         if ($Stage -eq 'A7Algo') {
             $parameters.Enable = 'manual,behavior,p21,a_lite,algo'
+            $parameters.MaxChecks = 12
+        } elseif ($Stage -eq 'A7AlgoL1') {
+            $parameters.Enable = 'manual,behavior,p21,a_lite,algo,l1'
             $parameters.MaxChecks = 12
         } else {
             $parameters.Enable = 'manual,behavior,p21,a_lite,lean,balance'

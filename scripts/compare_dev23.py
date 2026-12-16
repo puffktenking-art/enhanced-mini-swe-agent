@@ -25,6 +25,10 @@ def arm_name(settings):
         return "P22Balance"
     if "lean" in enabled:
         return "P22Lean"
+    if "l1" in enabled:
+        return "Algo+L1"
+    if "algo" in enabled:
+        return "Algo"
     if "a_lite" in enabled:
         return "P2.2-A"
     return settings.get("variant", "A7-Lite")

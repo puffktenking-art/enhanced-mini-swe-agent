@@ -6,7 +6,7 @@ GROUPS = {
     "b46": ("evidence", "frontier", "review"),
 }
 LITE46 = ("qualify", "diff_verify", "evidence_lite", "auto_submit")
-EXPERIMENTS = ("manual", "behavior", "reconcile", "refocus", "p21", "a_lite", "lean", "balance", "control_select", "algo")
+EXPERIMENTS = ("manual", "behavior", "reconcile", "refocus", "p21", "a_lite", "lean", "balance", "control_select", "algo", "l1")
 ALIASES = {"lite46": LITE46}
 ARMS = {
     "v0": (), "plain": (), "b": ("b42",), "bc": ("b42", "c"), "abc": ("b42", "c", "a"),
@@ -52,7 +52,9 @@ def resolve(variant, profile, enable="", disable=""):
             raise ValueError("balance requires lean")
         if "control_select" in on and "balance" not in on:
             raise ValueError("control_select requires balance")
-        if on.intersection({"a_lite", "lean", "algo"}) and (on - {"manual", "lean", "balance", "control_select", "algo"}) != (
+        if "l1" in on and "algo" not in on:
+            raise ValueError("l1 requires algo")
+        if on.intersection({"a_lite", "lean", "algo", "l1"}) and (on - {"manual", "lean", "balance", "control_select", "algo", "l1"}) != (
             expand(ARMS["v2-diff"]) | {"behavior", "p21", "a_lite"}
         ):
             raise ValueError("Use P2.2-A as the base for a_lite, lean, or algo")

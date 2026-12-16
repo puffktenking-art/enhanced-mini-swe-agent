@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory, Position=0)]
-    [ValidateSet('Mini','P0','P1','P2','P21','P2.1','P22A','P2.2-A','P22Lean','P22Balance','P22Control','Algo','P3','P4')]
+    [ValidateSet('Mini','P0','P1','P2','P21','P2.1','P22A','P2.2-A','P22Lean','P22Balance','P22Control','Algo','AlgoL1','P3','P4')]
     [string]$Stage,
     [switch]$Focus,
     [switch]$AllDev,
@@ -33,7 +33,7 @@ if ($AllDev) {
 if ($Focus) {
     if ($Stage -eq 'P22Control') {
         $ids = @('marshmallow-code__marshmallow-1359','pylint-dev__astroid-1196','pvlib__pvlib-python-1707')
-    } elseif ($Stage -in @('P22Lean','P22Balance','Algo')) {
+    } elseif ($Stage -in @('P22Lean','P22Balance','Algo','AlgoL1')) {
         $ids = @('marshmallow-code__marshmallow-1359','pvlib__pvlib-python-1707',
                  'pylint-dev__astroid-1333')
     } else {
@@ -50,6 +50,7 @@ $enabled = @{
     P22Balance = 'manual,behavior,p21,a_lite,lean,balance'
     P22Control = 'manual,behavior,p21,a_lite,lean,balance,control_select'
     Algo = 'manual,behavior,p21,a_lite,algo'
+    AlgoL1 = 'manual,behavior,p21,a_lite,algo,l1'
     P3 = 'manual,behavior,reconcile'
     P4 = 'manual,behavior,reconcile,refocus'
 }
