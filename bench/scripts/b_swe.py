@@ -98,10 +98,17 @@ class BashSession:
         self._lines.put(None)
 
     def __exit__(self, *args):
-        self.shell.stdin.close()
+        try:
+            self.shell.stdin.close()
+        except BrokenPipeError:
+            pass
         if self.shell.poll() is None:
             self.shell.terminate()
-        self.shell.wait(timeout=12)
+        try:
+            self.shell.wait(timeout=12)
+        except subprocess.TimeoutExpired:
+            self.shell.kill()
+            self.shell.wait()
         self.reader.join(timeout=3)
         self.shell.stdout.close()
 
@@ -110,8 +117,11 @@ class BashSession:
             return ""
         marker = uuid.uuid4().hex
         command = "eval -- " + shlex.quote(input) + " </dev/null\n" + r"printf '\n" + marker + r"%s\n' $?" + "\n"
-        self.shell.stdin.write(command.encode())
-        self.shell.stdin.flush()
+        try:
+            self.shell.stdin.write(command.encode())
+            self.shell.stdin.flush()
+        except BrokenPipeError:
+            raise CommandTimeoutError("Bash session closed while sending a command") from None
         end = time.monotonic() + timeout
         lines = []
         while True:
@@ -121,7 +131,7 @@ class BashSession:
                 self.shell.terminate()
                 raise CommandTimeoutError("Bash command timed out") from None
             if line is None:
-                raise RuntimeError("Bash session terminated before returning a status")
+                raise CommandTimeoutError("Bash session terminated before returning a status")
             if line.startswith(marker.encode()):
                 status = int(line[len(marker) :].strip())
                 break
@@ -270,9 +280,12 @@ class Upstream:
         self.n_calls = self.agent.model.stats.api_calls
         if not self.n_calls or answer.info.get("exit_status") == "exit_error":
             raise RuntimeError("The upstream adapter failed before a valid trial could be recorded")
-        filemap = (
-            self.env.communicate("python -c 'import tree_sitter_languages;print(1)' 2>/dev/null || true").strip() == "1"
-        )
+        try:
+            filemap = (
+                self.env.communicate("python -c 'import tree_sitter_languages;print(1)' 2>/dev/null || true").strip() == "1"
+            )
+        except (BrokenPipeError, CommandTimeoutError):
+            filemap = None
         self.info = {
             "swe_commit": SWE_COMMIT,
             "filemap": filemap,

@@ -19,8 +19,15 @@ from b_runtime import image_for, public_task, workspace
 from minisweagent.agents.default import DefaultAgent
 from minisweagent.config import get_config_from_spec
 from minisweagent.enhanced.guidance import COMBINED, GUARDED, LINKED, TRACE, GuidedAgent, guidance
-from minisweagent.enhanced.repair.adaptive import ADAPTIVE_TRACE, GUIDE, AdaptiveTraceAgent, regression_hint
+from minisweagent.enhanced.repair.adaptive import (
+    ADAPTIVE_TRACE,
+    GUIDE,
+    AdaptiveOnlyAgent,
+    AdaptiveWithoutFeedback,
+    regression_hint,
+)
 from minisweagent.enhanced.repair.progress import CHECK_GUIDE, ProgressMixin
+from minisweagent.enhanced.repair.trace_v2 import PLAN, TRACE_V2, TraceV2Agent
 from minisweagent.enhanced.repository.retrieval import RepositoryIndex
 from minisweagent.enhanced.repository.shared_context import local_encoding
 from minisweagent.enhanced.repository.v4.catalog import catalog
@@ -31,6 +38,7 @@ from minisweagent.models.test_models import DeterministicModel, make_output
 from minisweagent.run.benchmarks.swebench import DEFAULT_CONFIG_FILE
 
 ABLATIONS = {"E0": None, "E1": "V1", "E2": LIGHT, "E3": ADAPTIVE, "E4": DYNAMIC}
+TRACE_RESET = "B-Trace-Adaptive-V2-Reset"
 TEAM = {
     **ABLATIONS,
     "C": None,
@@ -64,7 +72,13 @@ MODES = {
     "B-V8": LINKED,
     "B-Loop": LINKED,
     "B-Trace": TRACE,
+    "B-Trace-NoFeedback": TRACE,
     ADAPTIVE_TRACE: TRACE,
+    "B-Trace-Adaptive-NoFeedback": TRACE,
+    "mini-Adaptive": None,
+    "mini-Adaptive-NoFeedback": None,
+    TRACE_V2: TRACE,
+    TRACE_RESET: TRACE,
     "B-V8R": LINKED,
     "B-V7": GUARDED,
     "B-Fixed": GUARDED,
@@ -131,11 +145,17 @@ def agent_for(stack, env, model, task, config, data, dest, arm, pin):
         return Upstream(
             stack, env, model, task, dest, data.parents[1] / "wheels" / "swe-tools", STEP_LIMIT, TIME_LIMIT, ARM_LIMIT
         )
+    if arm in ("mini-Adaptive", "mini-Adaptive-NoFeedback"):
+        options["system_template"] += "\n" + GUIDE
+        agent = AdaptiveOnlyAgent(model, env, **options)
+        agent.progress_feedback = False
+        return agent
     if variant is None and arm not in TEAM:
         return DefaultAgent(model, env, **options)
-    include_tests = arm.startswith("ABC-") or arm == ADAPTIVE_TRACE
+    adaptive = arm in (ADAPTIVE_TRACE, "B-Trace-Adaptive-NoFeedback", TRACE_V2, TRACE_RESET)
+    include_tests = arm.startswith("ABC-") or adaptive
     hints = hints_for(data, task, variant, dest, include_tests=include_tests) if variant else None
-    if arm == ADAPTIVE_TRACE and (tip := regression_hint(hints)):
+    if adaptive and (tip := regression_hint(hints)):
         hints.text += tip
         hints.tokens = len(local_encoding().encode_ordinary(hints.text))
     if hints:
@@ -146,9 +166,19 @@ def agent_for(stack, env, model, task, config, data, dest, arm, pin):
         from b_bc import build_c
 
         return build_c(stack, env, model, task, pin, dest, arm, hints, options)
-    if arm == ADAPTIVE_TRACE:
+    if arm in (TRACE_V2, TRACE_RESET):
+        from b_trace_checks import capture, check
+
+        from minisweagent.enhanced.repair.trace_reset import ResetAgent
+
+        options["system_template"] += "\n" + PLAN
+        agent_type = ResetAgent if arm == TRACE_RESET else TraceV2Agent
+        return agent_type(model, env, hints=hints, capture=capture, check=check, **options)
+    if arm in (ADAPTIVE_TRACE, "B-Trace-Adaptive-NoFeedback"):
         options["system_template"] += "\n" + GUIDE
-        return AdaptiveTraceAgent(model, env, hints=hints, **options)
+        return AdaptiveWithoutFeedback(model, env, hints=hints, **options)
+    if arm == "B-Trace-NoFeedback":
+        return ProgressAgent(model, env, hints=hints, progress_guard=False, **options)
     if arm in {"B-Loop", "B-Trace"}:
         return ProgressAgent(model, env, hints=hints, **options)
     if arm in {"B-V7", "B-Fixed", "B-V8", "B-V8R"}:

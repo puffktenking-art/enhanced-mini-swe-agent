@@ -6,6 +6,7 @@ from collections import deque
 from dataclasses import dataclass, field
 from hashlib import sha256
 
+from ...agents.default import DefaultAgent
 from ..guidance import GuidedAgent, Guidance
 from .progress import MARKER, SUBMIT
 
@@ -90,7 +91,9 @@ class Pace:
         return note
 
 
-class AdaptiveTraceAgent(GuidedAgent):
+class AdaptiveBehavior:
+    progress_feedback = True
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.pace = Pace()
@@ -128,12 +131,25 @@ class AdaptiveTraceAgent(GuidedAgent):
                 self.previous = revision, signature, self.n_calls
         else:
             self.previous = None
-        left = self.remaining(message["extra"].get("cost", 0.0))
-        note = self.pace.observe(self.n_calls, turns, revision, left)
-        if note:
-            self.add_messages(self.model.format_message(role="user", content=note, extra={"source": "b46_progress"}))
+        if self.progress_feedback:
+            left = self.remaining(message["extra"].get("cost", 0.0))
+            note = self.pace.observe(self.n_calls, turns, revision, left)
+            if note:
+                self.add_messages(self.model.format_message(role="user", content=note, extra={"source": "b46_progress"}))
         return results
 
     def serialize(self, *extra_dicts):
         stats = {"b46_progress": self.pace.events, "b46_masked": self.pace.masked}
         return super().serialize({"info": stats}, *extra_dicts)
+
+
+class AdaptiveTraceAgent(AdaptiveBehavior, GuidedAgent):
+    pass
+
+
+class AdaptiveWithoutFeedback(AdaptiveTraceAgent):
+    progress_feedback = False
+
+
+class AdaptiveOnlyAgent(AdaptiveBehavior, DefaultAgent):
+    pass

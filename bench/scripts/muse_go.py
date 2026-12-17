@@ -57,6 +57,9 @@ def stop_batch(reason, usage=None):
         pass
 
 
+GATEWAY_ERRORS = {502, 503, 504}
+
+
 def allowance():
     if SHARED.exists() or (LAB / "pause").exists():
         raise ProviderError("Run paused")
@@ -65,6 +68,9 @@ def allowance():
             for attempt in range(8):
                 try:
                     r = conn.get(BASE + "/v1/usage", timeout=20)
+                    if r.status_code in GATEWAY_ERRORS and attempt < 4:
+                        time.sleep(3 * 2**attempt)
+                        continue
                     break
                 except httpx.HTTPError:
                     if attempt == 7:
@@ -147,20 +153,19 @@ class Client:
             raise LimitReached("Local limit")
         if SHARED.exists() or (LAB / "pause").exists():
             raise ProviderError("Manual pause")
-        self.attempts += 1
         start = time.monotonic()
-        utc = datetime.now(timezone.utc)
         factor = 1
-        meta = dict(
-            index=self.attempts,
-            utc=utc.isoformat(),
-            reserve=reserve,
-            signature=hashlib.sha256(data).hexdigest(),
-        )
-        append(self.path / "requests.jsonl", meta)
+        signature = hashlib.sha256(data).hexdigest()
         for attempt in range(5):
             if SHARED.exists() or (LAB / "pause").exists():
                 raise ProviderError("Manual pause")
+            if (self.attempts >= 250 or self.peak + reserve > 0.30
+                    or self.deadline - time.monotonic() < 3):
+                raise LimitReached("Local limit")
+            self.attempts += 1
+            meta = dict(index=self.attempts, utc=datetime.now(timezone.utc).isoformat(),
+                        reserve=reserve, signature=signature, attempt=attempt + 1)
+            append(self.path / "requests.jsonl", meta)
             try:
                 r = self.conn.post(
                     URL,
@@ -168,6 +173,19 @@ class Client:
                     headers={"content-type": "application/json"},
                     timeout=min(180, max(1, self.deadline - time.monotonic())),
                 )
+                if r.status_code in GATEWAY_ERRORS:
+                    # An upstream request could have been metered without a receipt.
+                    self.peak += reserve
+                    delay = 5 * 2**attempt
+                    retry = attempt < 4 and self.deadline - time.monotonic() >= delay + 3
+                    append(self.path / "gateway.jsonl", meta | dict(
+                        status=r.status_code, delay=delay if retry else 0))
+                    if attempt == 4:
+                        break
+                    if not retry:
+                        raise LimitReached("TimeExceeded")
+                    time.sleep(delay)
+                    continue
                 break
             except httpx.ReadTimeout as exc:
                 if self.deadline - time.monotonic() <= 1:
@@ -176,7 +194,6 @@ class Client:
                         meta
                         | dict(reason="ReadTimeout", elapsed=time.monotonic() - start),
                     )
-                    self.attempts -= 1
                     raise LimitReached("TimeExceeded") from None
                 stop_batch("Go ReadTimeout")
                 raise ProviderError("Go ReadTimeout") from None
@@ -185,6 +202,7 @@ class Client:
                 httpx.ConnectError,
                 httpx.ReadError,
             ) as exc:
+                self.peak += reserve
                 if attempt == 4 or self.deadline - time.monotonic() < 25:
                     stop_batch("Go " + type(exc).__name__)
                     raise ProviderError("Go " + type(exc).__name__) from None

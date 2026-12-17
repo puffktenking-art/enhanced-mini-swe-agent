@@ -1,7 +1,9 @@
 import subprocess
 
+import pytest
+
 from minisweagent.enhanced.guidance import TRACE, Guidance
-from minisweagent.enhanced.repair.adaptive import EMPTY, AdaptiveTraceAgent, Pace, regression_hint
+from minisweagent.enhanced.repair.adaptive import EMPTY, AdaptiveTraceAgent, AdaptiveWithoutFeedback, Pace, regression_hint
 from minisweagent.enhanced.repair.progress import MARKER
 from minisweagent.enhanced.repository.retrieval import RepoContext, RepositoryIndex, RetrievalHit
 from minisweagent.enhanced.repository.v4.catalog import catalog
@@ -63,7 +65,8 @@ def test_only_linked_public_tests_and_no_stale_nodes(tmp_path):
     assert not regression_hint(hints)
 
 
-def test_real_checkout_only_masks_identical_observation_before_source_edit(tmp_path):
+@pytest.mark.parametrize(("agent_type", "feedback"), [(AdaptiveTraceAgent, True), (AdaptiveWithoutFeedback, False)])
+def test_real_checkout_only_masks_identical_observation_before_source_edit(tmp_path, agent_type, feedback):
     (tmp_path / "data.py").write_text("value=0\n")
     (tmp_path / "long.txt").write_text("Z" * 900)
     for args in (["init", "-q"], ["add", "data.py"], ["-c", "user.name=dev", "-c", "user.email=x@x", "commit", "-qm", "base"]):
@@ -74,13 +77,17 @@ def test_real_checkout_only_masks_identical_observation_before_source_edit(tmp_p
     ]
     model = DeterministicModel(outputs=[make_output("", [{"command": c}], 0.01) for c in commands])
     hints = Guidance(TRACE, RepoContext("rev", [], 0, [], [], []), "", 0, 0, "low", None)
-    agent = AdaptiveTraceAgent(
+    agent = agent_type(
         model, LocalEnvironment(cwd=str(tmp_path)), hints=hints, system_template="fix", instance_template="{{task}}",
         step_limit=8, cost_limit=0.30,
     )
     assert "+value=1" in agent.run("task")["submission"]
     assert agent.pace.masked == 1 and agent.n_calls == len(commands)
-    assert agent.pace.revision not in (None, EMPTY)
     assert sum("Z" * 900 in m.get("content", "") for m in agent.messages) == 2
-    assert any(e["reason"] == "reserve" for e in agent.pace.events)
+    if feedback:
+        assert agent.pace.revision not in (None, EMPTY)
+        assert any(e["reason"] == "reserve" for e in agent.pace.events)
+    else:
+        assert not agent.pace.events
+        assert not any(m.get("extra", {}).get("source") == "b46_progress" for m in agent.messages)
     assert agent.remaining(0.25) == 1

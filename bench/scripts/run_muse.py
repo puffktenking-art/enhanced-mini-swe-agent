@@ -15,6 +15,7 @@ import muse_go as go
 from b_runtime import image_for, workspace
 
 ARMS = ("mini", "B-Trace", "B-Trace-Adaptive", "SWE-agent")
+ABLATIONS = ("B-Trace-Adaptive-NoFeedback", "B-Trace-NoFeedback", "mini-Adaptive-NoFeedback")
 ROSTER = Path(__file__).with_name("muse_test100.json")
 
 
@@ -61,6 +62,7 @@ def run_one(task: dict, arm: str, folder: Path, live: bool) -> dict:
     dest.mkdir(parents=True, exist_ok=True)
     data = folder / "bench" / k
     if arm.startswith("B-"):
+        data = folder / "bench" / arm / k
         rev = task["base_commit"]
         archive = data / "archives" / f"{rev}.tar.gz"
         archive.parent.mkdir(parents=True, exist_ok=True)
@@ -130,14 +132,16 @@ def main(
     source: Path | None = None,
     live: bool = False,
     pull: bool = False,
+    model: str = "muse-ember-1.1",
 ) -> None:
-    if arm not in (*ARMS, "all") or start + count > 101:
+    if arm not in (*ARMS, *ABLATIONS, "mini-Adaptive", "all", "ablations") or start + count > 101:
         raise typer.BadParameter("Check arm and range within 1..100")
     logging.disable(logging.INFO)
     b.STEP_LIMIT = 250
-    arms = ARMS if arm == "all" else (arm,)
+    arms = ARMS if arm == "all" else ABLATIONS if arm == "ablations" else (arm,)
     folder = output.resolve() / ("live" if live else "smoke")
     folder.mkdir(parents=True, exist_ok=True)
+    go.MODEL = model
     go.LAB = folder
     go.SHARED = folder / "quota.stop"
     if live and ((folder / "pause").exists() or go.SHARED.exists()):
