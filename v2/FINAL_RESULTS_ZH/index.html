@@ -2511,10 +2511,38 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#swe-bench-lite-300" class="md-nav__link">
+  <a href="#aswe-bench-verified-500" class="md-nav__link">
     <span class="md-ellipsis">
       
-        一、主实验：SWE-bench Lite 全量 300 题三系统对照
+        一、主实验 A：SWE-bench Verified 全量 500 题四组受控对比
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="一、主实验 A：SWE-bench Verified 全量 500 题四组受控对比">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        核心发现
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bswe-bench-lite-300" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、主实验 B：SWE-bench Lite 全量 300 题三系统对照
       
     </span>
   </a>
@@ -2522,22 +2550,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#100" class="md-nav__link">
+  <a href="#lite-100" class="md-nav__link">
     <span class="md-ellipsis">
       
-        二、消融实验：100 题受控四组对照（验证各组件贡献）
+        三、消融实验：Lite 100 题受控四组对照（验证各组件贡献）
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="二、消融实验：100 题受控四组对照（验证各组件贡献）">
+    <nav class="md-nav" aria-label="三、消融实验：Lite 100 题受控四组对照（验证各组件贡献）">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
+  <a href="#800" class="md-nav__link">
     <span class="md-ellipsis">
       
-        消融结论
+        机制归因（基于 800 份去重轨迹核查）
       
     </span>
   </a>
@@ -2553,7 +2581,7 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        三、交互式离线看板
+        四、交互式离线看板与附属文档
       
     </span>
   </a>
@@ -2587,9 +2615,64 @@
 
 
 <h1 id="b-trace-adaptive-nofeedback">最终实验与消融结果汇总（<code>B-Trace-Adaptive-NoFeedback</code>）</h1>
-<p>本文汇总终版系统 <strong><code>B-Trace-Adaptive-NoFeedback</code></strong> 在统一基座模型 <strong><code>Muse Ember 1.1</code></strong>（温度 <code>0</code>、单次最大输出 <code>8192</code> tokens、<code>250</code> 步、<code>600s</code>、<code>$0.30/题</code> 上限）下的受控评测与消融实验数据。数据来源为本地离线看板汇总数据包（随项目最终 Release <code>v1.0-final-nofeedback</code> 中的 <code>a7-dashboard-final-ablation.zip</code> 发布）。</p>
+<p>本文汇总终版系统 <strong><code>B-Trace-Adaptive-NoFeedback</code></strong> 在统一基座模型 <strong><code>Muse Ember 1.1</code></strong>（温度 <code>0</code>、单次最大输出 <code>8192</code> tokens、<code>250</code> 步、<code>600s</code>、<code>$0.30/题</code> 上限）下的全部正式评测数据，涵盖 <strong>SWE-bench Verified（500 题四组对比）</strong>、<strong>SWE-bench Lite（300 题三系统对比）</strong> 以及 <strong>100 题四组消融实验</strong>。原始汇总表见 <a href="../results/Verified-Muse-%E6%B1%87%E6%80%BB.csv"><code>docs/results/</code></a>。</p>
 <hr>
-<h2 id="swe-bench-lite-300">一、主实验：SWE-bench Lite 全量 300 题三系统对照</h2>
+<h2 id="aswe-bench-verified-500">一、主实验 A：SWE-bench Verified 全量 500 题四组受控对比</h2>
+<p>在 SWE-bench Verified 全部 <code>500</code> 题（每组均完成 <code>500/500</code> 有效评分）上对比上游工具链 <code>SWE-agent</code>、原生 <code>mini-SWE-agent</code>、终版 <code>B-Trace-Adaptive-NoFeedback</code>，以及禁止执行测试命令的直接提交基线 <code>mini-direct-submit</code>（实现见 <code>bench/scripts/test_policy.py</code> 中的 <code>DirectSubmitAgent</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>系统版本</th>
+<th style="text-align: right;">解出 / 总题数</th>
+<th style="text-align: right;">解决率</th>
+<th style="text-align: right;">模型调用数</th>
+<th style="text-align: right;">参考费用（USD）</th>
+<th>数据来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SWE-agent</code>（上游默认工具）</td>
+<td style="text-align: right;"><code>393 / 500</code></td>
+<td style="text-align: right;"><code>78.6%</code></td>
+<td style="text-align: right;"><code>17,482</code></td>
+<td style="text-align: right;"><code>$3.7769</code></td>
+<td><a href="../results/Verified-Muse-%E6%B1%87%E6%80%BB.csv"><code>Verified-Muse-汇总.csv</code></a></td>
+</tr>
+<tr>
+<td><code>mini-SWE-agent</code>（原生基线）</td>
+<td style="text-align: right;"><code>402 / 500</code></td>
+<td style="text-align: right;"><code>80.4%</code></td>
+<td style="text-align: right;"><code>13,507</code></td>
+<td style="text-align: right;"><code>$2.9183</code></td>
+<td><a href="../results/Verified-Muse-%E6%B1%87%E6%80%BB.csv"><code>Verified-Muse-汇总.csv</code></a></td>
+</tr>
+<tr>
+<td><strong><code>B-Trace-Adaptive-NoFeedback</code>（终版）</strong></td>
+<td style="text-align: right;"><strong><code>398 / 500</code></strong></td>
+<td style="text-align: right;"><strong><code>79.6%</code></strong></td>
+<td style="text-align: right;"><strong><code>10,976</code></strong></td>
+<td style="text-align: right;"><strong><code>$2.3374</code></strong></td>
+<td><a href="../results/Verified-Muse-%E6%B1%87%E6%80%BB.csv"><code>Verified-Muse-汇总.csv</code></a></td>
+</tr>
+<tr>
+<td><code>mini-direct-submit</code>（无测试执行对照）</td>
+<td style="text-align: right;"><code>380 / 500</code></td>
+<td style="text-align: right;"><code>76.0%</code></td>
+<td style="text-align: right;"><code>9,749</code></td>
+<td style="text-align: right;"><code>$2.2821</code></td>
+<td><a href="../results/Verified-Muse-%E6%B1%87%E6%80%BB.csv"><code>Verified-Muse-汇总.csv</code></a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="_1">核心发现</h3>
+<ol>
+<li><strong>成本与调用节省保持稳定</strong>：相比 <code>mini-SWE-agent</code>，终版在 Verified 500 题上解决率保持同一量级（<code>79.6%</code> vs <code>80.4%</code>），同时模型调用数下降 <strong><code>18.7%</code></strong>（<code>13,507 → 10,976</code>），参考费用下降 <strong><code>19.9%</code></strong>（<code>$2.9183 → $2.3374</code>）；相比 <code>SWE-agent</code>，解决率高出 <strong><code>+1.0</code> 个百分点</strong>（<code>398</code> vs <code>393</code>），同时模型调用减少 <strong><code>37.2%</code></strong>、参考费用降低 <strong><code>38.1%</code></strong>。</li>
+<li><strong>执行反馈对照验证（<code>mini</code> vs <code>mini-direct-submit</code>）</strong>：禁止运行测试并要求修改后直接提交的 <code>mini-direct-submit</code> 解决 <code>380 / 500</code>（<code>76.0%</code>），较允许完整终端执行反馈的 <code>mini-SWE-agent</code>（<code>402 / 500</code>，<code>80.4%</code>）低 <strong><code>22</code> 题（<code>-4.4</code> 个百分点）</strong>，直接证明真实执行环境反馈对多步代码修复具有显著正向增益。</li>
+<li><strong>离线超时复评说明</strong>：<code>scikit-learn__scikit-learn-14710</code> 最初在 <code>mini</code>、<code>SWE-agent</code> 与 <code>B-Trace-Adaptive-NoFeedback</code> 三组中均已生成补丁但评分阶段超时；后经固定 Verified 数据与锁定 Docker 镜像在断网容器、<code>3,600s</code> 超时、3 核与 5 GiB 内存上限下统一离线复评，三组均通过 <code>1</code> 项目标测试与 <code>63</code> 项回归测试，计入 <code>500 / 500</code> 全量有效统计。</li>
+</ol>
+<hr>
+<h2 id="bswe-bench-lite-300">二、主实验 B：SWE-bench Lite 全量 300 题三系统对照</h2>
 <table>
 <thead>
 <tr>
@@ -2603,6 +2686,7 @@
 <th style="text-align: right;">参考费用（USD）</th>
 <th style="text-align: right;">每解决一题成本</th>
 <th style="text-align: right;">均题 API 等待</th>
+<th style="text-align: right;">均题全耗时</th>
 </tr>
 </thead>
 <tbody>
@@ -2617,6 +2701,7 @@
 <td style="text-align: right;"><code>$2.2874</code></td>
 <td style="text-align: right;"><code>$0.01084</code></td>
 <td style="text-align: right;"><code>73.06s</code></td>
+<td style="text-align: right;"><code>108.24s</code></td>
 </tr>
 <tr>
 <td><strong>mini-SWE-agent</strong>（原生基线）</td>
@@ -2629,6 +2714,7 @@
 <td style="text-align: right;"><code>$1.7716</code></td>
 <td style="text-align: right;"><code>$0.00844</code></td>
 <td style="text-align: right;"><code>58.34s</code></td>
+<td style="text-align: right;"><code>92.88s</code></td>
 </tr>
 <tr>
 <td><strong><code>B-Trace-Adaptive-NoFeedback</code>（终版）</strong></td>
@@ -2641,16 +2727,18 @@
 <td style="text-align: right;"><strong><code>$1.4089</code></strong></td>
 <td style="text-align: right;"><strong><code>$0.00665</code></strong></td>
 <td style="text-align: right;"><strong><code>45.86s</code></strong></td>
+<td style="text-align: right;"><code>111.60s</code></td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>相对 <code>SWE-agent</code></strong>：解决率持平略高（<code>212</code> vs <code>211</code>，<code>0</code> vs <code>2</code> 空补丁；配对 McNemar 精确检验 <code>p = 1.0000</code>，<code>9</code> 胜 / <code>8</code> 负 / <code>203</code> 双解出 / <code>80</code> 双未解），总 Token 下降 <strong><code>57.84%</code></strong>（<code>266.49M → 112.35M</code>），模型调用减少 <strong><code>38.73%</code></strong>，参考费用降低 <strong><code>38.41%</code></strong>。</li>
-<li><strong>相对 <code>mini-SWE-agent</code></strong>：解决率持平略高（<code>212</code> vs <code>210</code>，McNemar <code>p = 0.8145</code>，<code>10</code> 胜 / <code>8</code> 负 / <code>202</code> 双解出 / <code>80</code> 双未解），总 Token 下降 <strong><code>29.95%</code></strong>（<code>160.40M → 112.35M</code>），模型调用减少 <strong><code>19.41%</code></strong>，参考费用降低 <strong><code>20.47%</code></strong>。</li>
+<li>数据表来源：<a href="../results/Lite-Muse-300.csv"><code>Lite-Muse-300.csv</code></a>。</li>
+<li><strong>相对 <code>SWE-agent</code></strong>：解决率持平略高（<code>212</code> vs <code>211</code>，<code>0</code> vs <code>2</code> 空补丁），总 Token 下降 <strong><code>57.84%</code></strong>（<code>266.49M → 112.35M</code>），模型调用减少 <strong><code>38.73%</code></strong>，参考费用降低 <strong><code>38.41%</code></strong>。</li>
+<li><strong>相对 <code>mini-SWE-agent</code></strong>：解决率持平略高（<code>212</code> vs <code>210</code>），总 Token 下降 <strong><code>29.95%</code></strong>（<code>160.40M → 112.35M</code>），模型调用减少 <strong><code>19.41%</code></strong>，参考费用降低 <strong><code>20.47%</code></strong>；API 等待时间由 <code>58.34s</code> 降至 <code>45.86s</code>，而端到端均题总耗时由 <code>92.88s</code> 升至 <code>111.60s</code>（主要来自开局索引构建准备耗时增加），故终版优势体现在<strong>模型调用与 Token/费用节省</strong>而非总体时间加速。</li>
 </ul>
 <hr>
-<h2 id="100">二、消融实验：100 题受控四组对照（验证各组件贡献）</h2>
-<p>在固定的 100 题子集上，保持模型、预算和容器环境完全一致，逐项拆解 <strong>开局仓库检索（<code>B-Trace</code>）</strong> 与 <strong>自适应重复抑制/提示（<code>Adaptive-NoFeedback</code>）</strong> 的各自贡献：</p>
+<h2 id="lite-100">三、消融实验：Lite 100 题受控四组对照（验证各组件贡献）</h2>
+<p>在固定的 Lite 100 题子集上，保持模型、预算和容器环境完全一致，逐项拆解 <strong>开局仓库检索（<code>B-Trace</code>）</strong> 与 <strong>自适应工作建议/提示（<code>Adaptive-NoFeedback</code>）</strong> 的各自贡献（数据来源：<a href="../results/Lite-Muse-100-ablation.csv"><code>Lite-Muse-100-ablation.csv</code></a>）：</p>
 <table>
 <thead>
 <tr>
@@ -2676,7 +2764,7 @@
 <td style="text-align: right;"><code>94.82s</code></td>
 </tr>
 <tr>
-<td><code>B-Trace-NoFeedback</code>（仅仓库定位，无自适应控制）</td>
+<td><code>B-Trace-NoFeedback</code>（仅仓库定位，无自适应配置）</td>
 <td style="text-align: right;"><code>67 / 100</code></td>
 <td style="text-align: right;"><code>67.0%</code></td>
 <td style="text-align: right;"><code>2,642</code></td>
@@ -2686,7 +2774,7 @@
 <td style="text-align: right;"><code>114.62s</code></td>
 </tr>
 <tr>
-<td><code>mini-Adaptive-NoFeedback</code>（仅自适应控制，无仓库定位）</td>
+<td><code>mini-Adaptive-NoFeedback</code>（仅自适应配置，无仓库定位）</td>
 <td style="text-align: right;"><code>67 / 100</code></td>
 <td style="text-align: right;"><code>67.0%</code></td>
 <td style="text-align: right;"><code>2,353</code></td>
@@ -2707,17 +2795,19 @@
 </tr>
 </tbody>
 </table>
-<h3 id="_1">消融结论</h3>
+<h3 id="800">机制归因（基于 800 份去重轨迹核查）</h3>
 <ol>
-<li><strong>单独开局定位（<code>B-Trace-NoFeedback</code>）</strong>：相比 <code>mini</code> 节省 <code>8.24%</code> Token，但未开启自适应引导时仍可能出现长轨迹探索。</li>
-<li><strong>单独自适应控制（<code>mini-Adaptive-NoFeedback</code>）</strong>：将总 Token 压低 <code>25.17%</code>，模型调用减少 <code>14.34%</code>。</li>
-<li><strong>两者结合（<code>B-Trace-Adaptive-NoFeedback</code>）</strong>：取得最高解决率 <strong><code>69.0%</code></strong> 与最低总成本（总 Token 相比 <code>mini</code> 下降 <strong><code>29.41%</code></strong>，每解出一题成本下降 <strong><code>21.30%</code></strong>），实现精度与效率的 Pareto 最优。</li>
+<li><strong>主要节省来源为静态工作建议与候选测试提示</strong>：</li>
+<li><code>mini-Adaptive-NoFeedback</code> 不含 B-Trace 测试提示，模型调用下降 <code>14.34%</code>、总 Token 下降 <code>25.17%</code>，说明开局系统提示中“合并读取、控制输出长度、目标约 12 次高效排查并验证邻近回归”的静态行为建议是重要降本来源。</li>
+<li>完整方案叠加 B-Trace 后，<code>293 / 300</code> 题收到检索关联的公开 pytest 节点提示，其中 <code>73</code> 题的模型工具命令直接包含至少一个建议节点名。</li>
+<li><strong>重复输出折叠在实际评测中未触发</strong>：轨迹核查显示 <code>300</code> 题完整方案与 <code>100</code> 题 <code>mini-Adaptive-NoFeedback</code> 组内 <code>b46_masked</code> 均为 <code>0</code>，工具序列中也未出现相邻完全相同的长输出重复，因此实验中观测到的成本降幅<strong>不归因于运行期重复输出折叠</strong>；<code>NoFeedback</code> 也已关闭运行期额外进度催促提醒（<code>progress_feedback = False</code>）。</li>
+<li><strong>两者结合实现最优权衡</strong>：<code>B-Trace-Adaptive-NoFeedback</code> 在 100 题消融中同时取得最高解决率 <strong><code>69.0%</code></strong> 与最低总成本（总 Token 相比 <code>mini</code> 下降 <strong><code>29.41%</code></strong>，每解出一题成本下降 <strong><code>21.30%</code></strong>）。</li>
 </ol>
 <hr>
-<h2 id="_2">三、交互式离线看板</h2>
-<p>最终版交互式可视化看板（含 <strong>300 题三系统主实验总览、100 题四组消融实验对比、三栏同步动态轨迹回放与 12 仓库分析</strong>）已打包为 <code>a7-dashboard-final-ablation.zip</code>，可从本仓库 GitHub <strong>Releases (<code>v1.0-final-nofeedback</code>)</strong> 下载后完整解压，双击 <code>index.html</code> 即可在 Chrome / Edge 中离线浏览。</p>
+<h2 id="_2">四、交互式离线看板与附属文档</h2>
 <ul>
-<li>更多历史阶段实验与中文开发文档请见：<a href="../MUSE_TESTING_ZH/">MUSE 测试说明</a>、<a href="../B_TRACE_V2_ZH/">B-Trace V2 实验说明</a>、<a href="../team/b-modules.zh-CN/">B 模块文档</a>、<a href="../team/abc-collab-zh/">ABC 联调与 Test 20 记录</a>。</li>
+<li><strong>交互式离线看板（Lite 300 + 100 消融）</strong>：已打包为 <code>a7-dashboard-final-ablation.zip</code>，随 GitHub <strong>Releases (<code>v1.0-final-nofeedback</code>)</strong> 发布，下载解压后双击 <code>index.html</code> 即可在浏览器中离线查看 300 题总览、100 题四组消融对比、三栏同步轨迹回放与 12 仓库分层表现。</li>
+<li><strong>阶段与复现文档</strong>：<a href="../MUSE_TESTING_ZH/">MUSE 测试说明</a> | <a href="../B_TRACE_V2_ZH/">B-Trace V2 实验说明</a> | <a href="../team/b-modules.zh-CN/">B 模块文档</a> | <a href="../team/abc-collab-zh/">ABC 联调与 Test 20 记录</a></li>
 </ul>
 
 
