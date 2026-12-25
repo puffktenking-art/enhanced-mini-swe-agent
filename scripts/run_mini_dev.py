@@ -19,7 +19,7 @@ os.environ.setdefault("MSWEA_GLOBAL_CONFIG_DIR", str(ROOT.parent / "config" / "m
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(MINI_SRC))
 
-from a7lite.deepseek import fee, rate_period, read_key
+from a7lite.deepseek import Flash, StopRun, fee, rate_period, read_key
 from a7lite.responses import PROFILES, ResponsesWire, configure as configure_api, read_api_key, read_proxy_key, resolve_auto_model
 from a7lite.workspace import digest, load_task
 from a7lite.isolation import POLICY, GIT_MOUNT, bootstrap
@@ -95,6 +95,8 @@ class DeepSeekMiniModel:
         self.format_error_template = format_error_template
         self.calls = self.tokens = 0
         self.cost = self.reserved = 0.0
+        self.request_limit = cfg["max_steps"] if cfg.get("matched_transport") else None
+        self.deadline = time.monotonic() + cfg["seconds"] if cfg.get("matched_transport") else None
         self.wire_api = cfg.get("wire_api") or ("responses" if cfg.get("api_base") else "direct")
         self.wire = ResponsesWire() if self.wire_api == "responses" else None
         headers = {"Authorization": "Bearer " + key}
@@ -145,8 +147,47 @@ class DeepSeekMiniModel:
         if self.wire_api == "direct":
             data["thinking"] = {"type": "disabled"}
         raw = json.dumps(self.wire.encode(data) if self.wire else data, ensure_ascii=False, separators=(",", ":")).encode()
-        period = rate_period(datetime.now(timezone(timedelta(hours=8))))
         maximum = fee({"prompt_tokens": len(raw) + 4096, "completion_tokens": data["max_tokens"]}, self.cfg["peak"])
+        if self.deadline is not None:
+            try:
+                response, period = Flash._request(self, raw, maximum, self.deadline - time.monotonic())
+            except StopRun as exc:
+                reason = str(exc)
+                if reason in {"CostLimit", "StepLimit", "TimeLimit"}:
+                    raise LimitsExceeded({"role": "exit", "content": reason,
+                                          "extra": {"exit_status": reason, "submission": ""}}) from None
+                raise RuntimeError(reason) from None
+        else:
+            response, period = self._legacy_request(raw, maximum)
+        payload = response.json()
+        if self.wire:
+            payload = self.wire.decode(payload)
+        usage = payload["usage"]
+        cost = fee(usage, self.cfg[period])
+        peak = fee(usage, self.cfg["peak"])
+        self.cost += cost
+        self.reserved += peak - maximum
+        self.tokens += usage["prompt_tokens"] + usage["completion_tokens"]
+        if self.event:
+            self.event("usage", call=self.calls, model=payload.get("model"), period=period,
+                       usage=usage, estimated_cny=cost, peak_cny=peak)
+        choice = payload["choices"][0]
+        msg = choice["message"]
+        raw_calls = msg.get("tool_calls") or []
+        ns_calls = [SimpleNamespace(id=tc["id"], function=SimpleNamespace(
+            name=tc["function"]["name"], arguments=tc["function"]["arguments"])) for tc in raw_calls]
+        try:
+            actions = parse_toolcall_actions(ns_calls, format_error_template=self.format_error_template,
+                                             template_kwargs={"finish_reason": choice.get("finish_reason")})
+        except FormatError as exc:
+            exc.messages[0]["extra"].update({"cost": cost, "response": payload})
+            raise
+        return {"role": "assistant", "content": msg.get("content") or "",
+                **({"tool_calls": raw_calls} if raw_calls else {}),
+                "extra": {"actions": actions, "cost": cost, "response": payload, "timestamp": time.time()}}
+
+    def _legacy_request(self, raw, maximum):
+        period = rate_period(datetime.now(timezone(timedelta(hours=8))))
         if self.reserved + maximum > self.cap:
             raise LimitsExceeded({"role": "exit", "content": "CostLimit",
                                   "extra": {"exit_status": "CostLimit", "submission": ""}})
@@ -173,44 +214,7 @@ class DeepSeekMiniModel:
             if response.status_code not in transient or last:
                 raise RuntimeError(f"{label} HTTP {response.status_code}")
             time.sleep(min(60, 5 * 2 ** attempt))
-        payload = response.json()
-        if self.wire:
-            payload = self.wire.decode(payload)
-        usage = payload["usage"]
-        cost = fee(usage, self.cfg[period])
-        peak = fee(usage, self.cfg["peak"])
-        self.cost += cost
-        self.reserved += peak - maximum
-        self.tokens += usage["prompt_tokens"] + usage["completion_tokens"]
-        if self.event:
-            self.event("usage", call=self.calls, model=payload.get("model"), period=period,
-                       usage=usage, estimated_cny=cost, peak_cny=peak)
-        choice = payload["choices"][0]
-        msg = choice["message"]
-        raw_calls = msg.get("tool_calls") or []
-        ns_calls = [
-            SimpleNamespace(
-                id=tc["id"],
-                function=SimpleNamespace(name=tc["function"]["name"], arguments=tc["function"]["arguments"]),
-            )
-            for tc in raw_calls
-        ]
-        try:
-            actions = parse_toolcall_actions(
-                ns_calls,
-                format_error_template=self.format_error_template,
-                template_kwargs={"finish_reason": choice.get("finish_reason")},
-            )
-        except FormatError as exc:
-            exc.messages[0]["extra"].update({"cost": cost, "response": payload})
-            raise
-        out = {
-            "role": "assistant",
-            "content": msg.get("content") or "",
-            **({"tool_calls": raw_calls} if raw_calls else {}),
-            "extra": {"actions": actions, "cost": cost, "response": payload, "timestamp": time.time()},
-        }
-        return out
+        return response, period
 
 
 def resolve_ids(cfg, data_dir, task=None, tasks="", all_dev=False):
@@ -261,6 +265,7 @@ def main():
     p.add_argument("--tasks", default="", help="comma-separated Dev instance ids")
     p.add_argument("--all-dev", action="store_true", help="use all tasks present in --data")
     p.add_argument("--step-limit", type=int, default=0, help="override step_limit (default: cfg max_steps)")
+    p.add_argument("--matched-transport", action="store_true", help="count HTTP retries using the Algo request policy")
     p.add_argument("--batch-cny", type=float, default=0.0, help="override batch_cny from config")
     p.add_argument("--data", type=Path, default=ROOT.parent / "benchmark-dev")
     p.add_argument("--dataset-split", choices=["dev", "test"], default="dev")
@@ -273,6 +278,8 @@ def main():
     if args.batch_cny > 0:
         cfg["batch_cny"] = args.batch_cny
     step_limit = args.step_limit if args.step_limit > 0 else cfg["max_steps"]
+    if args.matched_transport:
+        cfg.update(max_steps=step_limit, matched_transport=True)
     ids = resolve_ids(cfg, args.data, args.task, args.tasks, args.all_dev)
     specs = get_config_from_spec(str(builtin_config_dir / "benchmarks/swebench.yaml"))
     variant = ENHANCED if args.hybrid_v2 else PLAIN
@@ -363,6 +370,8 @@ def main():
             check = env.execute({"command": bootstrap(task, args.data)})
             if check["returncode"] or "A7_TREE_ISOLATED" not in check["output"]:
                 raise RuntimeError("Container checkout mismatch: " + check["output"][-300:])
+            if args.matched_transport:
+                model.deadline = time.monotonic() + cfg["seconds"]
             agent = DefaultAgent(model, env, **agent_cfg)
             result = agent.run(task["problem_statement"], **kwargs)
             exit_status = result.get("exit_status", "Unknown")

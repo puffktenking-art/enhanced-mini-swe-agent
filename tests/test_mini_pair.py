@@ -9,7 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import run_mini_dev as runner
 import mini_pair as pair
-from minisweagent.exceptions import Submitted
+from minisweagent.exceptions import LimitsExceeded, Submitted
 
 
 def test_real_mini_prompt_diff_only(tmp_path):
@@ -49,6 +49,31 @@ def test_real_mini_prompt_diff_only(tmp_path):
     assert first["content"].count(nav["text"])==1
     first["content"]=first["content"].replace(pair.HEADER+nav["text"],"")
     assert plain==enhanced
+
+
+def test_matched_mini_counts_failed_http_attempt_toward_shared_limit():
+    cfg = runner.tomllib.loads((runner.ROOT / "configs/dev.toml").read_text(encoding="utf8"))
+    cfg.update(api_profile="sophnet", api_base="https://example.invalid", wire_api="chat",
+               matched_transport=True, max_steps=1)
+    attempts = []
+
+    def unavailable(request):
+        attempts.append(request)
+        return httpx.Response(502)
+
+    events = []
+    model = runner.DeepSeekMiniModel("mock", cfg, 1.0, "", "",
+                                    event=lambda category, **fields: events.append((category, fields)),
+                                    transport=httpx.MockTransport(unavailable))
+    try:
+        with pytest.raises(RuntimeError, match="SophNet HTTP 502"):
+            model.query([{"role": "user", "content": "offline"}])
+        with pytest.raises(LimitsExceeded):
+            model.query([{"role": "user", "content": "offline"}])
+    finally:
+        model.close()
+    assert len(attempts) == model.calls == 1
+    assert events[0][0] == "api_attempt_failed" and not events[0][1]["retry"]
 
 
 def test_pair_compares_same_rates_and_refuses_ungraded(tmp_path):

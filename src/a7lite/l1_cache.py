@@ -11,7 +11,7 @@ from __future__ import annotations
 import difflib
 from pathlib import PurePosixPath
 
-from .algo import flexible_search, path_matches
+from .algo import flexible_search, nearby_test_nodes, path_matches
 from .workspace import digest, is_test
 
 
@@ -34,6 +34,7 @@ class L1Cache:
         self.search_history = {}
         self.inspect_cache = {}
         self.rejected_checks = {}
+        self.hinted_symbols = set()
         self.budget_lock_hits = 0
 
     def invalidate_paths(self, paths, read_lines=None):
@@ -206,3 +207,64 @@ class L1Cache:
         return (
             "Check budget is locked for new checks. Make a focused edit using read/inspect evidence and submit."
         )
+
+    def related_footer(self, index, path, start, count, title):
+        """Attach one-line in-memory callers/callees/tests hint for newly read functions."""
+        if not index or not path.endswith(".py") or is_test(path):
+            return ""
+        lo = max(1, int(start))
+        hi = lo + min(120, max(1, int(count))) - 1
+        owners = [
+            row for row, *_ in index.entries
+            if row["path"] == path and row["symbol"] != "<module>"
+            and not (row["end"] < lo or row["start"] > hi)
+        ]
+        if not owners:
+            return ""
+        owner = min(owners, key=lambda r: r["end"] - r["start"])
+        key = (path, owner["symbol"])
+        if key in self.hinted_symbols:
+            return ""
+        parts = []
+        try:
+            rel = index.related(path, owner["symbol"])
+        except (ValueError, KeyError):
+            rel = {}
+        links = []
+        for label, group in (("callees", "possible_callees"), ("callers", "possible_callers")):
+            items = [
+                f"{x['path']}:{x['start']}"
+                for x in (rel.get(group) or [])
+                if x.get("path") and not (x["path"] == path and x["symbol"] == owner["symbol"])
+            ][:2]
+            if items:
+                links.append(f"{label}={', '.join(items)}")
+        parts.extend(links)
+        tests = nearby_test_nodes(index, path, owner["start"], title, limit=2)
+        if tests:
+            parts.append(f"tests={', '.join(tests)}")
+        self.hinted_symbols.add(key)
+        if not parts:
+            return ""
+        return f"\n[L1 Related for {owner['symbol']}: {' | '.join(parts)}]"
+
+    @staticmethod
+    def choose_thinking(calls, has_patch, last_flags):
+        """Compute-adaptive dual-mode routing: fast non-thinking for I/O, thinking for synthesis/debug."""
+        if calls < 2:
+            return False, "initial_explore"
+        if last_flags.get("empty"):
+            return False, "force_tool_call"
+        if last_flags.get("failure"):
+            return True, "debug_failure"
+        if has_patch and last_flags.get("verified"):
+            return False, "verified_closeout"
+        if not has_patch:
+            if last_flags.get("inspect") or (calls - 2) % 3 == 0:
+                return True, "synthesize_patch"
+            return False, "explore_io"
+        if last_flags.get("edited"):
+            return False, "verify_edit"
+        if calls % 2 == 0:
+            return True, "patch_refine"
+        return False, "explore_io"

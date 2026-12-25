@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('check','test','replay','replay-46','audit','locate','locate-v2','docker','opencode-models','sophnet-models','run','mini','mini-check','mini-compare','dev-compare','grade','report')][string]$Action='check',
+    [ValidateSet('check','test','replay','replay-46','audit','locate','locate-v2','docker','opencode-models','sophnet-models','run','mini','mini-check','swe','swe-check','mini-compare','dev-compare','grade','report')][string]$Action='check',
     [ValidateSet('basic','search','loop','full')][string]$Profile='full',
     [ValidateSet('v0','plain','b','hybrid','hybrid-v2','v2-qual','v2-diff','v2-lite46','bc','abc','full')][string]$Variant='full',
     [ValidateSet('dev','first30','second30')][string]$Split='dev',
@@ -14,6 +14,7 @@ param(
     [switch]$AllDev,
     [int]$MaxChecks=0,
     [int]$StepLimit=0,
+    [switch]$MatchedTransport,
     [double]$BatchCny=0,
     [string]$RunName,
     [string]$Baseline
@@ -30,7 +31,7 @@ try {
     $env:PYTHONDONTWRITEBYTECODE = '1'
     $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
     $env:LITELLM_LOCAL_MODEL_COST_MAP = 'True'
-    if ($Action -in @('grade','report','mini-compare','dev-compare') -and $RunName -notmatch '^\d{8}-\d{6}-\d{6}-(full|loop|basic|search|mini)$') {
+    if ($Action -in @('grade','report','mini-compare','dev-compare') -and $RunName -notmatch '^\d{8}-\d{6}-\d{6}-(full|loop|basic|search|mini|swe)$') {
         throw 'Supply -RunName with the folder name printed by run.'
     }
     switch ($Action) {
@@ -45,6 +46,7 @@ try {
             if ($Tasks) { $cli += @('--tasks',$Tasks) }
             if ($AllDev) { $cli += @('--all-dev') }
             if ($MaxChecks -gt 0) { $cli += @('--max-checks',$MaxChecks) }
+            if ($StepLimit -gt 0) { $cli += @('--step-limit',$StepLimit) }
             if ($BatchCny -gt 0) { $cli += @('--batch-cny',$BatchCny) }
             & $python @cli
         }
@@ -68,6 +70,7 @@ try {
             if ($Tasks) { $cli += @('--tasks',$Tasks) }
             if ($AllDev) { $cli += @('--all-dev') }
             if ($MaxChecks -gt 0) { $cli += @('--max-checks',$MaxChecks) }
+            if ($StepLimit -gt 0) { $cli += @('--step-limit',$StepLimit) }
             if ($BatchCny -gt 0) { $cli += @('--batch-cny',$BatchCny) }
             & $python @cli
         }
@@ -77,6 +80,7 @@ try {
             if ($Data) { $cli += @('--data',$Data) }
             if ($Dataset -eq 'test') { $cli += @('--dataset-split','test') }
             if ($Action -eq 'mini') { $cli += '--live' }
+            if ($MatchedTransport) { $cli += '--matched-transport' }
             if ($PSBoundParameters.ContainsKey('Variant') -and $Variant -ne 'hybrid-v2') {
                 throw 'For plain mini omit -Variant. Only -Variant hybrid-v2 is supported on mini.'
             }
@@ -89,6 +93,28 @@ try {
             if ($StepLimit -gt 0) { $cli += @('--step-limit',$StepLimit) }
             if ($BatchCny -gt 0) { $cli += @('--batch-cny',$BatchCny) }
             & $python @cli
+        }
+        { $_ -in @('swe','swe-check') } {
+            if ($ApiProvider -ne 'sophnet' -or !$Model -or $Model -eq 'auto') {
+                throw 'SWE uses -ApiProvider sophnet and an explicit -Model.'
+            }
+            if (!$Tasks -or ($Data -and $Data -ne '../benchmark-test30-all') -or ($Dataset -eq 'test' -and !$Data)) {
+                throw 'Use prepared benchmark-dev IDs or the fixed -MatchedPilot cohort.'
+            }
+            $cli = @('-B','scripts/run_swe_dev.py','--model',$Model,'--tasks',$Tasks)
+            if ($Data) { $cli += @('--data',$Data,'--dataset-split',$Dataset) }
+            if ($StepLimit -gt 0) { $cli += @('--step-limit',$StepLimit) }
+            if ($BatchCny -gt 0) { $cli += @('--batch-cny',$BatchCny) }
+            if ($Action -eq 'swe-check') { & $python @cli; break }
+            $runtime = Join-Path (Split-Path -Parent $PSScriptRoot) 'A7_runtime/swe-agent-venv/bin/python'
+            if (!(Test-Path -LiteralPath $runtime)) { throw 'SWE-agent WSL environment is missing. See reports/algo-l1-matched.md.' }
+            $previousWslEnv = $env:WSLENV
+            try {
+                $env:WSLENV = (@($previousWslEnv, 'A7_IMAGE_TAG', 'SOPHNET_API_KEY') | Where-Object { $_ }) -join ':'
+                & wsl.exe -d docker-d -- env PYTHONDONTWRITEBYTECODE=1 LITELLM_LOCAL_MODEL_COST_MAP=True TMPDIR=../A7-Lite/tmp XDG_CACHE_HOME=../A7-Lite/tmp/cache ../A7_runtime/swe-agent-venv/bin/python @cli --live
+            } finally {
+                $env:WSLENV = $previousWslEnv
+            }
         }
         'mini-compare' {
             $cli = @('-B','scripts/mini_pair.py',$RunName)

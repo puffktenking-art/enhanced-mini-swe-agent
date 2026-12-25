@@ -109,13 +109,14 @@ class Flash:
                 raise StopRun(reason)
             time.sleep(delay)
 
-    def query(self, messages, tools, seconds, *, model_override=None, thinking=False):
+    def query(self, messages, tools, seconds, *, model_override=None, thinking=False,
+              enforce_thinking=False, max_tokens_override=None):
         if seconds < 3:
             raise StopRun("TimeLimit")
         data = dict(
             model=model_override or self.cfg["model"],
             messages=messages,
-            max_tokens=self.cfg["max_output"],
+            max_tokens=max_tokens_override or self.cfg["max_output"],
             stream=False,
         )
         if tools:
@@ -126,7 +127,7 @@ class Flash:
             data["tool_choice"] = "auto"
         if "temperature" in self.cfg and self.cfg["temperature"] is not None:
             data["temperature"] = self.cfg["temperature"]
-        if self.wire_api == "direct":
+        if self.wire_api == "direct" or (enforce_thinking and self.cfg.get("api_profile") == "sophnet"):
             data["thinking"] = {"type": "enabled" if thinking else "disabled"}
         raw = json.dumps(self.wire.encode(data) if self.wire else data, ensure_ascii=False, separators=(",", ":")).encode()
         # Reserve before the call. Bytes + protocol margin overestimate input tokens.

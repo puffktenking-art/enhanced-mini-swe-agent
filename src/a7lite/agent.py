@@ -1,5 +1,6 @@
 """One controller. Retrieval, editing, diagnosis and evidence-guided verification expose tools, not sub-agents."""
 import ast
+import inspect
 import json
 import time
 from .workspace import Workspace, digest
@@ -16,6 +17,7 @@ from .navigation.refocus import Refocus
 from .verification_lite.revision import BEHAVIOR
 from .verification_lite.issue_match import P21_PROMPT
 from .verification_lite.lean_checks import shorten_output
+from .verification_lite.adaptive import adaptive_controls
 from .verification_lite.balance import boundary_risk, comparable_incumbent, issue_settings, mentions_boundary
 from .verification_lite.control_selection import choose_control, public_catalog
 from .verification_lite import evaluate_submission
@@ -123,6 +125,7 @@ class Agent:
         self.balance = "balance" in self.enabled
         self.control_select = "control_select" in self.enabled
         self.algo = "algo" in self.enabled
+        self.adaptive_verify = "adaptive_verify" in self.enabled
         self.l1 = L1Cache(files, event) if "l1" in self.enabled else None
         self.request_limit = cfg["max_steps"] if self.balance else None
         self.repair_started = False
@@ -223,6 +226,8 @@ class Agent:
                 system += "\nUse existing repository pytest paths for control checks; invalid setups are excluded and VERIFIED solutions auto-submit."
         if self.algo:
             system += "\nUse inspect briefly (1-3 runs) to observe the runtime symptom, then make a small reversible edit and verify with paired checks and repo tests."
+        if self.l1 is not None:
+            system += "\nBatch independent read/search calls in one turn. edit returns the updated diff—after checks pass, call submit directly without an extra diff call."
         self.messages = [{"role": "system", "content": system},
                          {"role": "user", "content": task["repo"] + "\n" + clip(issue, 11000) + context}]
         self.tools = tools_for(profile, lean=self.lean, algo=self.algo, l1=(self.l1 is not None))
@@ -244,6 +249,7 @@ class Agent:
             self.schemas = {x["function"]["name"]: x["function"]["parameters"] for x in self.tools}
         if self.lean or self.l1 is not None:
             self.read_lines = {}
+            self._l1_last_flags = {}
         if self.lean:
             self.last_progress = 0
             self.closeout_reminder = False
@@ -335,16 +341,19 @@ class Agent:
         if self.algo and w.diff():
             sha = digest(w.diff())
             if sha not in self._algo_regress_cache:
-                regress = run_repo_regressions(
-                    self.checks.task,
-                    w.files,
-                    w.base,
-                    w.diff(),
-                    self._initial_index,
-                    self.checks.runner,
-                    self._algo_base_cache,
-                    self.deadline,
-                )
+                regress = (adaptive_controls(w, w.diff(), self._initial_index, self.checks, self.event)
+                           if self.adaptive_verify else None)
+                if regress is None:
+                    regress = run_repo_regressions(
+                        self.checks.task,
+                        w.files,
+                        w.base,
+                        w.diff(),
+                        self._initial_index,
+                        self.checks.runner,
+                        self._algo_base_cache,
+                        self.deadline,
+                    )
                 self._algo_regress_cache[sha] = regress
                 self.event("auto_regression", version=w.active, sha=sha, **regress)
             else:
@@ -356,6 +365,9 @@ class Agent:
                     "auto_regressions": regress["regressions"],
                     "next": "Automated repository regression failed on tests that passed on base. Fix them before submitting.",
                 }
+            if regress.get("strong") and self.status() == "VERIFIED":
+                self.event("submit_review_skipped", sha=sha, reason="paired issue and targeted controls")
+                return None
             if not regress["regressions"] and not self._think_reviewed and self.model is not None:
                 room = self.deadline - time.monotonic()
                 if room >= 20 and self.model.calls + 1 < self.cfg["max_steps"]:
@@ -596,7 +608,10 @@ class Agent:
             diff = w.diff()
             (self.out / (w.active + ".diff")).write_text(diff, encoding="utf-8", newline="\n")
             self.event("snapshot", version=w.active, sha=digest(diff))
-            result = {"snapshot": w.active, "diff": clip(diff, 2300)}
+            diff_limit = 6000 if self.l1 is not None else 2300
+            result = {"snapshot": w.active, "diff": clip(diff, diff_limit)}
+            if self.l1 is not None and len(diff) <= diff_limit:
+                result["diff_included"] = True
             if self.algo and name == "edit" and edit_line is not None:
                 path = arg["path"]
                 if path not in self._suggested_tests and len(self._suggested_tests) < 2:
@@ -755,6 +770,10 @@ class Agent:
                 result["next"] = ("Reuse this check after the edit. Choose a nearby existing test or assert one "
                                   "behavior the changed code must preserve.")
             text = json.dumps(result, ensure_ascii=False)
+        elif self.l1 is not None and result.get("verdict") == "VERIFIED":
+            result = dict(result)
+            result["next"] = "VERIFIED. Call submit now without an extra diff call."
+            text = json.dumps(result, ensure_ascii=False)
         base = result.get("original")
         if base and len(text) <= 5500:
             original = ("original", spec, digest(json.dumps(base, sort_keys=True)))
@@ -785,12 +804,14 @@ class Agent:
     def step(self, msg):
         calls = msg.get("tool_calls", [])
         self.messages.append(msg)
+        flags = {"empty": not calls, "failure": False, "verified": False, "inspect": False, "edited": False}
         if not calls:
             self.messages.append({"role": "user", "content": "Use a tool. Finish using submit."})
         for call in calls:
             name, raw = call["function"]["name"], call["function"]["arguments"]
             self.tool_calls += 1
             result = None
+            arg = {}
             try:
                 if self.done:
                     raise ValueError("Already submitted")
@@ -803,23 +824,51 @@ class Agent:
                 text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
             except (KeyError, TypeError, ValueError, AttributeError) as exc:
                 text = "Tool error: " + str(exc)[:400]
+                flags["failure"] = True
             self.event("tool", tool=name, args=raw, output=clip(text, 9000), version=self.ws.active)
+            if name == "inspect":
+                flags["inspect"] = True
+                if isinstance(result, dict) and result.get("returncode") not in (0, None):
+                    flags["failure"] = True
+            elif name == "edit" and isinstance(result, dict):
+                flags["edited"] = True
+            elif name == "check" and isinstance(result, dict):
+                if result.get("classification") == "OBSERVATION_ONLY":
+                    flags["inspect"] = True
+                    if result.get("returncode") not in (0, None):
+                        flags["failure"] = True
+                elif result.get("qualified") is False or result.get("classification") in {
+                    "PATCH_FAILURE", "REGRESSION", "INVALID_TEST", "ENV_ERROR"
+                }:
+                    flags["failure"] = True
+                elif result.get("verdict") == "VERIFIED" or result.get("classification") == "FIXED":
+                    flags["verified"] = True
+            elif name == "submit" and isinstance(result, dict):
+                flags["failure"] = True
             if "p21" in self.enabled and name == "check" and isinstance(result, dict):
                 text = self.compact_check(arg, result, text)
             if (self.lean or self.l1 is not None) and name == "read" and isinstance(result, str):
                 text = self.compact_read(arg, result)
             sig = (self.ws.active, name, digest(text))
+            deduped = False
             if name in {"read", "search", "related"} and sig in self.seen and not (
                 (self.lean or self.l1 is not None) and name == "read" and isinstance(result, str) and arg.get("reread")
             ) and (
                 "p21" in self.enabled or len(self.messages)-self.seen[sig] < 10
             ):
                 text = "Unchanged since the recent identical result above. Use a different query or proceed."
+                deduped = True
             else:
                 self.seen[sig] = len(self.messages)
+            if not deduped and self.l1 is not None and name == "read" and isinstance(result, str):
+                idx = self._initial_index if self.algo else self.get_index()
+                text += self.l1.related_footer(
+                    idx, arg["path"], arg.get("start", 1), arg.get("count", 120), getattr(self, "_title", "")
+                )
             # Preserve requested read lines (already <= 120 lines) instead of clipping out the middle.
             content = clip(text, 24000) if name == "read" else clip(text)
             self.messages.append({"role": "tool", "tool_call_id": call["id"], "content": content})
+        self._l1_last_flags = flags
         if self.lean and not self.done and self.model.calls - self.last_progress >= 8:
             self.last_progress = self.model.calls
             guidance = ("Form one concrete hypothesis from the current evidence. Reproduce it or make a focused edit."
@@ -854,7 +903,19 @@ class Agent:
                     self.messages.append({"role": "user", "content": "At most 3 requests left. Review evidence and submit."})
                 elif not self.lean and i == self.cfg["max_steps"] - 3:
                     self.messages.append({"role": "user", "content": "3 requests left. Finish and submit a patch."})
-                msg = self.model.query(self.messages, self.tools, self.deadline - time.monotonic())
+                query_kwargs = {}
+                if self.l1 is not None:
+                    think_now, think_reason = self.l1.choose_thinking(
+                        self.model.calls, bool(self.ws.diff()), self._l1_last_flags
+                    )
+                    self.event("l1_thinking_mode", call=i + 1, thinking=think_now, reason=think_reason)
+                    params = inspect.signature(self.model.query).parameters
+                    has_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+                    if has_var_kw or "thinking" in params:
+                        query_kwargs["thinking"] = think_now
+                    if has_var_kw or "enforce_thinking" in params:
+                        query_kwargs["enforce_thinking"] = True
+                msg = self.model.query(self.messages, self.tools, self.deadline - time.monotonic(), **query_kwargs)
                 self.step(msg)
                 if self.done:
                     reason = "Submitted"

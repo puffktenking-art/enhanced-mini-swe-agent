@@ -1,0 +1,1554 @@
+{
+  "generated_at": "2026-12-16T16:29:24",
+  "experiment": "controlled-test30-mini-algo-l1-plus-post-l1opt",
+  "model": "DeepSeek-V4.1-Flash-1214",
+  "provider": "sophnet",
+  "data": "D:\\projects\\nlp\\benchmark-test30-all",
+  "dataset_split": "test",
+  "image_tag": "a7base",
+  "batch_cny_per_lane_arm": 15,
+  "n": 30,
+  "arms": {
+    "mini": {
+      "label": "Mini",
+      "tag": "ctrl30-mini",
+      "runs": [
+        "20261216-130446-506284-mini",
+        "20261216-130604-108211-mini"
+      ],
+      "counts": {
+        "resolved": 15,
+        "unresolved": 6,
+        "empty": 9,
+        "error": 0,
+        "infra": 0,
+        "missing": 0
+      },
+      "cost_cny": 7.416613,
+      "avg_cost_cny": 0.24722,
+      "tokens": 11576070,
+      "agent_seconds": 9574.04,
+      "agent_minutes": 159.57,
+      "avg_agent_seconds": 319.13,
+      "exits": {
+        "RepeatedFormatError": 5,
+        "Submitted": 18,
+        "TimeExceeded": 7
+      },
+      "resolved_ids": [
+        "astropy__astropy-14365",
+        "astropy__astropy-14995",
+        "django__django-11001",
+        "django__django-11133",
+        "matplotlib__matplotlib-23964",
+        "pytest-dev__pytest-5227",
+        "pytest-dev__pytest-5692",
+        "pytest-dev__pytest-6116",
+        "pytest-dev__pytest-7168",
+        "pytest-dev__pytest-7373",
+        "pytest-dev__pytest-7490",
+        "pytest-dev__pytest-8365",
+        "pytest-dev__pytest-8906",
+        "pytest-dev__pytest-9359",
+        "sympy__sympy-13971"
+      ],
+      "missing_reports": []
+    },
+    "algo": {
+      "label": "Algo",
+      "tag": "ctrl30-algo",
+      "runs": [
+        "20261216-143915-358005-full",
+        "20261216-150002-274128-full",
+        "20261216-151455-968794-full",
+        "20261216-152531-659461-full",
+        "20261216-154245-466725-full",
+        "20261216-154349-883683-full",
+        "20261216-154510-184887-full",
+        "20261216-154624-357336-full",
+        "20261216-154828-431736-full",
+        "20261216-154937-876204-full",
+        "20261216-143940-044744-full",
+        "20261216-150508-664640-full",
+        "20261216-152107-683520-full",
+        "20261216-154245-467787-full",
+        "20261216-154354-653883-full",
+        "20261216-154515-631578-full",
+        "20261216-154624-295135-full",
+        "20261216-154732-779448-full"
+      ],
+      "counts": {
+        "resolved": 10,
+        "unresolved": 6,
+        "empty": 14,
+        "error": 0,
+        "infra": 0,
+        "missing": 0
+      },
+      "cost_cny": 4.911568,
+      "avg_cost_cny": 0.163719,
+      "tokens": 7767491,
+      "agent_seconds": 6997.52,
+      "agent_minutes": 116.63,
+      "avg_agent_seconds": 233.25,
+      "exits": {
+        "Submitted": 11,
+        "ProviderNetworkError ReadTimeout": 6,
+        "ProviderNetworkError ConnectError": 12,
+        "StepLimit": 1
+      },
+      "resolved_ids": [
+        "astropy__astropy-14182",
+        "astropy__astropy-14365",
+        "astropy__astropy-14995",
+        "pytest-dev__pytest-5227",
+        "pytest-dev__pytest-5692",
+        "pytest-dev__pytest-6116",
+        "pytest-dev__pytest-7168",
+        "pytest-dev__pytest-7373",
+        "pytest-dev__pytest-7490",
+        "pytest-dev__pytest-8365"
+      ],
+      "missing_reports": []
+    },
+    "l1": {
+      "label": "Algo + L1",
+      "tag": "ctrl30-l1",
+      "runs": [
+        "20261216-155052-862628-full",
+        "20261216-155213-942777-full",
+        "20261216-155326-943193-full",
+        "20261216-155423-465689-full",
+        "20261216-155521-100404-full",
+        "20261216-155619-124649-full",
+        "20261216-155715-834295-full",
+        "20261216-155814-505356-full",
+        "20261216-155912-790104-full",
+        "20261216-160011-351701-full",
+        "20261216-160111-052407-full",
+        "20261216-160221-310394-full",
+        "20261216-160335-560502-full",
+        "20261216-160523-463562-full",
+        "20261216-160628-123336-full",
+        "20261216-155118-128944-full",
+        "20261216-155231-525892-full",
+        "20261216-155326-891581-full",
+        "20261216-155423-485766-full",
+        "20261216-155521-090853-full",
+        "20261216-155619-005636-full",
+        "20261216-155715-503226-full",
+        "20261216-155814-226019-full",
+        "20261216-155912-788747-full",
+        "20261216-160011-360156-full",
+        "20261216-160111-087989-full",
+        "20261216-160221-316945-full",
+        "20261216-160335-589388-full",
+        "20261216-160453-050308-full",
+        "20261216-160553-429619-full"
+      ],
+      "counts": {
+        "resolved": 0,
+        "unresolved": 0,
+        "empty": 30,
+        "error": 0,
+        "infra": 0,
+        "missing": 0
+      },
+      "cost_cny": 0.0,
+      "avg_cost_cny": 0.0,
+      "tokens": 0,
+      "agent_seconds": 592.22,
+      "agent_minutes": 9.87,
+      "avg_agent_seconds": 19.74,
+      "exits": {
+        "ProviderNetworkError ConnectError": 30
+      },
+      "resolved_ids": [],
+      "missing_reports": []
+    },
+    "l1opt": {
+      "label": "Algo+L1 新版追加",
+      "tag": "ctrl30-l1opt",
+      "runs": [
+        "20261216-161059-812646-full",
+        "20261216-161217-122115-full",
+        "20261216-161333-565916-full",
+        "20261216-161430-223553-full",
+        "20261216-161525-342695-full",
+        "20261216-161623-657581-full",
+        "20261216-161723-307262-full",
+        "20261216-161823-759858-full",
+        "20261216-161923-341120-full",
+        "20261216-162026-536109-full",
+        "20261216-162128-945689-full",
+        "20261216-162240-074786-full",
+        "20261216-162351-762816-full",
+        "20261216-162532-337958-full",
+        "20261216-162632-181049-full",
+        "20261216-161125-140011-full",
+        "20261216-161238-852929-full",
+        "20261216-161423-924944-full",
+        "20261216-161525-340500-full",
+        "20261216-161623-715747-full",
+        "20261216-161723-561431-full",
+        "20261216-161823-750651-full",
+        "20261216-161923-342729-full",
+        "20261216-162026-537754-full",
+        "20261216-162128-962619-full",
+        "20261216-162236-750861-full",
+        "20261216-162351-764461-full",
+        "20261216-162516-381861-full",
+        "20261216-162626-490442-full",
+        "20261216-162726-294548-full"
+      ],
+      "counts": {
+        "resolved": 0,
+        "unresolved": 0,
+        "empty": 30,
+        "error": 0,
+        "infra": 0,
+        "missing": 0
+      },
+      "cost_cny": 0.0,
+      "avg_cost_cny": 0.0,
+      "tokens": 0,
+      "agent_seconds": 569.83,
+      "agent_minutes": 9.5,
+      "avg_agent_seconds": 18.99,
+      "exits": {
+        "ProviderNetworkError ConnectError": 30
+      },
+      "resolved_ids": [],
+      "missing_reports": []
+    }
+  },
+  "resolved_sets": {
+    "mini": [
+      "astropy__astropy-14365",
+      "astropy__astropy-14995",
+      "django__django-11001",
+      "django__django-11133",
+      "matplotlib__matplotlib-23964",
+      "pytest-dev__pytest-5227",
+      "pytest-dev__pytest-5692",
+      "pytest-dev__pytest-6116",
+      "pytest-dev__pytest-7168",
+      "pytest-dev__pytest-7373",
+      "pytest-dev__pytest-7490",
+      "pytest-dev__pytest-8365",
+      "pytest-dev__pytest-8906",
+      "pytest-dev__pytest-9359",
+      "sympy__sympy-13971"
+    ],
+    "algo": [
+      "astropy__astropy-14182",
+      "astropy__astropy-14365",
+      "astropy__astropy-14995",
+      "pytest-dev__pytest-5227",
+      "pytest-dev__pytest-5692",
+      "pytest-dev__pytest-6116",
+      "pytest-dev__pytest-7168",
+      "pytest-dev__pytest-7373",
+      "pytest-dev__pytest-7490",
+      "pytest-dev__pytest-8365"
+    ],
+    "l1": [],
+    "l1opt": []
+  },
+  "pairwise": {
+    "mini__vs__algo": {
+      "both": [
+        "astropy__astropy-14365",
+        "astropy__astropy-14995",
+        "pytest-dev__pytest-5227",
+        "pytest-dev__pytest-5692",
+        "pytest-dev__pytest-6116",
+        "pytest-dev__pytest-7168",
+        "pytest-dev__pytest-7373",
+        "pytest-dev__pytest-7490",
+        "pytest-dev__pytest-8365"
+      ],
+      "only_mini": [
+        "django__django-11001",
+        "django__django-11133",
+        "matplotlib__matplotlib-23964",
+        "pytest-dev__pytest-8906",
+        "pytest-dev__pytest-9359",
+        "sympy__sympy-13971"
+      ],
+      "only_algo": [
+        "astropy__astropy-14182"
+      ],
+      "neither": [
+        "django__django-11564",
+        "psf__requests-1963",
+        "psf__requests-2317",
+        "psf__requests-2674",
+        "psf__requests-3362",
+        "psf__requests-863",
+        "pytest-dev__pytest-11148",
+        "pytest-dev__pytest-5221",
+        "pytest-dev__pytest-5413",
+        "pytest-dev__pytest-5495",
+        "pytest-dev__pytest-7220",
+        "scikit-learn__scikit-learn-11281",
+        "sphinx-doc__sphinx-7686",
+        "sympy__sympy-12419"
+      ]
+    },
+    "mini__vs__l1": {
+      "both": [],
+      "only_mini": [
+        "astropy__astropy-14365",
+        "astropy__astropy-14995",
+        "django__django-11001",
+        "django__django-11133",
+        "matplotlib__matplotlib-23964",
+        "pytest-dev__pytest-5227",
+        "pytest-dev__pytest-5692",
+        "pytest-dev__pytest-6116",
+        "pytest-dev__pytest-7168",
+        "pytest-dev__pytest-7373",
+        "pytest-dev__pytest-7490",
+        "pytest-dev__pytest-8365",
+        "pytest-dev__pytest-8906",
+        "pytest-dev__pytest-9359",
+        "sympy__sympy-13971"
+      ],
+      "only_l1": [],
+      "neither": [
+        "astropy__astropy-14182",
+        "django__django-11564",
+        "psf__requests-1963",
+        "psf__requests-2317",
+        "psf__requests-2674",
+        "psf__requests-3362",
+        "psf__requests-863",
+        "pytest-dev__pytest-11148",
+        "pytest-dev__pytest-5221",
+        "pytest-dev__pytest-5413",
+        "pytest-dev__pytest-5495",
+        "pytest-dev__pytest-7220",
+        "scikit-learn__scikit-learn-11281",
+        "sphinx-doc__sphinx-7686",
+        "sympy__sympy-12419"
+      ]
+    },
+    "mini__vs__l1opt": {
+      "both": [],
+      "only_mini": [
+        "astropy__astropy-14365",
+        "astropy__astropy-14995",
+        "django__django-11001",
+        "django__django-11133",
+        "matplotlib__matplotlib-23964",
+        "pytest-dev__pytest-5227",
+        "pytest-dev__pytest-5692",
+        "pytest-dev__pytest-6116",
+        "pytest-dev__pytest-7168",
+        "pytest-dev__pytest-7373",
+        "pytest-dev__pytest-7490",
+        "pytest-dev__pytest-8365",
+        "pytest-dev__pytest-8906",
+        "pytest-dev__pytest-9359",
+        "sympy__sympy-13971"
+      ],
+      "only_l1opt": [],
+      "neither": [
+        "astropy__astropy-14182",
+        "django__django-11564",
+        "psf__requests-1963",
+        "psf__requests-2317",
+        "psf__requests-2674",
+        "psf__requests-3362",
+        "psf__requests-863",
+        "pytest-dev__pytest-11148",
+        "pytest-dev__pytest-5221",
+        "pytest-dev__pytest-5413",
+        "pytest-dev__pytest-5495",
+        "pytest-dev__pytest-7220",
+        "scikit-learn__scikit-learn-11281",
+        "sphinx-doc__sphinx-7686",
+        "sympy__sympy-12419"
+      ]
+    },
+    "algo__vs__l1": {
+      "both": [],
+      "only_algo": [
+        "astropy__astropy-14182",
+        "astropy__astropy-14365",
+        "astropy__astropy-14995",
+        "pytest-dev__pytest-5227",
+        "pytest-dev__pytest-5692",
+        "pytest-dev__pytest-6116",
+        "pytest-dev__pytest-7168",
+        "pytest-dev__pytest-7373",
+        "pytest-dev__pytest-7490",
+        "pytest-dev__pytest-8365"
+      ],
+      "only_l1": [],
+      "neither": [
+        "django__django-11001",
+        "django__django-11133",
+        "django__django-11564",
+        "matplotlib__matplotlib-23964",
+        "psf__requests-1963",
+        "psf__requests-2317",
+        "psf__requests-2674",
+        "psf__requests-3362",
+        "psf__requests-863",
+        "pytest-dev__pytest-11148",
+        "pytest-dev__pytest-5221",
+        "pytest-dev__pytest-5413",
+        "pytest-dev__pytest-5495",
+        "pytest-dev__pytest-7220",
+        "pytest-dev__pytest-8906",
+        "pytest-dev__pytest-9359",
+        "scikit-learn__scikit-learn-11281",
+        "sphinx-doc__sphinx-7686",
+        "sympy__sympy-12419",
+        "sympy__sympy-13971"
+      ]
+    },
+    "algo__vs__l1opt": {
+      "both": [],
+      "only_algo": [
+        "astropy__astropy-14182",
+        "astropy__astropy-14365",
+        "astropy__astropy-14995",
+        "pytest-dev__pytest-5227",
+        "pytest-dev__pytest-5692",
+        "pytest-dev__pytest-6116",
+        "pytest-dev__pytest-7168",
+        "pytest-dev__pytest-7373",
+        "pytest-dev__pytest-7490",
+        "pytest-dev__pytest-8365"
+      ],
+      "only_l1opt": [],
+      "neither": [
+        "django__django-11001",
+        "django__django-11133",
+        "django__django-11564",
+        "matplotlib__matplotlib-23964",
+        "psf__requests-1963",
+        "psf__requests-2317",
+        "psf__requests-2674",
+        "psf__requests-3362",
+        "psf__requests-863",
+        "pytest-dev__pytest-11148",
+        "pytest-dev__pytest-5221",
+        "pytest-dev__pytest-5413",
+        "pytest-dev__pytest-5495",
+        "pytest-dev__pytest-7220",
+        "pytest-dev__pytest-8906",
+        "pytest-dev__pytest-9359",
+        "scikit-learn__scikit-learn-11281",
+        "sphinx-doc__sphinx-7686",
+        "sympy__sympy-12419",
+        "sympy__sympy-13971"
+      ]
+    },
+    "l1__vs__l1opt": {
+      "both": [],
+      "only_l1": [],
+      "only_l1opt": [],
+      "neither": [
+        "astropy__astropy-14182",
+        "astropy__astropy-14365",
+        "astropy__astropy-14995",
+        "django__django-11001",
+        "django__django-11133",
+        "django__django-11564",
+        "matplotlib__matplotlib-23964",
+        "psf__requests-1963",
+        "psf__requests-2317",
+        "psf__requests-2674",
+        "psf__requests-3362",
+        "psf__requests-863",
+        "pytest-dev__pytest-11148",
+        "pytest-dev__pytest-5221",
+        "pytest-dev__pytest-5227",
+        "pytest-dev__pytest-5413",
+        "pytest-dev__pytest-5495",
+        "pytest-dev__pytest-5692",
+        "pytest-dev__pytest-6116",
+        "pytest-dev__pytest-7168",
+        "pytest-dev__pytest-7220",
+        "pytest-dev__pytest-7373",
+        "pytest-dev__pytest-7490",
+        "pytest-dev__pytest-8365",
+        "pytest-dev__pytest-8906",
+        "pytest-dev__pytest-9359",
+        "scikit-learn__scikit-learn-11281",
+        "sphinx-doc__sphinx-7686",
+        "sympy__sympy-12419",
+        "sympy__sympy-13971"
+      ]
+    }
+  },
+  "exact_resolved_patterns": {
+    "1|1|0|0": [
+      "astropy__astropy-14365",
+      "astropy__astropy-14995",
+      "pytest-dev__pytest-5227",
+      "pytest-dev__pytest-5692",
+      "pytest-dev__pytest-6116",
+      "pytest-dev__pytest-7168",
+      "pytest-dev__pytest-7373",
+      "pytest-dev__pytest-7490",
+      "pytest-dev__pytest-8365"
+    ],
+    "0|1|0|0": [
+      "astropy__astropy-14182"
+    ],
+    "1|0|0|0": [
+      "django__django-11001",
+      "django__django-11133",
+      "matplotlib__matplotlib-23964",
+      "pytest-dev__pytest-8906",
+      "pytest-dev__pytest-9359",
+      "sympy__sympy-13971"
+    ],
+    "0|0|0|0": [
+      "django__django-11564",
+      "psf__requests-1963",
+      "psf__requests-2317",
+      "psf__requests-2674",
+      "psf__requests-3362",
+      "psf__requests-863",
+      "pytest-dev__pytest-11148",
+      "pytest-dev__pytest-5221",
+      "pytest-dev__pytest-5413",
+      "pytest-dev__pytest-5495",
+      "pytest-dev__pytest-7220",
+      "scikit-learn__scikit-learn-11281",
+      "sphinx-doc__sphinx-7686",
+      "sympy__sympy-12419"
+    ]
+  },
+  "l1opt_vs_l1": {
+    "both_resolved": [],
+    "only_old_l1": [],
+    "only_new_l1opt": [],
+    "neither": [
+      "astropy__astropy-14182",
+      "astropy__astropy-14365",
+      "astropy__astropy-14995",
+      "django__django-11001",
+      "django__django-11133",
+      "django__django-11564",
+      "matplotlib__matplotlib-23964",
+      "psf__requests-1963",
+      "psf__requests-2317",
+      "psf__requests-2674",
+      "psf__requests-3362",
+      "psf__requests-863",
+      "pytest-dev__pytest-11148",
+      "pytest-dev__pytest-5221",
+      "pytest-dev__pytest-5227",
+      "pytest-dev__pytest-5413",
+      "pytest-dev__pytest-5495",
+      "pytest-dev__pytest-5692",
+      "pytest-dev__pytest-6116",
+      "pytest-dev__pytest-7168",
+      "pytest-dev__pytest-7220",
+      "pytest-dev__pytest-7373",
+      "pytest-dev__pytest-7490",
+      "pytest-dev__pytest-8365",
+      "pytest-dev__pytest-8906",
+      "pytest-dev__pytest-9359",
+      "scikit-learn__scikit-learn-11281",
+      "sphinx-doc__sphinx-7686",
+      "sympy__sympy-12419",
+      "sympy__sympy-13971"
+    ],
+    "newly_resolved": [],
+    "regressed": [],
+    "cost_delta_cny": 0.0,
+    "avg_cost_delta_cny": 0.0,
+    "seconds_delta": -22.39,
+    "paired_changes": []
+  },
+  "items": [
+    {
+      "instance_id": "astropy__astropy-14182",
+      "mini": {
+        "category": "empty",
+        "exit": "RepeatedFormatError",
+        "cost": 0.45309,
+        "tokens": 515259,
+        "seconds": 514.23
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.2692746,
+        "tokens": 650981,
+        "seconds": 301.88
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 30.31
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 23.97
+      }
+    },
+    {
+      "instance_id": "astropy__astropy-14995",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.085957,
+        "tokens": 194449,
+        "seconds": 96.86
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.1677742,
+        "tokens": 316642,
+        "seconds": 198.72
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 27.89
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 25.42
+      }
+    },
+    {
+      "instance_id": "psf__requests-2674",
+      "mini": {
+        "category": "empty",
+        "exit": "TimeExceeded",
+        "cost": 0.6676848,
+        "tokens": 1424024,
+        "seconds": 619.38
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ReadTimeout",
+        "cost": 0.4951494,
+        "tokens": 900101,
+        "seconds": 600.03
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 13.86
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 12.59
+      }
+    },
+    {
+      "instance_id": "psf__requests-863",
+      "mini": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.1320838,
+        "tokens": 292624,
+        "seconds": 144.5
+      },
+      "algo": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.1829972,
+        "tokens": 355960,
+        "seconds": 156.72
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 14.12
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 12.81
+      }
+    },
+    {
+      "instance_id": "pytest-dev__pytest-5221",
+      "mini": {
+        "category": "empty",
+        "exit": "RepeatedFormatError",
+        "cost": 0.5180596,
+        "tokens": 508522,
+        "seconds": 643.47
+      },
+      "algo": {
+        "category": "unresolved",
+        "exit": "ProviderNetworkError ReadTimeout",
+        "cost": 0.505001,
+        "tokens": 625976,
+        "seconds": 600.03
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 14.16
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 10.81
+      }
+    },
+    {
+      "instance_id": "pytest-dev__pytest-5413",
+      "mini": {
+        "category": "unresolved",
+        "exit": "TimeExceeded",
+        "cost": 0.4041404,
+        "tokens": 483209,
+        "seconds": 615.09
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ReadTimeout",
+        "cost": 0.3984212,
+        "tokens": 529876,
+        "seconds": 600.08
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 12.92
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 13.7
+      }
+    },
+    {
+      "instance_id": "pytest-dev__pytest-5692",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0619928,
+        "tokens": 98884,
+        "seconds": 83.89
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0978448,
+        "tokens": 156289,
+        "seconds": 99.34
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 13.36
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 14.22
+      }
+    },
+    {
+      "instance_id": "pytest-dev__pytest-7168",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.093146,
+        "tokens": 173834,
+        "seconds": 151.27
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.169585,
+        "tokens": 281607,
+        "seconds": 196.72
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 14.34
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 15.53
+      }
+    },
+    {
+      "instance_id": "pytest-dev__pytest-7490",
+      "mini": {
+        "category": "resolved",
+        "exit": "TimeExceeded",
+        "cost": 0.5022186,
+        "tokens": 781004,
+        "seconds": 625.38
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.3144148,
+        "tokens": 507237,
+        "seconds": 568.78
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 14.78
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 15.62
+      }
+    },
+    {
+      "instance_id": "pytest-dev__pytest-8906",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.1007966,
+        "tokens": 172141,
+        "seconds": 243.0
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 15.23
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 14.02
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 15.86
+      }
+    },
+    {
+      "instance_id": "django__django-11001",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0500688,
+        "tokens": 106076,
+        "seconds": 99.09
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 29.14
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 23.91
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 26.48
+      }
+    },
+    {
+      "instance_id": "django__django-11564",
+      "mini": {
+        "category": "empty",
+        "exit": "TimeExceeded",
+        "cost": 0.4760942,
+        "tokens": 750378,
+        "seconds": 637.22
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 28.75
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 26.31
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 27.16
+      }
+    },
+    {
+      "instance_id": "sympy__sympy-13971",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0507964,
+        "tokens": 83830,
+        "seconds": 64.53
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 72.88
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 63.69
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 58.36
+      }
+    },
+    {
+      "instance_id": "scikit-learn__scikit-learn-11281",
+      "mini": {
+        "category": "empty",
+        "exit": "TimeExceeded",
+        "cost": 0.4812736,
+        "tokens": 903867,
+        "seconds": 606.16
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 19.94
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 20.83
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 18.95
+      }
+    },
+    {
+      "instance_id": "psf__requests-1963",
+      "mini": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.1182952,
+        "tokens": 231937,
+        "seconds": 200.03
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 12.28
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 12.33
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 10.95
+      }
+    },
+    {
+      "instance_id": "astropy__astropy-14365",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.159723,
+        "tokens": 322588,
+        "seconds": 152.8
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.2641636,
+        "tokens": 496114,
+        "seconds": 369.89
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 30.58
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 28.25
+      }
+    },
+    {
+      "instance_id": "psf__requests-2317",
+      "mini": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.0983242,
+        "tokens": 193706,
+        "seconds": 138.05
+      },
+      "algo": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.1336772,
+        "tokens": 223807,
+        "seconds": 181.56
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 14.34
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 12.28
+      }
+    },
+    {
+      "instance_id": "psf__requests-3362",
+      "mini": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.064142,
+        "tokens": 107645,
+        "seconds": 82.45
+      },
+      "algo": {
+        "category": "unresolved",
+        "exit": "Submitted",
+        "cost": 0.1312814,
+        "tokens": 183195,
+        "seconds": 196.75
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 12.64
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 11.27
+      }
+    },
+    {
+      "instance_id": "pytest-dev__pytest-11148",
+      "mini": {
+        "category": "empty",
+        "exit": "RepeatedFormatError",
+        "cost": 0.3859306,
+        "tokens": 414873,
+        "seconds": 528.36
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ReadTimeout",
+        "cost": 0.471496,
+        "tokens": 550031,
+        "seconds": 600.03
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 15.09
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 14.64
+      }
+    },
+    {
+      "instance_id": "pytest-dev__pytest-5227",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0671344,
+        "tokens": 177847,
+        "seconds": 65.7
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "StepLimit",
+        "cost": 0.288891,
+        "tokens": 625695,
+        "seconds": 287.34
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 15.48
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 15.72
+      }
+    },
+    {
+      "instance_id": "pytest-dev__pytest-5495",
+      "mini": {
+        "category": "unresolved",
+        "exit": "TimeExceeded",
+        "cost": 0.498589,
+        "tokens": 605863,
+        "seconds": 615.58
+      },
+      "algo": {
+        "category": "unresolved",
+        "exit": "ProviderNetworkError ReadTimeout",
+        "cost": 0.4127198,
+        "tokens": 477443,
+        "seconds": 600.03
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 13.62
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 13.78
+      }
+    },
+    {
+      "instance_id": "pytest-dev__pytest-6116",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.020106,
+        "tokens": 42200,
+        "seconds": 35.8
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0622384,
+        "tokens": 105192,
+        "seconds": 95.27
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 14.88
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 13.53
+      }
+    },
+    {
+      "instance_id": "pytest-dev__pytest-7373",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0381314,
+        "tokens": 64937,
+        "seconds": 149.14
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.14434,
+        "tokens": 316879,
+        "seconds": 151.5
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 14.48
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 16.33
+      }
+    },
+    {
+      "instance_id": "pytest-dev__pytest-8365",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.1984688,
+        "tokens": 247417,
+        "seconds": 267.17
+      },
+      "algo": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.2622966,
+        "tokens": 269270,
+        "seconds": 451.42
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 14.5
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 14.91
+      }
+    },
+    {
+      "instance_id": "pytest-dev__pytest-9359",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.1394558,
+        "tokens": 225929,
+        "seconds": 187.34
+      },
+      "algo": {
+        "category": "unresolved",
+        "exit": "ProviderNetworkError ReadTimeout",
+        "cost": 0.1400016,
+        "tokens": 195196,
+        "seconds": 436.47
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 14.05
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 15.36
+      }
+    },
+    {
+      "instance_id": "django__django-11133",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0397492,
+        "tokens": 70159,
+        "seconds": 84.89
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 26.12
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 24.22
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 25.89
+      }
+    },
+    {
+      "instance_id": "sympy__sympy-12419",
+      "mini": {
+        "category": "empty",
+        "exit": "TimeExceeded",
+        "cost": 0.5694426,
+        "tokens": 1237482,
+        "seconds": 626.52
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 39.31
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 35.16
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 33.69
+      }
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-23964",
+      "mini": {
+        "category": "resolved",
+        "exit": "Submitted",
+        "cost": 0.0243366,
+        "tokens": 53202,
+        "seconds": 74.36
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 27.25
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 24.62
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 21.36
+      }
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-7686",
+      "mini": {
+        "category": "empty",
+        "exit": "RepeatedFormatError",
+        "cost": 0.5101764,
+        "tokens": 495942,
+        "seconds": 637.98
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 18.08
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 16.75
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 16.48
+      }
+    },
+    {
+      "instance_id": "pytest-dev__pytest-7220",
+      "mini": {
+        "category": "empty",
+        "exit": "RepeatedFormatError",
+        "cost": 0.4072054,
+        "tokens": 596242,
+        "seconds": 583.8
+      },
+      "algo": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 15.98
+      },
+      "l1": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 14.98
+      },
+      "l1opt": {
+        "category": "empty",
+        "exit": "ProviderNetworkError ConnectError",
+        "cost": 0.0,
+        "tokens": 0,
+        "seconds": 13.91
+      }
+    }
+  ],
+  "code_fingerprint": {
+    "captured_at": "2026-12-16 16:10:44",
+    "git_head": "29c6c59f3720afeb435907566312883b4f2c82ef",
+    "git_status": [
+      " M src/a7lite/agent.py",
+      " M src/a7lite/algo.py",
+      " M src/a7lite/deepseek.py",
+      " M src/a7lite/l1_cache.py",
+      " M tests/test_l1_cache.py",
+      "?? controlled-test30-summary.json",
+      "?? controlled-test30-summary.md",
+      "?? fix4-summary.json",
+      "?? fix4-summary.md"
+    ],
+    "enable": "manual,behavior,p21,a_lite,algo,l1",
+    "files": [
+      {
+        "path": "src/a7lite/agent.py",
+        "last_write_time": "2026-12-16 13:40:51",
+        "length": 51332,
+        "sha256": "A3ABD4B109EC99EB1C48EB1866F0C355865A94B37CD4FEF3B631AE1AD27AD02C"
+      },
+      {
+        "path": "src/a7lite/algo.py",
+        "last_write_time": "2026-12-16 13:40:00",
+        "length": 20747,
+        "sha256": "8A8BBC04BFA62564CFE1255B152CAF811A56E2EDCA65331987739BC81FA1DEA7"
+      },
+      {
+        "path": "src/a7lite/deepseek.py",
+        "last_write_time": "2026-12-16 13:40:00",
+        "length": 8028,
+        "sha256": "BD76D0F1EA3B25D4C25D422A715E55BC3D476E3DB11261842C6E88B21E2C6B39"
+      },
+      {
+        "path": "src/a7lite/l1_cache.py",
+        "last_write_time": "2026-12-16 13:40:10",
+        "length": 11871,
+        "sha256": "BE48611F9100D53EE735E86935FDDBDE38B3CD7F6D792310CEDE44F8973DFEE4"
+      },
+      {
+        "path": "configs/dev.toml",
+        "last_write_time": "2026-12-16 10:55:21",
+        "length": 438,
+        "sha256": "508EB4C452A1BDEECEBC20EFE6FD84580FB30E44A6CAB6E6C1C6F6649F72D8B6"
+      }
+    ]
+  },
+  "blocking_missing_reports": [],
+  "missing_instances": []
+}

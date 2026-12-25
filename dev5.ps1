@@ -2,15 +2,18 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory, Position=0)]
-    [ValidateSet('Mini','P0','P1','P2','P21','P2.1','P22A','P2.2-A','P22Lean','P22Balance','P22Control','Algo','AlgoL1','P3','P4')]
+    [ValidateSet('Mini','SWE','P0','P1','P2','P21','P2.1','P22A','P2.2-A','P22Lean','P22Balance','P22Control','Algo','AlgoL1','AlgoL1Adaptive','P3','P4')]
     [string]$Stage,
     [switch]$Focus,
     [switch]$AllDev,
+    [switch]$MatchedPilot,
     [switch]$Live,
     [switch]$SkipGrade,
     [ValidateSet('deepseek','openai','opencode','sophnet','direct')]
     [string]$ApiProvider = 'sophnet',
     [string]$Model = '',
+    [ValidateRange(0, 10000)]
+    [int]$StepLimit = 0,
     [double]$BatchCny = 0,
     [ValidatePattern('^\d{8}-\d{6}-\d{6}-mini$')]
     [string]$Baseline
@@ -20,6 +23,9 @@ $runner = Join-Path $PSScriptRoot 'a7.ps1'
 if ($Stage -eq 'P2.1') { $Stage = 'P21' }
 if ($Stage -eq 'P2.2-A') { $Stage = 'P22A' }
 if ($AllDev -and $Focus) { throw 'Choose either -Focus or -AllDev, not both.' }
+if ($MatchedPilot -and ($AllDev -or $Focus -or $Stage -notin @('Mini','SWE','AlgoL1','AlgoL1Adaptive'))) {
+    throw '-MatchedPilot uses one fixed cohort for Mini, SWE, AlgoL1 and AlgoL1Adaptive.'
+}
 if ($Baseline -and $Stage -ne 'P0') { throw '-Baseline is only used by P0.' }
 $ids = @('pydicom__pydicom-1139','pydicom__pydicom-1256','marshmallow-code__marshmallow-1343',
          'pylint-dev__astroid-1333','pylint-dev__astroid-1978')
@@ -31,9 +37,11 @@ if ($AllDev) {
     if ($ids.Count -eq 0) { throw 'No benchmark-dev tasks found.' }
 }
 if ($Focus) {
-    if ($Stage -eq 'P22Control') {
+    if ($Stage -eq 'SWE') {
+        $ids = $ids[0,3,4]
+    } elseif ($Stage -eq 'P22Control') {
         $ids = @('marshmallow-code__marshmallow-1359','pylint-dev__astroid-1196','pvlib__pvlib-python-1707')
-    } elseif ($Stage -in @('P22Lean','P22Balance','Algo','AlgoL1')) {
+    } elseif ($Stage -in @('P22Lean','P22Balance','Algo','AlgoL1','AlgoL1Adaptive')) {
         $ids = @('marshmallow-code__marshmallow-1359','pvlib__pvlib-python-1707',
                  'pylint-dev__astroid-1333')
     } else {
@@ -51,13 +59,32 @@ $enabled = @{
     P22Control = 'manual,behavior,p21,a_lite,lean,balance,control_select'
     Algo = 'manual,behavior,p21,a_lite,algo'
     AlgoL1 = 'manual,behavior,p21,a_lite,algo,l1'
+    AlgoL1Adaptive = 'manual,behavior,p21,a_lite,algo,l1,adaptive_verify'
     P3 = 'manual,behavior,reconcile'
     P4 = 'manual,behavior,reconcile,refocus'
 }
 $effectiveBatch = if ($BatchCny -gt 0) { $BatchCny } elseif ($AllDev) { 25 } else { 5 }
+if ($MatchedPilot) {
+    $ids = @('astropy__astropy-14182','django__django-11564','pytest-dev__pytest-7490',
+             'pytest-dev__pytest-8365','sympy__sympy-13971')
+    if ($ApiProvider -ne 'sophnet') { throw 'The matched pilot uses the historical SophNet provider.' }
+    if (!$Model) { $Model = 'DeepSeek-V4.1-Flash-1214' }
+    if ($Model -eq 'auto') { throw 'Use a fixed model for the matched pilot.' }
+    if ($StepLimit -eq 0) { $StepLimit = 250 }
+    $env:A7_IMAGE_TAG = 'a7base'
+}
 $parameters = @{Tasks=($ids -join ','); BatchCny=$effectiveBatch; ApiProvider=$ApiProvider}
+if ($MatchedPilot) {
+    $parameters.Data = '../benchmark-test30-all'
+    $parameters.Dataset = 'test'
+    if ($Stage -eq 'Mini') { $parameters.MatchedTransport = $true }
+}
 if ($Model) { $parameters.Model = $Model }
-if ($Stage -in @('Mini','P0')) {
+if ($StepLimit -gt 0) { $parameters.StepLimit = $StepLimit }
+if ($Stage -eq 'SWE') {
+    $parameters.Action = if ($Live) { 'swe' } else { 'swe-check' }
+    $suffix = 'swe'
+} elseif ($Stage -in @('Mini','P0')) {
     $parameters.Action = if ($Live) { 'mini' } else { 'mini-check' }
     if ($Stage -eq 'P0') {
         $parameters.Variant = 'hybrid-v2'
@@ -93,7 +120,8 @@ if ($Stage -in @('Mini','P0')) {
     $parameters.MaxChecks = 12
     $suffix = 'full'
 }
-Write-Host "Stage $Stage / isolated Dev tasks $($ids.Count) / paid inference $($Live.IsPresent)"
+$cohort = if ($MatchedPilot) { 'historical Test pilot' } else { 'Dev' }
+Write-Host "Stage $Stage / isolated $cohort tasks $($ids.Count) / paid inference $($Live.IsPresent)"
 $runName = $null
 & $runner @parameters | ForEach-Object {
     if ("$_" -match '^Run:\s+(.+)$') {
@@ -111,7 +139,7 @@ if (-not $SkipGrade) {
     & $runner grade -RunName $runName
     Write-Host "Results: $folder\report.md"
     if ($Stage -eq 'P0') { Write-Host "Comparison: $folder\mini-comparison.md" }
-    if ($AllDev -and $Stage -ne 'Mini' -and $Stage -ne 'P0') {
+    if ($AllDev -and $Stage -notin @('SWE','Mini','P0')) {
         $runs = Join-Path $PSScriptRoot 'runs'
         if (Test-Path -LiteralPath $runs) {
             foreach ($mrun in (Get-ChildItem -LiteralPath $runs -Directory -Filter '*-mini' | Sort-Object Name -Descending)) {

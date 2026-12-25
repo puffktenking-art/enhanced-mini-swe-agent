@@ -65,7 +65,8 @@ def main():
             if key in reports:
                 raise ValueError("Ambiguous grading records")
             reports[key] = grade
-    rows = ["|Dev 题目|内部自检|独立判分|目标测试通过|原有测试保持|请求|工具调用|容器检查|秒|估算费用（元）|",
+    split_label = cfg.get("dataset_split", "dev").capitalize()
+    rows = [f"|{split_label} 题目|内部自检|独立判分|目标测试通过|原有测试保持|请求|工具调用|容器检查|秒|估算费用（元）|",
             "|---|---|---|---|---|---:|---:|---:|---:|---:|"]
     solved = graded = 0
     for r in summary["results"]:

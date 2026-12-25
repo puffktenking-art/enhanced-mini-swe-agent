@@ -52,6 +52,7 @@ def main():
     parser.add_argument("--tasks", default="", help="comma-separated Dev instance ids")
     parser.add_argument("--all-dev", action="store_true", help="use all tasks present in --data")
     parser.add_argument("--max-checks", type=int, default=0, help="override max_checks from config")
+    parser.add_argument("--step-limit", type=int, default=0, help="override the model request cap")
     parser.add_argument("--batch-cny", type=float, default=0.0, help="override batch_cny from config")
     parser.add_argument("--data", type=Path, default=ROOT.parent / "benchmark-dev")
     parser.add_argument("--dataset-split", choices=["dev", "test"], default="dev")
@@ -69,6 +70,8 @@ def main():
                    retry_transient=True)
     if "balance" in enabled:
         cfg.update(repair_requests=3, repair_checks=3)
+    if args.step_limit > 0:
+        cfg["max_steps"] = args.step_limit
     if args.batch_cny > 0:
         cfg["batch_cny"] = args.batch_cny
     ids = resolve_ids(cfg, args.data, args.task, args.tasks, args.all_dev)
@@ -76,7 +79,8 @@ def main():
     if not args.live:
         print("Offline preflight. Use --live for paid inference.")
         print("Profile:", args.profile, "Variant:", args.variant, "Enabled:", enabled)
-        print("Tasks:", len(ids), "max_checks:", cfg["max_checks"], "batch_cny:", cfg["batch_cny"])
+        print("Tasks:", len(ids), "max_requests:", cfg["max_steps"], "max_checks:", cfg["max_checks"],
+              "wall_seconds:", cfg["seconds"], "per_issue_cny:", cfg["per_issue_cny"], "batch_cny:", cfg["batch_cny"])
         if lean:
             print("max_requests:", cfg["max_steps"], "(retries included)")
         if "balance" in enabled:

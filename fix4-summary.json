@@ -1,0 +1,85 @@
+{
+  "generated_at": "2026-12-16 13:01:42",
+  "instance_ids": [
+    "pytest-dev__pytest-6116",
+    "pytest-dev__pytest-7490",
+    "pytest-dev__pytest-8365",
+    "matplotlib__matplotlib-23964"
+  ],
+  "groups": {
+    "mini": {
+      "runs": [
+        "20261216-120923-955773-mini"
+      ],
+      "predictions": 4,
+      "estimated_cny": 0.537216,
+      "resolved_ids": [
+        "matplotlib__matplotlib-23964",
+        "pytest-dev__pytest-6116",
+        "pytest-dev__pytest-7490",
+        "pytest-dev__pytest-8365"
+      ],
+      "unresolved_ids": [],
+      "empty_patch_ids": [],
+      "error_ids": [],
+      "infra_failure_ids": [],
+      "counts": {
+        "resolved": 4,
+        "unresolved": 0,
+        "empty_patch": 0,
+        "error": 0,
+        "infra_failure": 0
+      }
+    },
+    "algo": {
+      "runs": [
+        "20261216-122214-874954-full",
+        "20261216-123459-717881-full"
+      ],
+      "predictions": 4,
+      "estimated_cny": 0.594283,
+      "resolved_ids": [
+        "pytest-dev__pytest-6116",
+        "pytest-dev__pytest-7490",
+        "matplotlib__matplotlib-23964",
+        "pytest-dev__pytest-8365"
+      ],
+      "unresolved_ids": [],
+      "empty_patch_ids": [],
+      "error_ids": [],
+      "infra_failure_ids": [],
+      "counts": {
+        "resolved": 4,
+        "unresolved": 0,
+        "empty_patch": 0,
+        "error": 0,
+        "infra_failure": 0
+      }
+    },
+    "l1": {
+      "runs": [
+        "20261216-124101-609035-full",
+        "20261216-125521-398171-full"
+      ],
+      "predictions": 4,
+      "estimated_cny": 0.695791,
+      "resolved_ids": [
+        "pytest-dev__pytest-6116",
+        "pytest-dev__pytest-7490",
+        "matplotlib__matplotlib-23964",
+        "pytest-dev__pytest-8365"
+      ],
+      "unresolved_ids": [],
+      "empty_patch_ids": [],
+      "error_ids": [],
+      "infra_failure_ids": [],
+      "counts": {
+        "resolved": 4,
+        "unresolved": 0,
+        "empty_patch": 0,
+        "error": 0,
+        "infra_failure": 0
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import base64
+import inspect
 import json
 import os
 import re
@@ -462,5 +463,11 @@ def run_submit_review(model, cfg, issue, patch, evidence_summary, regress_summar
         {"role": "user", "content": user_content},
     ]
     review_model = cfg.get("review_model") or None
-    reply = model.query(messages, None, min(seconds, 60), model_override=review_model, thinking=True)
+    kwargs = {"model_override": review_model, "thinking": True}
+    params = inspect.signature(model.query).parameters
+    if "enforce_thinking" in params:
+        kwargs["enforce_thinking"] = True
+    if "max_tokens_override" in params:
+        kwargs["max_tokens_override"] = min(int(cfg.get("max_output", 2048)), 2048)
+    reply = model.query(messages, None, min(seconds, 60), **kwargs)
     return parse_review_json(reply.get("content", ""))

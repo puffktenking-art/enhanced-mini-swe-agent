@@ -95,7 +95,8 @@ def collect(run, cfg):
         actual = sum(fee(e["usage"], price[e["period"]]) for e in events)
         if not math.isclose(actual,s["estimated_cny"],abs_tol=1e-6):
             raise ValueError("Estimated cost does not match usage: " + name)
-        data[name] = dict(solved=int(solved), calls=s["calls"], uncertain_fee=sum(
+        data[name] = dict(solved=int(solved), calls=s["calls"], seconds=s.get("seconds", 0),
+                          tool_calls=s.get("tool_calls", 0), uncertain_fee=sum(
             e.get("reserved_cny", 0) for e in failed), tokens=sum(
             e["usage"]["prompt_tokens"]+e["usage"]["completion_tokens"] for e in events),
             models=sorted({e["model"] for e in events}), normalized=normalized, estimated=actual)
