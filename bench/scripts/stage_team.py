@@ -1,4 +1,8 @@
-"""Assemble pinned B+C or A+B+C test trees without touching any development branch."""
+"""Assemble pinned B+C or A+B+C test trees without touching any development branch.
+
+Historical profiles require a full Git checkout of main. A ZIP or shallow clone
+does not contain the pinned revisions used to reconstruct the original comparisons.
+"""
 
 import argparse
 import io

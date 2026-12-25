@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import sys
 import tempfile
@@ -31,12 +30,14 @@ def clean(repo: Path) -> None:
 def task_lock(repo: Path):
     # OS locks are released even if a worker process is interrupted.
     with (repo / ".git" / "a7-task.lock").open("a+b") as stream:
-        if os.name == "nt":
+        try:
+            import fcntl
+        except ImportError:
             import msvcrt
+
             stream.seek(0)
             msvcrt.locking(stream.fileno(), msvcrt.LK_LOCK, 1)
         else:
-            import fcntl
             fcntl.flock(stream, fcntl.LOCK_EX)
         yield
 

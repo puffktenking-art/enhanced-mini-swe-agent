@@ -6,7 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Literal
 
-import litellm
+import litellm.cost_calculator
 from pydantic import BaseModel
 
 from minisweagent.exceptions import FormatError

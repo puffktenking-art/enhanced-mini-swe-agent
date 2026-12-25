@@ -1,0 +1,10 @@
+﻿cohort,agent,generated_or_matched,valid_grades,resolved,resolved_pct,api_calls,reference_usd,additional_usd
+all_generated,mini,500,500,402,80.4,13507,2.9182777,0
+all_generated,SWE-agent,500,500,393,78.6,17482,3.7768972,0
+all_generated,B-Trace-Adaptive-NoFeedback,500,500,398,79.6,10976,2.3374416,0
+all_generated,mini-direct-submit,500,500,380,76.0,9749,2.2821232,0
+matched_main,mini,500,500,402,80.4,13507,2.9182777,0
+matched_main,SWE-agent,500,500,393,78.6,17482,3.7768972,0
+matched_main,B-Trace-Adaptive-NoFeedback,500,500,398,79.6,10976,2.3374416,0
+matched_feedback,mini,500,500,402,80.4,13507,2.9182777,0
+matched_feedback,mini-direct-submit,500,500,380,76.0,9749,2.2821232,0

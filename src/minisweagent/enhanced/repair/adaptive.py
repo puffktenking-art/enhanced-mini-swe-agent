@@ -91,7 +91,7 @@ class Pace:
         return note
 
 
-class AdaptiveBehavior:
+class AdaptiveBehavior(DefaultAgent):
     progress_feedback = True
 
     def __init__(self, *args, **kwargs):
@@ -151,5 +151,5 @@ class AdaptiveWithoutFeedback(AdaptiveTraceAgent):
     progress_feedback = False
 
 
-class AdaptiveOnlyAgent(AdaptiveBehavior, DefaultAgent):
+class AdaptiveOnlyAgent(AdaptiveBehavior):
     pass

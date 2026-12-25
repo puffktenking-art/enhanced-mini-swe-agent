@@ -16,7 +16,8 @@ BUDGET = 160
 def _exits(diff: str) -> Iterator[tuple[str, int, bool]]:
     path = ""
     old = 0
-    condition = None
+    condition_depth = None
+    scalar_only = False
     for line in diff.splitlines():
         if line.startswith("diff --git "):
             path, old = "", 0
@@ -29,16 +30,17 @@ def _exits(diff: str) -> Iterator[tuple[str, int, bool]]:
             depth = len(code) - len(code.lstrip())
             if code.lstrip().startswith("if ") and code.rstrip().endswith(":"):
                 scalar = re.fullmatch(r"if\s+(?:(?:np|numpy)\.)?isscalar\([\w.]+\)(?:\s+and\s+.+)?:", code.strip())
-                condition = (depth, bool(scalar) and " or " not in code)
-            elif condition is not None and depth > condition[0]:
+                condition_depth = depth
+                scalar_only = bool(scalar) and " or " not in code
+            elif condition_depth is not None and depth > condition_depth:
                 if re.match(r"\s*return\s+\S", code):
-                    yield path, old, condition[1]
+                    yield path, old, scalar_only
             else:
-                condition = None
+                condition_depth = None
             continue
         elif old and line.startswith((" ", "-")):
             old += 1
-        condition = None
+        condition_depth = None
 
 
 def _tail(item: Snippet, line: int) -> str:

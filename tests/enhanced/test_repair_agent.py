@@ -24,7 +24,9 @@ def make_agent(tmp_path, commands, *, deduplicate_context=False, c_context=False
     execution = tmp_path / "execution"
     shutil.copytree(base, execution)
     model = DeterministicModel(outputs=[make_output("", [{"command": command}], 0) for command in commands])
-    return RepairAgent(model, LocalEnvironment(cwd=str(execution)), repository_root=str(base), base_commit=revision,
+    # Same-size edits can occur in one second and reuse stale timestamp-based bytecode.
+    env = LocalEnvironment(cwd=str(execution), env={"PYTHONDONTWRITEBYTECODE": "1"})
+    return RepairAgent(model, env, repository_root=str(base), base_commit=revision,
                        retrieval_variant="issue_graph", full_context=True, system_template="Repair code.",
                        instance_template="{{task}}", step_limit=30, cost_limit=1,
                        deduplicate_context=deduplicate_context, c_context=c_context), execution

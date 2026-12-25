@@ -13,6 +13,7 @@ import typer
 import b_trial as b
 import muse_go as go
 from b_runtime import image_for, workspace
+from test_policy import INSTRUCTION, DirectSubmitAgent
 
 ARMS = ("mini", "B-Trace", "B-Trace-Adaptive", "SWE-agent")
 ABLATIONS = ("B-Trace-Adaptive-NoFeedback", "B-Trace-NoFeedback", "mini-Adaptive-NoFeedback")
@@ -101,7 +102,17 @@ def run_one(task: dict, arm: str, folder: Path, live: bool) -> dict:
             engine = client
         else:
             engine = go.model(client, config["model"]) if live else b.smoke_model()
-        agent = b.agent_for(stack, env, engine, task, config, data, dest, arm, pin)
+        if arm == "mini-direct-submit":
+            options = config["agent"] | {
+                "system_template": config["agent"]["system_template"] + INSTRUCTION,
+                "step_limit": b.STEP_LIMIT,
+                "wall_time_limit_seconds": b.TIME_LIMIT,
+                "cost_limit": b.ARM_LIMIT / b.USD,
+                "output_path": dest / "trajectory.json",
+            }
+            agent = DirectSubmitAgent(engine, env, **options)
+        else:
+            agent = b.agent_for(stack, env, engine, task, config, data, dest, arm, pin)
         if client:
             import time
 
@@ -127,15 +138,21 @@ def run_one(task: dict, arm: str, folder: Path, live: bool) -> dict:
 def main(
     output: Path = typer.Option(..., "--output"),
     arm: str = "mini",
-    start: int = typer.Option(1, min=1, max=100),
-    count: int = typer.Option(1, min=1, max=100),
+    start: int = typer.Option(1, min=1),
+    count: int = typer.Option(1, min=1),
     source: Path | None = None,
     live: bool = False,
     pull: bool = False,
     model: str = "muse-ember-1.1",
+    roster: Path = ROSTER,
 ) -> None:
-    if arm not in (*ARMS, *ABLATIONS, "mini-Adaptive", "all", "ablations") or start + count > 101:
-        raise typer.BadParameter("Check arm and range within 1..100")
+    pins = json.loads(roster.read_bytes())
+    if arm not in (*ARMS, *ABLATIONS, "mini-Adaptive", "mini-direct-submit", "all", "ablations"):
+        raise typer.BadParameter("Unknown experiment arm")
+    if start + count - 1 > len(pins):
+        raise typer.BadParameter(f"Check range within 1..{len(pins)}")
+    if roster.resolve() != ROSTER.resolve() and source is None:
+        raise typer.BadParameter("A custom roster requires --source with public task fields")
     logging.disable(logging.INFO)
     b.STEP_LIMIT = 250
     arms = ARMS if arm == "all" else ABLATIONS if arm == "ablations" else (arm,)
@@ -146,7 +163,7 @@ def main(
     go.SHARED = folder / "quota.stop"
     if live and ((folder / "pause").exists() or go.SHARED.exists()):
         raise typer.BadParameter("Paused. Verify the allowance before resuming.")
-    selected = json.loads(ROSTER.read_bytes())[start - 1 : start - 1 + count]
+    selected = pins[start - 1 : start - 1 + count]
     tasks = public_tasks(source, selected)
     if any(a.startswith("B-") for a in arms):
         import tiktoken

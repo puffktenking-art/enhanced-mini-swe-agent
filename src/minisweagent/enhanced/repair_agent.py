@@ -369,7 +369,7 @@ print(json.dumps(result))'''
         self._shadow_changes = getattr(self, "_shadow_changes", set())
         for action in message.get("extra", {}).get("actions", []):
             command = action.get("command", "")
-            rejected = False
+            result = None
             if re.search(r'\becho\s+["\']?COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT', command):
                 self._refresh()
                 diff = self._diff()
@@ -412,14 +412,14 @@ print(json.dumps(result))'''
                     result = {"returncode": 1, "output": "B4.6 submission pending: " + problem +
                               " Continue diagnosing/testing; rejection count does not stop this run. "
                               "The normal model/cost budget still applies.", "exception_info": ""}
-                    rejected = True
             is_test = is_test_command(command)
+            rejected = result is not None
             if is_test and not rejected:
                 self._sync_budget()
                 if self.session.controller.budget.test_runs_left == 0:
                     self._stop("B4.6 test budget exhausted")
                 self._refresh()
-            if not rejected:
+            if result is None:
                 result = self._execute(command)
             # Preserve the tool observation before injecting B4.6 policy feedback.
             self.add_messages(*self.model.format_observation_messages(
