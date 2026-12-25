@@ -1,24 +1,24 @@
-# 最终实验与消融结果汇总（`B-Trace-Adaptive-NoFeedback`）
+# 最终实验与消融结果汇总（`TraceGuide` / `B-Trace-Adaptive-NoFeedback`）
 
-本文汇总终版系统 **`B-Trace-Adaptive-NoFeedback`** 在统一基座模型 **`Muse Ember 1.1`**（温度 `0`、单次最大输出 `8192` tokens、`250` 步、`600s`、`$0.30/题` 上限）下的全部正式评测数据，涵盖 **SWE-bench Verified（500 题四组对比）**、**SWE-bench Lite（300 题三系统对比）** 以及 **100 题四组消融实验**。原始汇总表见 [`docs/results/`](results/Verified-Muse-汇总.csv)。
+本文汇总终版系统 **`TraceGuide`**（代码与原始日志中的配置标识符为 **`B-Trace-Adaptive-NoFeedback`**）在统一基座模型 **`Muse Ember 1.1`**（温度 `0`、单次最大输出 `8192` tokens、`250` 步、`600s`、`$0.30/题` 上限）下的全部正式评测数据，涵盖 **SWE-bench Verified（500 题四组对比）**、**SWE-bench Lite（300 题三系统对比）** 以及 **100 题四组消融实验**。原始汇总表见 [`docs/results/`](results/Verified-Muse-汇总.csv)。
 
 ---
 
 ## 一、主实验 A：SWE-bench Verified 全量 500 题四组受控对比
 
-在 SWE-bench Verified 全部 `500` 题（每组均完成 `500/500` 有效评分）上对比上游工具链 `SWE-agent`、原生 `mini-SWE-agent`、终版 `B-Trace-Adaptive-NoFeedback`，以及禁止执行测试命令的直接提交基线 `mini-direct-submit`（实现见 `bench/scripts/test_policy.py` 中的 `DirectSubmitAgent`）：
+在 SWE-bench Verified 全部 `500` 题（每组均完成 `500/500` 有效评分）上对比上游工具链 `SWE-agent`、原生 `mini-SWE-agent`、终版 **`TraceGuide`**（`B-Trace-Adaptive-NoFeedback`），以及禁止执行测试命令的直接提交基线 `mini-direct-submit`（实现见 `bench/scripts/test_policy.py` 中的 `DirectSubmitAgent`）：
 
 | 系统版本 | 解出 / 总题数 | 解决率 | 模型调用数 | 参考费用（USD） | 数据来源 |
 | --- | ---: | ---: | ---: | ---: | --- |
 | `SWE-agent`（上游默认工具） | `393 / 500` | `78.6%` | `17,482` | `$3.7769` | [`Verified-Muse-汇总.csv`](results/Verified-Muse-汇总.csv) |
 | `mini-SWE-agent`（原生基线） | `402 / 500` | `80.4%` | `13,507` | `$2.9183` | [`Verified-Muse-汇总.csv`](results/Verified-Muse-汇总.csv) |
-| **`B-Trace-Adaptive-NoFeedback`（终版）** | **`398 / 500`** | **`79.6%`** | **`10,976`** | **`$2.3374`** | [`Verified-Muse-汇总.csv`](results/Verified-Muse-汇总.csv) |
+| **`TraceGuide`（`B-Trace-Adaptive-NoFeedback`）** | **`398 / 500`** | **`79.6%`** | **`10,976`** | **`$2.3374`** | [`Verified-Muse-汇总.csv`](results/Verified-Muse-汇总.csv) |
 | `mini-direct-submit`（无测试执行对照） | `380 / 500` | `76.0%` | `9,749` | `$2.2821` | [`Verified-Muse-汇总.csv`](results/Verified-Muse-汇总.csv) |
 
 ### 核心发现
-1. **成本与调用节省保持稳定**：相比 `mini-SWE-agent`，终版在 Verified 500 题上解决率保持同一量级（`79.6%` vs `80.4%`），同时模型调用数下降 **`18.7%`**（`13,507 → 10,976`），参考费用下降 **`19.9%`**（`$2.9183 → $2.3374`）；相比 `SWE-agent`，解决率高出 **`+1.0` 个百分点**（`398` vs `393`），同时模型调用减少 **`37.2%`**、参考费用降低 **`38.1%`**。
+1. **成本与调用节省保持稳定**：相比 `mini-SWE-agent`，`TraceGuide` 在 Verified 500 题上解决率保持同一量级（`79.6%` vs `80.4%`），同时模型调用数下降 **`18.7%`**（`13,507 → 10,976`），参考费用下降 **`19.9%`**（`$2.9183 → $2.3374`）；相比 `SWE-agent`，解决率高出 **`+1.0` 个百分点**（`398` vs `393`），同时模型调用减少 **`37.2%`**、参考费用降低 **`38.1%`**。
 2. **执行反馈对照验证（`mini` vs `mini-direct-submit`）**：禁止运行测试并要求修改后直接提交的 `mini-direct-submit` 解决 `380 / 500`（`76.0%`），较允许完整终端执行反馈的 `mini-SWE-agent`（`402 / 500`，`80.4%`）低 **`22` 题（`-4.4` 个百分点）**，直接证明真实执行环境反馈对多步代码修复具有显著正向增益。
-3. **离线超时复评说明**：`scikit-learn__scikit-learn-14710` 最初在 `mini`、`SWE-agent` 与 `B-Trace-Adaptive-NoFeedback` 三组中均已生成补丁但评分阶段超时；后经固定 Verified 数据与锁定 Docker 镜像在断网容器、`3,600s` 超时、3 核与 5 GiB 内存上限下统一离线复评，三组均通过 `1` 项目标测试与 `63` 项回归测试，计入 `500 / 500` 全量有效统计。
+3. **离线超时复评说明**：`scikit-learn__scikit-learn-14710` 最初在 `mini`、`SWE-agent` 与 `TraceGuide`（`B-Trace-Adaptive-NoFeedback`）三组中均已生成补丁但评分阶段超时；后经固定 Verified 数据与锁定 Docker 镜像在断网容器、`3,600s` 超时、3 核与 5 GiB 内存上限下统一离线复评，三组均通过 `1` 项目标测试与 `63` 项回归测试，计入 `500 / 500` 全量有效统计。
 
 ---
 
@@ -28,7 +28,7 @@
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **SWE-agent**（上游默认工具） | `211 / 300` | `70.33%` | `2` | `10,682` | `10,567` | `266.49M` | `$2.2874` | `$0.01084` | `73.06s` | `108.24s` |
 | **mini-SWE-agent**（原生基线） | `210 / 300` | `70.00%` | `0` | `8,121` | `8,119` | `160.40M` | `$1.7716` | `$0.00844` | `58.34s` | `92.88s` |
-| **`B-Trace-Adaptive-NoFeedback`（终版）** | **`212 / 300`** | **`70.67%`** | **`0`** | **`6,545`** | **`6,544`** | **`112.35M`** | **`$1.4089`** | **`$0.00665`** | **`45.86s`** | `111.60s` |
+| **`TraceGuide`（`B-Trace-Adaptive-NoFeedback`）** | **`212 / 300`** | **`70.67%`** | **`0`** | **`6,545`** | **`6,544`** | **`112.35M`** | **`$1.4089`** | **`$0.00665`** | **`45.86s`** | `111.60s` |
 
 - 数据表来源：[`Lite-Muse-300.csv`](results/Lite-Muse-300.csv)。
 - **相对 `SWE-agent`**：解决率持平略高（`212` vs `211`，`0` vs `2` 空补丁），总 Token 下降 **`57.84%`**（`266.49M → 112.35M`），模型调用减少 **`38.73%`**，参考费用降低 **`38.41%`**。
@@ -45,18 +45,18 @@
 | `mini`（原生基线） | `68 / 100` | `68.0%` | `2,747` | `55.57M` | `$0.6012` | `$0.00884` | `94.82s` |
 | `B-Trace-NoFeedback`（仅仓库定位，无自适应配置） | `67 / 100` | `67.0%` | `2,642` | `51.00M` | `$0.5533` | `$0.00826` | `114.62s` |
 | `mini-Adaptive-NoFeedback`（仅自适应配置，无仓库定位） | `67 / 100` | `67.0%` | `2,353` | `41.58M` | `$0.5002` | `$0.00747` | `85.31s` |
-| **`B-Trace-Adaptive-NoFeedback`（终版组合）** | **`69 / 100`** | **`69.0%`** | **`2,247`** | **`39.23M`** | **`$0.4801`** | **`$0.00696`** | `111.71s` |
+| **`TraceGuide`（`B-Trace-Adaptive-NoFeedback`）** | **`69 / 100`** | **`69.0%`** | **`2,247`** | **`39.23M`** | **`$0.4801`** | **`$0.00696`** | `111.71s` |
 
 ### 机制归因（基于 800 份去重轨迹核查）
 1. **主要节省来源为静态工作建议与候选测试提示**：
    - `mini-Adaptive-NoFeedback` 不含 B-Trace 测试提示，模型调用下降 `14.34%`、总 Token 下降 `25.17%`，说明开局系统提示中“合并读取、控制输出长度、目标约 12 次高效排查并验证邻近回归”的静态行为建议是重要降本来源。
-   - 完整方案叠加 B-Trace 后，`293 / 300` 题收到检索关联的公开 pytest 节点提示，其中 `73` 题的模型工具命令直接包含至少一个建议节点名。
+   - 完整方案 **`TraceGuide`** 叠加 B-Trace 后，`293 / 300` 题收到检索关联的公开 pytest 节点提示，其中 `73` 题的模型工具命令直接包含至少一个建议节点名。
 2. **重复输出折叠在实际评测中未触发**：轨迹核查显示 `300` 题完整方案与 `100` 题 `mini-Adaptive-NoFeedback` 组内 `b46_masked` 均为 `0`，工具序列中也未出现相邻完全相同的长输出重复，因此实验中观测到的成本降幅**不归因于运行期重复输出折叠**；`NoFeedback` 也已关闭运行期额外进度催促提醒（`progress_feedback = False`）。
-3. **两者结合实现最优权衡**：`B-Trace-Adaptive-NoFeedback` 在 100 题消融中同时取得最高解决率 **`69.0%`** 与最低总成本（总 Token 相比 `mini` 下降 **`29.41%`**，每解出一题成本下降 **`21.30%`**）。
+3. **两者结合实现最优权衡**：`TraceGuide`（`B-Trace-Adaptive-NoFeedback`）在 100 题消融中同时取得最高解决率 **`69.0%`** 与最低总成本（总 Token 相比 `mini` 下降 **`29.41%`**，每解出一题成本下降 **`21.30%`**）。
 
 ---
 
 ## 四、交互式离线看板与附属文档
 
-- **交互式离线看板（Lite 300 + 100 消融）**：已打包为 `a7-dashboard-final-ablation.zip`，随 GitHub **Releases (`v1.0-final-nofeedback`)** 发布，下载解压后双击 `index.html` 即可在浏览器中离线查看 300 题总览、100 题四组消融对比、三栏同步轨迹回放与 12 仓库分层表现。
+- **完整轨迹包与交互式离线看板（Lite 300 + 100 消融 + Verified 500）**：已整理随 GitHub **Releases (`v1.0-final-nofeedback`)** 发布；其中 `a7-dashboard-final-ablation.zip` 解压后双击 `index.html` 即可在浏览器中离线查看 300 题总览、100 题四组消融对比、三栏同步轨迹回放与 12 仓库分层表现。
 - **阶段与复现文档**：[MUSE 测试说明](MUSE_TESTING_ZH.md) | [B-Trace V2 实验说明](B_TRACE_V2_ZH.md) | [B 模块文档](team/b-modules.zh-CN.md) | [ABC 联调与 Test 20 记录](team/abc-collab-zh.md)
